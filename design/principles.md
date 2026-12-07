@@ -12,9 +12,12 @@ A change must use the existing objects and operations wherever they apply. When 
 
 ## Connect existing tools instead of replacing them
 
-ProbPipe should call the libraries that implement numerical algorithms, such as JAX for array computation, and samplers and optimizers from other packages. It should give the inputs and outputs of these libraries one consistent interface. ProbPipe is not a language for writing a sampler or an optimizer.
+ProbPipe should call the libraries that implement numerical algorithms, such as JAX for array computation, and samplers and optimizers from other packages. It should give the inputs and outputs of these libraries one consistent interface. ProbPipe seeks to leverage the extensive ecosystem of 
+tools for numerical computation, machine learning, and probabilistic inference. The goal is not to replace these tools, but rather to connect them
+within a unified framework.
 
-A change must call an existing library for a numerical algorithm when a library that ProbPipe can depend on provides it.
+A proposed change must consider if that change is already addressed by a dependable Python library, or if the change is something that ProbPipe
+should implement natively.
 
 ## Layers, from mathematical foundations up
 
@@ -30,7 +33,7 @@ A choice of how to compute a result must not change what the result represents. 
 
 ## Simple interfaces for non-experts, precise abstractions for experts
 
-ProbPipe should serve two kinds of users. A user who is not an expert in statistics should be able to run a standard analysis with a few high-level operations and their defaults. An expert should be able to build a model or a workflow from mathematical abstractions whose meaning is defined mathematically.
+ProbPipe should serve two kinds of users. A user who is not an expert in statistics or numerical computation should be able to run a standard analysis with a few high-level operations and their defaults. An expert should be able to build a model or a workflow from mathematical abstractions whose meaning is defined mathematically.
 
 A high-level interface must be built from the public abstractions of the layers below it, so that an expert can see what it does and rewrite it with lower-level operations.
 
@@ -38,4 +41,4 @@ A high-level interface must be built from the public abstractions of the layers 
 
 Code written with ProbPipe should be stated in terms of mathematical objects, so that a person can read a workflow, including one that an agent wrote, and check it against the mathematics it implements. A goal for the future is to connect formal verification tools to ProbPipe.
 
-Code that uses ProbPipe, including its tutorials and its own higher layers, should use ProbPipe's operations wherever they apply. It should not extract raw arrays to compute by hand what an operation already computes.
+Code that uses ProbPipe, including its tutorials and its own higher layers, should use ProbPipe's operations wherever they apply. It should not extract raw arrays to compute by hand what a ProbPipe operation can already compute.
