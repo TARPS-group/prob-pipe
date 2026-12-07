@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "probpipe"
+version = "0.1.0.dev0"
+description = "A probabilistic workflow language for Python"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE", "AUTHORS"]
+authors = [
+  { name = "ProbPipe Development Team", email = "huggins@bu.edu" },
+]  # Full contributor list in the AUTHORS file
+maintainers = [
+  { name = "Andrew Roberts", email = "arober@bu.edu" },
+]
+dependencies = [
+  "jax>=0.12.1",
+]
+
+[dependency-groups]
+dev = [
+  "hypothesis",
+  "numpydoc",
+  "pre-commit",
+  "pydoclint",
+  "pyright",
+  "pytest",
+  "ruff",
+]
