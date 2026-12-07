@@ -46,7 +46,7 @@ These are the checks that matter most for the docstring templates:
 
 ## pydoclint
 
-`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order, and every exception that the body raises must be listed under `Raises`. Its settings are in the `[tool.pydoclint]` table of `pyproject.toml`. They make it expect the types in the signature and not in the docstring, a `Returns` section that names the result without its type, and the constructor's arguments in the class docstring.
+`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order, and every exception that the body raises must be listed under `Raises`. Its settings are in the `[tool.pydoclint]` table of `pyproject.toml`. They make it expect the types in the signature and not in the docstring's parameter list, and the constructor's arguments in the class docstring. It does not compare a `Returns` section with the return annotation, so the prose reviewer checks that the section gives no type (`code.md` § Annotate every function).
 
 `pydoclint` skips a docstring that has only a summary, so a private function whose docstring has only a summary passes.
 
