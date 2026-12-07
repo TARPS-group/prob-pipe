@@ -41,7 +41,7 @@ extend-select = [
 [tool.numpydoc_validation]
 checks = [
     "all",   # run every check, except the ones listed below
-    "ES01",  # no extended summary: the description is optional for a function
+    "ES01",  # no extended summary: required only of a public class or module, which the prose reviewer checks
     "SA01",  # no See Also section: the section is optional
     "PR04",  # parameter has no type: types come from the type hints
 ]
