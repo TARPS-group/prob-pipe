@@ -23,11 +23,11 @@ Every agent must read this file before starting a task. It gives the rules for e
 
 ## Commands
 
-Run each command from the repository root. A git worktree must be created inside the repository, in `.worktrees/<name>`, and never beside the repository.
+Run each command from the repository root. A git worktree must be created inside the repository, in `.worktrees/<name>`, and never beside the repository. Install the hooks with `uv run pre-commit install` from the main checkout, which is the repository folder that contains `.worktrees/`, and never from a worktree. The hooks call the `pre-commit` of the environment they were installed from, and all worktrees share one set of hooks, so removing the worktree they were installed from makes every commit fail.
 
 ```bash
 uv sync                                    # create or update the environment
-uv run pre-commit install                  # install the commit and commit-message hooks
+uv run pre-commit install                  # install the hooks, from the main checkout only
 uv run pytest                              # the tests and the doctests
 uv run pytest tests/test_tree.py -x        # one file, stopping at the first failure
 uv run ruff check .                        # lint
