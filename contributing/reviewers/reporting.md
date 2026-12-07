@@ -32,9 +32,9 @@ The build agent must merge the open findings and the questions of the three revi
 
 The report must keep to these limits:
 
-1. It must open with a summary of at most five lines: the verdict ("changes needed" when a blocking finding is open, and "no blocking findings" otherwise), the number of findings of each severity, and the questions. The summary must not repeat the findings.
+1. It must open with a summary of at most five lines: the verdict ("changes needed" when a blocking finding is open, and "no blocking findings" otherwise), the number of open findings of each severity, and the questions. The summary must not repeat the findings.
 2. It must include every open blocking finding.
-3. It must include at most five open minor findings, the five most important. When more minor findings are open, it must state how many it leaves out, and the build agent must give them to the maintainer on request. It must not put them in a collapsed section.
+3. It must include at most five open minor findings, the five most important. When more minor findings are open, it must state how many it leaves out. In a conversation, the build agent must give them to the maintainer on request. When the agent works alone, the report must list each of them at its end, in one line that gives the finding's location and its claim. It must not put them in a collapsed section.
 4. It must report a problem that occurs in several places once, at its first occurrence, with the other places listed.
 5. On GitHub, each finding must be an inline comment on its line, and a fix that replaces code must be a suggestion that the maintainer can apply with one click.
 
