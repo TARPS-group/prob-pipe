@@ -14,6 +14,12 @@ Every agent must read this file before starting a task. It gives the rules for e
 6. Give each pull request one purpose. Without the maintainer's `large-pr` label, a pull request must change at most 400 lines outside `tests/` (`contributing/rules/issues-and-pull-requests.md` § Keep each PR small).
 7. Open an issue only when the maintainer asks. Add a follow-up to the tracking issue for its area instead: the open issue with the `tracking` label that collects that area's follow-ups (`contributing/rules/issues-and-pull-requests.md` § Open an issue only when the maintainer asks).
 8. When the maintainer corrects your work, propose where to record the correction (`contributing/workflow.md` § Corrections).
+9. When you work in a conversation with the maintainer and the PR of a worktree's branch is merged or closed, ask the maintainer whether to remove the worktree and its local branch. When you work alone, leave the worktree in place. Before asking, run these checks and tell the maintainer the result of each:
+   - `gh pr view <number> --json state` shows the PR as `MERGED` or `CLOSED`.
+   - `git -C .worktrees/<name> status --short --ignored` shows no uncommitted changes, and no ignored files other than ones that can be rebuilt, such as `.venv/` and caches. `git worktree remove` deletes ignored files, such as `.env`, even without `--force`.
+   - `git rev-parse <branch>` gives the PR's head commit, which `gh pr view <number> --json headRefOid` shows, so every commit of the branch is in the PR. This check works after GitHub deletes the PR's branch.
+
+   Do not pass `--force` to `git worktree remove` without the maintainer's approval, because it also deletes uncommitted changes.
 
 ## Commands
 
@@ -29,6 +35,8 @@ uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check
 uv run pre-commit run --all-files          # every pre-commit hook
 git worktree add .worktrees/<name> -b <branch>  # a worktree for a new branch
+git worktree remove .worktrees/<name>      # remove a worktree; see rule 9 above
+git branch -D <branch>                     # delete the branch of a merged or closed PR; see rule 9 above
 ```
 
 ## Where the rules are
