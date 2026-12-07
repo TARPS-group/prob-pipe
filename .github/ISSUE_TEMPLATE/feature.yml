@@ -1,63 +1,44 @@
-name: Feature request
-description: Propose a new capability or an improvement to an existing one
-labels: ["type:feature", "status:needs-triage"]
+name: Feature
+description: A new capability.
+labels: ["feature"]
 body:
   - type: markdown
     attributes:
       value: |
-        For substantial proposals (multi-PR efforts, breaking changes, new
-        architectural pieces), please open a **Tracking issue** instead — it
-        provides the right structure for coordinating multi-step work.
-
-  - type: input
-    id: summary
-    attributes:
-      label: Summary
-      description: One-line description of the proposed feature.
-    validations:
-      required: true
-
+        Write for a ProbPipe developer who has not seen the problem: explain each
+        term and each earlier discussion that the issue relies on. The title must
+        state the feature in plain words, such as "Condition a distribution on an
+        observed array".
   - type: textarea
-    id: motivation
+    id: context
     attributes:
-      label: Motivation
-      description: What problem does this solve? Who benefits? Cite any concrete use case.
+      label: Context
+      description: What a user is trying to do today, and how, with a short code example.
     validations:
       required: true
-
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing, or what is hard to do with the code as it is.
+    validations:
+      required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed API or behavior
-      description: |
-        If applicable, sketch the user-facing API (function signatures, return types,
-        example call sites). Pseudocode is fine.
-      render: python
+      label: Proposal
+      description: >-
+        What a user would write, and what it would return. When the choice is
+        open, give the options and what each means for the code. Leave this
+        empty when no change has been worked out yet.
     validations:
       required: false
-
-  - type: dropdown
-    id: scope
+  - type: textarea
+    id: done-when
     attributes:
-      label: Estimated scope
-      options:
-        - Small — single PR, under a day
-        - Medium — single PR, multi-day
-        - Large — multi-PR; this should be a Tracking issue instead
-        - Unsure
+      label: Done when
+      description: >-
+        The results that show the issue is resolved, each one something a test
+        could check.
     validations:
       required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-    validations:
-      required: false
-
-  - type: textarea
-    id: related
-    attributes:
-      label: Related issues, PRs, or design docs
-    validations:
-      required: false

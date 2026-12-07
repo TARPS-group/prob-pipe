@@ -2,16 +2,17 @@
 
 ## Questions and bug reports
 
-Open an issue on GitHub:
+> **AI-generated section.** An AI assistant changed this section after the page was reviewed, and no maintainer has reviewed the change yet.
+
+To report a bug or propose a feature, open an issue on GitHub:
 [github.com/TARPS-group/prob-pipe/issues](https://github.com/TARPS-group/prob-pipe/issues).
 
-- **Bug?** Use the **Bug report** template — a minimal reproducer plus your
-  ProbPipe, Python, and JAX versions makes it much faster to diagnose.
-- **Feature idea or question?** Use the **Feature request** template, or open
-  a blank issue for an open-ended question.
-
-Questions are welcome as issues — there is no separate forum, and "how do I
-…?" issues help us find gaps in the documentation.
+- **Bug?** Use the **Bug** form, with a minimal example that someone else can
+  run and your versions of ProbPipe, Python, and JAX.
+- **Feature idea?** Use the **Feature** form.
+- **Question?** Ask it in
+  [GitHub Discussions](https://github.com/TARPS-group/prob-pipe/discussions).
+  Questions show us what the documentation leaves unclear, so they are welcome.
 
 ## Contributing
 
