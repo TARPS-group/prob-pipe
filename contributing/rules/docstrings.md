@@ -180,7 +180,7 @@ def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
     """
 ```
 
-Checked by: `numpydoc lint` for the required sections, their order, and the form of the summary, `pydoclint` for the documented parameters, return value, and errors against the signature and the body, and the prose reviewer for the description of a public class or module. `contributing/checks.md` describes the configuration of both tools.
+Checked by: `numpydoc lint` for the required sections, their order, and the form of the summary, `pydoclint` for the documented parameters, return value, and errors against the signature and the body, and the prose reviewer for whether a description is present where the template requires one. `contributing/checks.md` describes the configuration of both tools.
 
 ## Describe behavior, not implementation
 
