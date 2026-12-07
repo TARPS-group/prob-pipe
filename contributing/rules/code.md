@@ -1,0 +1,207 @@
+# Code rules
+
+These rules cover naming, helpers, imports, and type annotations. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
+
+Each rule states the requirement and its justification, gives an example, and describes how it is checked.
+
+## Name a function by what it does
+
+A function's name must say what it does or what it returns. Generic names such as `next`, `_merge`, `_is`, and `_root` are not allowed, nor are names that shadow a builtin. A reader should be able to understand a call without opening the function.
+
+Before:
+
+```python
+class _ProcessKeys:
+    def next(self) -> PRNGKey: ...
+
+def _root(value): ...          # the square root of each coordinate
+def _present(self, key, leaf): ...
+```
+
+After:
+
+```python
+class _ForkSafeKeyStream:
+    def split_key(self) -> PRNGKey: ...
+
+def _elementwise_sqrt(value): ...
+def _field_view(self, key, leaf): ...
+```
+
+`next` suggests Python's iterator protocol, which the class does not implement. `_root` reads as the root of a tree. `_present` can be read as a verb or as an adjective.
+
+Checked by: ruff's `A` rules for names that shadow a builtin, and the prose reviewer.
+
+## Name a variable by its role
+
+A variable's name must say what the value is. A reader can then follow the code without tracing where each value came from. Short mathematical names such as `x`, `mu`, and `n` are allowed where they match the mathematics the code implements.
+
+Before:
+
+```python
+head, sep, rest = key.partition("/")
+```
+
+After:
+
+```python
+child_name, sep, descendant_key = key.partition("/")
+```
+
+Checked by: the prose reviewer.
+
+## Give one name one meaning
+
+Within the package, a name must have one meaning, and two names must not differ only in word order. A reader, or a search, must be able to tell which meaning a call uses.
+
+Before:
+
+```python
+# Module A: how many axes each level of atoms holds
+def _ranks(atoms): ...
+
+# Module B: the rank of each entry of a point among draws
+def _ranks(point, draws): ...
+```
+
+```text
+_distribution_array.py
+_array_distributions.py
+```
+
+After:
+
+```python
+def _axes_per_level(atoms): ...
+def _rank_statistics(point, draws): ...
+```
+
+```text
+_distribution_array.py
+_numeric_record_distribution.py
+```
+
+Checked by: the design reviewer.
+
+## Use existing operations
+
+Before writing a helper, search for an operation that already does the job. If it lacks something a caller needs, extend it instead of writing a second version. Each extra version is code to maintain, and the versions can disagree.
+
+Before, in three modules:
+
+```python
+def _flat(value, spec):
+    return jnp.concatenate([jnp.ravel(leaf) for leaf in _raw_leaves(value, spec)])
+```
+
+After:
+
+```python
+to_vector(value)
+```
+
+Checked by: the design reviewer.
+
+## Define each computation once
+
+A helper must be defined in one module, which every caller imports. When two modules define functions that answer the same question, decide which definition is right before changing either:
+
+1. If one definition is right everywhere, keep it in a module that both callers import, and delete the other.
+2. If both are needed, define them side by side in one module, with names that state the difference.
+
+Renaming one copy does not settle which definition is right, so it does not satisfy this rule. Copies of a helper can come to give different results, as in the first example below, and two definitions with one name give no sign that they differ.
+
+Before, two copies of one helper, where the second lost an argument:
+
+```python
+def _canonical_json(value) -> bytes:  # module A
+    return json.dumps(value, sort_keys=True, allow_nan=False).encode()
+
+def _canonical_json(value) -> bytes:  # module B
+    return json.dumps(value, sort_keys=True).encode()
+```
+
+After, one definition in a shared module:
+
+```python
+def _canonical_json(value) -> bytes:
+    return json.dumps(value, sort_keys=True, allow_nan=False).encode()
+```
+
+Before, two predicates for "is this dtype numeric?" that give different answers:
+
+```python
+def _is_numeric_dtype(dtype): ...  # module A: NumPy kinds only
+def _is_numeric_dtype(dtype): ...  # module B: also accepts random-key dtypes
+```
+
+After, if both are needed:
+
+```python
+def _is_numeric_dtype(dtype): ...
+def _is_numeric_or_key_dtype(dtype): ...
+```
+
+Checked by: the design reviewer, which asks which definition is right when it finds a duplicate.
+
+## Replace near-identical functions with one
+
+When several functions differ only in a value, write one function that takes the value as a parameter. A new case then needs no new function.
+
+Before:
+
+```python
+def _log_prob_result(d, value):
+    return _score_declaration(d, value, "log_prob", NumericArraySpec(()))
+
+def _prob_result(d, value):
+    return _score_declaration(d, value, "prob", NumericArraySpec((), support=non_negative))
+```
+
+After:
+
+```python
+def _scalar_score_result(output_name, support=None):
+    """Return the result function of a score operation named *output_name*."""
+    spec = NumericArraySpec((), support=support)
+    return lambda d, value: _score_declaration(d, value, output_name, spec)
+```
+
+Checked by: the design reviewer.
+
+## Import only from lower layers
+
+The packages form layers, from basic mathematical objects up (`design/principles.md` § Layers, from mathematical foundations up). A module must import only from its own layer or the layers below it. A circular import must be fixed by moving code to the right layer, not by an import inside a function. An import inside a function hides a dependency: the imports at the top of the module do not show it.
+
+Before:
+
+```python
+def _is_empirical(obj):
+    try:
+        from ..distributions._empirical import EmpiricalDistribution
+        return isinstance(obj, EmpiricalDistribution)
+    except ImportError:
+        return False
+```
+
+After: move the check into a module in the lowest layer that may import both types, and import them at the top of that module.
+
+Checked by: the design reviewer.
+
+## Annotate every function
+
+Every function and method, private ones included, must annotate each parameter and its return type. Every public attribute must have a type annotation. A type must be written only in the annotations, and a docstring must not repeat it (`contributing/rules/docstrings.md` § Fill in the docstring template). A type checker can then verify every type, and the documentation shows each type with its signature.
+
+Before:
+
+```python
+def quantile(d, q):
+```
+
+After:
+
+```python
+def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
+```
+
+Checked by: ruff's `ANN` rules for missing annotations of parameters and return types, pyright for whether the annotations are correct, and the prose reviewer for attribute annotations and for types repeated in a docstring.

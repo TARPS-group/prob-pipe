@@ -1,0 +1,37 @@
+# The checks and their configuration are listed in contributing/checks.md.
+# ruff, numpydoc, and pydoclint run from the uv environment, so each has the
+# version locked in uv.lock, the same as in CI.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types_or: [python, pyi]
+      - id: numpydoc-lint
+        name: numpydoc lint
+        entry: uv run numpydoc lint
+        language: system
+        types: [python]
+        files: ^src/
+      - id: pydoclint
+        name: pydoclint
+        entry: uv run pydoclint --quiet
+        language: system
+        types: [python]
+        files: ^src/
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
