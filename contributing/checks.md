@@ -48,7 +48,7 @@ These are the checks that matter most for the docstring templates:
 | `RT01` | a function that returns a value has no `Returns` section |
 | `EX01` | a public function or class has no `Examples` section |
 
-`numpydoc lint` checks a property as a function, so it reports a property without a `Returns` or an `Examples` section. `docstrings.md` § Fill in the docstring template therefore has the `def` line of each property end with `# numpydoc ignore=RT01,EX01`.
+`numpydoc lint` checks a property as a function, so it reports a property without a `Returns` or an `Examples` section. `docstrings.md` § Fill in the docstring template therefore has the `def` line of each property end with `# numpydoc ignore=RT01,EX01`, and the `def` line of its setter, which has no docstring, end with `# numpydoc ignore=GL08`.
 
 ## pydoclint
 
