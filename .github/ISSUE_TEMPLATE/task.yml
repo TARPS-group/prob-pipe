@@ -1,0 +1,44 @@
+name: Task
+description: Work that changes no behavior, such as documentation or tooling.
+labels: ["task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write for a ProbPipe developer who has not seen the problem: explain each
+        term and each earlier discussion that the issue relies on. The title must
+        state the task in plain words, such as "The tutorial on conditioning has
+        no example output".
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: The code, documentation, or tooling that the task concerns, as it is today.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong with it, or what is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: >-
+        What should change. When the choice is open, give the options and what
+        each means for the code. Leave this empty when no change has been worked
+        out yet.
+    validations:
+      required: false
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: >-
+        The results that show the issue is resolved, each one something a test
+        could check.
+    validations:
+      required: true

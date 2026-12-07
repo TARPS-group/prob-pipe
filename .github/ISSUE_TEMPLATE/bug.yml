@@ -1,119 +1,48 @@
-name: Bug report
-description: Something isn't working as expected
-labels: ["type:bug", "status:needs-triage"]
+name: Bug
+description: The code gives a wrong result, raises an error it should not, or contradicts its documentation.
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. A minimal reproducer is the single
-        most useful thing you can include.
-
-  - type: input
-    id: summary
-    attributes:
-      label: Summary
-      description: One-line description of the bug.
-    validations:
-      required: true
-
+        Write for a ProbPipe developer who has not seen the problem: explain each
+        term and each earlier discussion that the issue relies on. The title must
+        state the problem in plain words, such as "`quantile` returns nan for a
+        discrete distribution".
   - type: textarea
-    id: reproduce
+    id: context
     attributes:
-      label: Steps to reproduce
-      description: A minimal code snippet that triggers the bug.
-      render: python
+      label: Context
+      description: What you were trying to do, with a short code example.
     validations:
       required: true
-
   - type: textarea
-    id: expected
+    id: problem
     attributes:
-      label: Expected behavior
+      label: Problem
+      description: >-
+        What goes wrong. Give a minimal example that someone else can run, its
+        actual result, and the result you expected. Include the versions of
+        ProbPipe, Python, and JAX.
     validations:
       required: true
-
   - type: textarea
-    id: actual
+    id: proposal
     attributes:
-      label: Actual behavior (include the traceback if any)
-      render: shell
-    validations:
-      required: true
-
-  - type: dropdown
-    id: silent
-    attributes:
-      label: Did ProbPipe give a wrong result without an error or warning?
-      description: |
-        A wrong result is a wrong value, draw, density, or probability, or a
-        provenance record that misstates how a result was computed.
-      options:
-        - "Yes: the result is wrong, and no error or warning was raised"
-        - "No: ProbPipe raised an error, crashed, or hung"
-        - "No: the result is correct but slow, approximate, or reported with a misleading message"
-        - Not sure
-    validations:
-      required: true
-
-  - type: dropdown
-    id: regression
-    attributes:
-      label: Did an earlier version work?
-      description: If it did, name the version under Additional context.
-      options:
-        - "Yes: an earlier version gave the right result"
-        - "No: earlier versions fail too"
-        - Not tried
-    validations:
-      required: true
-
-  - type: dropdown
-    id: workaround
-    attributes:
-      label: Is there a workaround?
-      description: |
-        A workaround is another documented call that gives the result. If there
-        is one, describe it under Additional context.
-      options:
-        - "Yes"
-        - "No"
-        - Not sure
-    validations:
-      required: true
-
-  - type: input
-    id: probpipe-version
-    attributes:
-      label: ProbPipe version
-      description: |
-        Output of `pip show probpipe | grep -E '^Version'`, or commit SHA
-        if installed from source.
-    validations:
-      required: true
-
-  - type: input
-    id: python-version
-    attributes:
-      label: Python version
-      description: Output of `python --version`.
-    validations:
-      required: true
-
-  - type: input
-    id: jax-version
-    attributes:
-      label: JAX version
-      description: |
-        Output of `python -c "import jax; print(jax.__version__)"`. Leave blank
-        if the bug is unrelated to JAX.
+      label: Proposal
+      description: >-
+        What should change. When the choice is open, give the options and what
+        each means for the code. Leave this empty when no change has been worked
+        out yet.
     validations:
       required: false
-
   - type: textarea
-    id: additional
+    id: done-when
     attributes:
-      label: Additional context
-      description: |
-        Anything else (e.g., OS / platform, related issues, workarounds you've tried).
+      label: Done when
+      description: >-
+        The results that show the issue is resolved, each one something a test
+        could check. For a bug, this is often that the example above gives the
+        expected result.
     validations:
-      required: false
+      required: true

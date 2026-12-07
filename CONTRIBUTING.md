@@ -171,10 +171,16 @@ An issue also carries the type, severity, and priority labels that
 
 ## Issue triage
 
+New issues concern the rebuild of ProbPipe on the `dev/redesign` branch. They
+use the Bug, Feature, and Task issue forms, which add only the label `bug`,
+`feature`, or `task`, and they do not go through the triage that this section
+describes. This section applies to the issues labeled `prototype`, which
+concern the code on `main`.
+
 Triage gives each open issue labels that say what the issue is, how much harm
 it does if it is a bug, and when the team works on it. The labels and the
-milestones are the record of triage, which the issue forms, the triage script,
-and the GitHub Project read.
+milestones are the record of triage, which the triage script and the GitHub
+Project read.
 
 ### Label axes
 
@@ -358,17 +364,12 @@ ships.
 
 ### Process
 
-1. **Intake.** The issue forms add the type label, and the bug and feature
-   forms add `status:needs-triage`. The bug form asks the three questions that
-   the severity table reads: whether ProbPipe gave a wrong result without an
-   error or warning, whether an earlier version worked, and whether there is a
-   workaround. The workflow `.github/workflows/triage-label.yml` adds
-   `status:needs-triage` to each new issue that does not carry it, such as a
-   blank issue.
+1. **Intake.** An issue enters triage when a maintainer adds
+   `status:needs-triage` to it.
 2. **Weekly triage.** **@jhuggins** and **@arob5** take turns at a weekly
-   triage session, so each new issue is triaged within a week. The session
-   clears `status:needs-triage` and reviews every P0 and P1 issue. Any
-   maintainer may triage an issue between sessions.
+   triage session, so each issue that enters triage is triaged within a week.
+   The session clears `status:needs-triage` and reviews every P0 and P1 issue.
+   Any maintainer may triage an issue between sessions.
 3. **Triaged.** An issue is triaged when it is closed with a reason, such as a
    duplicate, won't fix, or answered. An open issue is triaged when it has
    exactly one type, at least one area, a severity if it is a bug, a priority
