@@ -4,7 +4,8 @@ This directory holds the design of ProbPipe's core: the concepts that the rest o
 
 ## What belongs here
 
-A design section describes a concept or a contract that other parts of ProbPipe depend on. Trees, axes, and the interface that every inference backend must implement are examples. A component that only uses these contracts, such as the connection to one particular inference backend, must be described in its docstrings and in the user guide instead.
+A design section describes a concept or a contract that other parts of ProbPipe depend on. Examples include tree and array primitives,
+and the randomness contract. A component that only uses these contracts, such as the connection to one particular inference backend, must be described in its docstrings and in the user guide instead.
 
 Whether a concept belongs here is a judgment that the maintainer makes. When a change adds a core concept that no section describes, the design reviewer must ask the maintainer whether the concept needs a section (`contributing/reviewers/design.md`).
 
