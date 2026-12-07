@@ -27,13 +27,7 @@ ruff formats and lints the code. Besides its default rules, it selects the `ANN`
 
 ## numpydoc lint
 
-`numpydoc lint` checks each docstring against the NumPy format. Its settings are in the `[tool.numpydoc_validation]` table of `pyproject.toml`. It runs every check except these three:
-
-| Code | Fails when | Turned off because |
-|---|---|---|
-| `ES01` | there is no description | a description is required only of a public class or module, and the prose reviewer checks it |
-| `SA01` | there is no `See Also` section | the section is optional |
-| `PR04` | a parameter has no type | types come from the type hints |
+`numpydoc lint` checks each docstring against the NumPy format. Its settings are in the `[tool.numpydoc_validation]` table of `pyproject.toml`. It runs every check except three: `ES01` for a missing description, `SA01` for a missing `See Also` section, and `PR04` for a parameter without a type. The comment beside each code in `pyproject.toml` gives the reason it is turned off.
 
 Its `exclude` patterns skip private functions, classes, and methods, and constructors, which are documented in the class docstring. Each pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
 
