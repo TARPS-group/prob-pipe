@@ -61,7 +61,7 @@ Three reviewers must check the change. Each must start in a fresh context, witho
 
 The review must run after `uv run pre-commit run --all-files`, `uv run pyright`, and `uv run pytest` pass locally, and before the PR is marked ready for review. Each reviewer reads the branch's diff and the draft PR description, and the prose reviewer also reads the commit subjects. The three may run at the same time.
 
-Each reviewer must report its findings to the build agent, which must fix each finding or reply with the reason it is wrong. The same reviewer must then check each fix and each reply. The response and the check run at most twice. Findings that remain open after the second check go to the maintainer, with any question that only the maintainer can answer. `contributing/reviewers/reporting.md` gives the format of a finding and the limits on what goes to the maintainer.
+Each reviewer must report its findings to the build agent, which must fix each finding or reply with the reason it is wrong, and the same reviewer must then check each fix and each reply. `contributing/reviewers/reporting.md` § Who reads the findings gives how many times this runs and when the open findings go to the maintainer. The rest of that file gives the format of a finding and the limits on what goes to the maintainer.
 
 ## Maintainer review
 

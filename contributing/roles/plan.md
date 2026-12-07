@@ -16,7 +16,7 @@ Write the plan of one pull request (PR): what it will change, and which existing
 2. For each need, search the package for code that already meets it. Search for the glossary term and for likely names, and read the modules where such code would belong.
 3. For each need, decide whether to use the existing code as it is, extend it, or write new code. Write new code only when no existing code can be used or extended (`contributing/rules/code.md` § Use existing operations).
 4. Fill in the PR description template of `contributing/rules/issues-and-pull-requests.md` § Use the PR template. Record the decisions of step 3 under "Existing code used", and list each new private function under "New helpers" with the reason no existing function serves.
-5. Check the size. A PR without the maintainer's `large-pr` label must change at most 400 lines outside `tests/`. When the task is larger, split it into several PRs, plan only the first, and list the others under "Not in this PR".
+5. Check the size against `contributing/rules/issues-and-pull-requests.md` § Keep each PR small. When the task is larger, split it into several PRs, plan only the first, and list the others under "Not in this PR".
 6. When the plan needs approval (`contributing/workflow.md` § Plan), show it to the maintainer, in the conversation or as a draft PR, and wait for the approval. Otherwise start the build.
 
 Do not write code in this step.
