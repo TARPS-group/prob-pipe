@@ -114,7 +114,7 @@ class Name:
 | Notes | If the class implements a mathematical concept. |
 | Examples | Always, for a public class. |
 
-Each public method must have its own docstring, which follows the function template.
+Each public method other than a property's setter must have its own docstring, which follows the function template.
 
 ### Module
 
