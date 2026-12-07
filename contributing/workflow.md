@@ -29,7 +29,7 @@ The plan, build, and review steps each have an instructions file. An agent worki
 
 ## Plan
 
-The plan must state what the PR will change and which existing code it will use. It must be written as a draft of the PR description, with the template of `contributing/rules/issues-and-pull-requests.md` § Use the PR template, so that a reviewer reads what was planned and what was built in one place. The plan is posted as a draft PR, or shown in the conversation (§ Working in a conversation).
+The plan must state what the PR will change and which existing code it will use. It must be written as a draft of the PR description, with the template of `contributing/rules/issues-and-pull-requests.md` § Use the PR template, so that a reviewer reads what was planned and what was built in one place. The plan must be posted as a draft PR, or shown in the conversation (§ Working in a conversation).
 
 The maintainer must approve a plan before the build starts when the plan:
 
@@ -59,7 +59,7 @@ Three reviewers must check the change. Each must start in a fresh context, witho
 | Design | The change uses existing code where it can, and it agrees with `design/`. | `contributing/reviewers/design.md` |
 | Prose | Every text a person reads: docstrings, comments, error and warning messages, names, the PR description, and the commit subjects. | `contributing/reviewers/prose.md` |
 
-The review must run after `uv run pre-commit run --all-files`, `uv run pyright`, and `uv run pytest` pass locally, and before the PR is marked ready for review. Each reviewer reads the branch's diff and the draft PR description, and the prose reviewer also reads the commit subjects. The three may run at the same time.
+The review must run after `uv run pre-commit run --all-files`, `uv run pyright`, and `uv run pytest` pass locally, and before the PR is marked ready for review. Each reviewer must read the branch's diff and the draft PR description, and the prose reviewer must also read the commit subjects. The three may run at the same time.
 
 Each reviewer must report its findings to the build agent, which must fix each finding or reply with the reason it is wrong, and the same reviewer must then check each fix and each reply. `contributing/reviewers/reporting.md` § Who reads the findings gives how many times this runs and when the open findings go to the maintainer. The rest of that file gives the format of a finding and the limits on what goes to the maintainer.
 

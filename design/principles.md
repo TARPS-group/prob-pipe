@@ -2,7 +2,7 @@
 
 ProbPipe is a probabilistic workflow language for Python. It is designed to connect the tools an analyst already uses, such as JAX, samplers, and simulators, into one workflow that runs from data preparation through fitting, prediction, and decisions. Each step of a workflow is meant to be stated in terms of mathematical objects, such as arrays, functions, and probability distributions.
 
-This document states the principles that guide the design of every part of ProbPipe. Each principle gives a goal, and then what the goal requires of a change to the code. The design reviewer checks each change against these requirements.
+This document states the principles that guide the design of every part of ProbPipe. Each principle gives a goal, and then what the goal requires of a change to the code. The design reviewer must check each change against these requirements.
 
 ## One language for data-driven workflows
 
