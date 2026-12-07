@@ -1,6 +1,6 @@
 # Checks
 
-This document lists the automatic checks: the rules each one enforces, where it runs, and its configuration. A check runs in the pre-commit hooks, in continuous integration (CI), or in both. A failing check blocks the commit or the merge. Each rule's "Checked by" line names what enforces it: one of these checks, a reviewer, or the maintainer.
+This document lists the automatic checks: the rules each one enforces, where it runs, and how it is configured. The configuration itself is in `pyproject.toml`, `.pre-commit-config.yaml`, and `.github/workflows/ci.yml`. A check runs in the pre-commit hooks, in continuous integration (CI), or in both. A failing check blocks the commit or the merge. Each rule's "Checked by" line names what enforces it: one of these checks, a reviewer, or the maintainer.
 
 ## Summary
 
@@ -23,36 +23,19 @@ CI runs pyright and the tests on Python 3.13 and on the newest Python release th
 
 ## ruff
 
-ruff formats and lints the code. Besides its default rules, it selects these:
-
-```toml
-[tool.ruff.lint]
-extend-select = [
-    "ANN",  # every parameter and return type is annotated
-    "A",    # no name shadows a builtin
-    "D301", # a docstring that contains a backslash is a raw string
-]
-```
-
-The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+ruff formats and lints the code. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
 
 ## numpydoc lint
 
-`numpydoc lint` checks each docstring against the NumPy format. Its settings are in `pyproject.toml`:
+`numpydoc lint` checks each docstring against the NumPy format. Its settings are in the `[tool.numpydoc_validation]` table of `pyproject.toml`. It runs every check except these three:
 
-```toml
-[tool.numpydoc_validation]
-checks = [
-    "all",   # run every check, except the ones listed below
-    "ES01",  # no extended summary: the description is optional for a function
-    "SA01",  # no See Also section: the section is optional
-    "PR04",  # parameter has no type: types come from the type hints
-]
-exclude = [
-    '\._[^_]\w*$',   # private functions, classes, and methods
-    '\.__init__$',   # constructors, documented in the class docstring
-]
-```
+| Code | Fails when | Turned off because |
+|---|---|---|
+| `ES01` | there is no description | a description is required only of a public class or module, and the prose reviewer checks it |
+| `SA01` | there is no `See Also` section | the section is optional |
+| `PR04` | a parameter has no type | types come from the type hints |
+
+Its `exclude` patterns skip private functions, classes, and methods, and constructors, which are documented in the class docstring. Each pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
 
 These are the checks that matter most for the docstring templates:
 
@@ -67,23 +50,9 @@ These are the checks that matter most for the docstring templates:
 
 A property needs no `Returns` or `Examples` section, but `numpydoc lint` checks it as a function. The `def` line of each property must therefore end with `# numpydoc ignore=RT01,EX01` (`docstrings.md` § Fill in the docstring template).
 
-Each `exclude` pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
-
 ## pydoclint
 
-`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order, and every exception that the body raises must be listed under `Raises`. Its settings are in `pyproject.toml`:
-
-```toml
-[tool.pydoclint]
-style = "numpy"
-arg-type-hints-in-signature = true     # the signature has the types
-arg-type-hints-in-docstring = false    # the docstring does not repeat them
-check-return-types = false             # Returns names the result, not its type
-check-yield-types = false
-skip-checking-raises = false           # each error raised on purpose is listed
-allow-init-docstring = false           # constructor arguments go in the class docstring
-check-class-attributes = false         # Attributes lists only what the constructor does not set
-```
+`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order, and every exception that the body raises must be listed under `Raises`. Its settings are in the `[tool.pydoclint]` table of `pyproject.toml`. They make it expect the types in the signature and not in the docstring, a `Returns` section that names the result without its type, and the constructor's arguments in the class docstring.
 
 `pydoclint` skips a docstring that has only a summary, so a private function whose docstring has only a summary passes.
 
@@ -93,13 +62,7 @@ pyright checks that the annotations are correct. It runs in CI in `standard` mod
 
 ## Doctests
 
-pytest runs every `>>>` example in the package:
-
-```toml
-[tool.pytest.ini_options]
-addopts = "--doctest-modules"
-doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
-```
+pytest runs every `>>>` example in the package. The `[tool.pytest.ini_options]` table of `pyproject.toml` turns on `--doctest-modules` and the doctest flags `NORMALIZE_WHITESPACE` and `ELLIPSIS`.
 
 An example must import each name it uses, as a user would.
 
