@@ -12,7 +12,7 @@ Every agent must read this file before starting a task. It gives the rules for e
 4. Use the glossary's term for each concept it defines, and never a name that an entry lists under "Elsewhere called" (`docs/glossary.md`).
 5. In a docstring or a documentation page, describe the current code for a user. Do not cite design sections, issues, pull requests, or plans, and do not describe how the code came to be (`contributing/rules/docstrings.md` § Refer only to what a user can read, and `contributing/rules/prose.md` § Describe what is, not how it came to be).
 6. Give each pull request one purpose. Without the maintainer's `large-pr` label, a pull request must change at most 400 lines outside `tests/` (`contributing/rules/issues-and-pull-requests.md` § Keep each PR small).
-7. Open an issue only when the maintainer asks. Add a follow-up to the tracking issue for its area instead: the open issue with the `tracking` label that collects that area's follow-ups (`contributing/rules/issues-and-pull-requests.md` § Open an issue only when maintainer asks).
+7. Open an issue only when the maintainer asks. Add a follow-up to the tracking issue for its area instead: the open issue with the `tracking` label that collects that area's follow-ups (`contributing/rules/issues-and-pull-requests.md` § Open an issue only when the maintainer asks).
 8. When the maintainer corrects your work, propose where to record the correction (`contributing/workflow.md` § Corrections).
 
 ## Commands

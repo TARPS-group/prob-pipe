@@ -151,7 +151,7 @@ After:
 
 Checked by: the prose reviewer, when the maintainer asks for an issue draft to be reviewed.
 
-### Open an issue only when maintainer asks
+### Open an issue only when the maintainer asks
 
 An agent may open an issue only when the maintainer has asked for that issue. A long list of small issues makes the important ones hard to find. For an issue that the maintainer asked for:
 
