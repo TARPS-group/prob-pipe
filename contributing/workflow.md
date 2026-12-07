@@ -57,7 +57,7 @@ Three reviewers must check the change. Each must start in a fresh context, witho
 |---|---|---|
 | Correctness | The code does what the PR description, the docstrings, and the error messages say, and the tests check each contract. | `contributing/reviewers/correctness.md` |
 | Design | The change uses existing code where it can, and it agrees with `design/`. | `contributing/reviewers/design.md` |
-| Prose | Every text a person reads: docstrings, comments, error and warning messages, names, the PR description, and the commit subjects. | `contributing/reviewers/prose.md` |
+| Prose | Every text a person reads: docstrings, comments, error and warning messages, names, the annotations of public attributes, the PR description, and the commit subjects. | `contributing/reviewers/prose.md` |
 
 The review must run after `uv run pre-commit run --all-files`, `uv run pyright`, and `uv run pytest` pass locally, and before the PR is marked ready for review. Each reviewer must read the branch's diff and the draft PR description, and the prose reviewer must also read the commit subjects. The three may run at the same time.
 

@@ -1,6 +1,6 @@
 # Prose reviewer
 
-Check every text in the change that a person reads: docstrings, comments, error and warning messages, the names of functions, classes, and variables, the pull request (PR) description, and the commit subjects. When the maintainer asks, also check the draft of an issue.
+Check every text in the change that a person reads: docstrings, comments, error and warning messages, the names of functions, classes, and variables, the annotations of public attributes, the pull request (PR) description, and the commit subjects. When the maintainer asks, also check the draft of an issue.
 
 ## Read
 
