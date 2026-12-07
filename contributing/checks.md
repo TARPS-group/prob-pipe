@@ -65,6 +65,8 @@ These are the checks that matter most for the docstring templates:
 | `RT01` | a function that returns a value has no `Returns` section |
 | `EX01` | a public function or class has no `Examples` section |
 
+A property needs no `Returns` or `Examples` section, but `numpydoc lint` checks it as a function. The `def` line of each property must therefore end with `# numpydoc ignore=RT01,EX01` (`docstrings.md` § Fill in the docstring template).
+
 Each `exclude` pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
 
 ## pydoclint

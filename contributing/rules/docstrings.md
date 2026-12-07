@@ -65,7 +65,7 @@ def name(first, second=None):
 | Notes | If the function implements a mathematical concept. |
 | Examples | Always, for a public function. |
 
-A property's docstring must have a summary written as a noun phrase ("The number of elements."). It may also have `Raises`, `Notes`, and `Examples`, and no other section. A private function that needs a docstring must contain the summary, and an example when the form of its input or output is not obvious.
+A property's docstring must have a summary written as a noun phrase ("The number of elements."). It may also have `Raises`, `Notes`, and `Examples`, and no other section. `numpydoc lint` checks a property as a function, so the `def` line of each property must end with `# numpydoc ignore=RT01,EX01`, which turns off its checks for a `Returns` and an `Examples` section. A private function that needs a docstring must contain the summary, and an example when the form of its input or output is not obvious.
 
 ### Class
 
