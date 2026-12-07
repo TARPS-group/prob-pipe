@@ -6,7 +6,7 @@ Check every text in the change that a person reads: docstrings, comments, error 
 
 - the diff, the PR description, and the commit subjects;
 - `contributing/rules/prose.md`, `contributing/rules/docstrings.md`, `contributing/rules/error-messages.md`, and `contributing/rules/issues-and-pull-requests.md`;
-- `contributing/rules/code.md` § Name a function by what it does and § Name a variable by its role, and `docs/glossary.md`.
+- `contributing/rules/code.md` § Name a function by what it does, § Name a variable by its role, and § Annotate every function, and `docs/glossary.md`.
 
 ## Check
 
@@ -20,6 +20,7 @@ The rule files below are in `contributing/rules/`.
 | Comments | `prose.md` |
 | Error and warning messages | the rules of `error-messages.md` other than § Give each cause its own message, which the correctness reviewer checks |
 | Names in code | `code.md` § Name a function by what it does and § Name a variable by its role, and the glossary |
+| Annotations of public attributes, and types in docstrings | `code.md` § Annotate every function |
 | The PR description and the commit subjects | `prose.md`, and the sections "Issues and pull requests" and "Pull requests and commits" of `issues-and-pull-requests.md` |
 | An issue draft | `prose.md`, and the sections "Issues and pull requests" and "Issues" of `issues-and-pull-requests.md` |
 
