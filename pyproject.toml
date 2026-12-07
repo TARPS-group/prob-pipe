@@ -30,3 +30,36 @@ dev = [
   "pytest",
   "ruff",
 ]
+
+[tool.ruff.lint]
+extend-select = [
+    "ANN",  # every parameter and return type is annotated
+    "A",    # no name shadows a builtin
+    "D301", # a docstring that contains a backslash is a raw string
+]
+
+[tool.numpydoc_validation]
+checks = [
+    "all",   # run every check, except the ones listed below
+    "ES01",  # no extended summary: the description is optional for a function
+    "SA01",  # no See Also section: the section is optional
+    "PR04",  # parameter has no type: types come from the type hints
+]
+exclude = [
+    '\._[^_]\w*$',   # private functions, classes, and methods
+    '\.__init__$',   # constructors, documented in the class docstring
+]
+
+[tool.pydoclint]
+style = "numpy"
+arg-type-hints-in-signature = true     # the signature has the types
+arg-type-hints-in-docstring = false    # the docstring does not repeat them
+check-return-types = false             # Returns names the result, not its type
+check-yield-types = false
+skip-checking-raises = false           # each error raised on purpose is listed
+allow-init-docstring = false           # constructor arguments go in the class docstring
+check-class-attributes = false         # Attributes lists only what the constructor does not set
+
+[tool.pytest.ini_options]
+addopts = "--doctest-modules"
+doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
