@@ -290,7 +290,7 @@ Checked by: the prose reviewer.
 
 ## Give each public function, class, and module a runnable example
 
-The docstring of every public function, class, and module must end with an `Examples` section that runs as written. The example should show a typical call and its result, using only public names, and the test suite runs it as a doctest. Show the result as ProbPipe prints it, without converting it to a Python type such as `float`. An example shows a reader how to call the object, so it must show the code a user should write. Because continuous integration (CI) runs the example, a change that breaks it fails a test.
+The docstring of every public function, class, and module must end with an `Examples` section that runs as written. The example should show a typical call and its result, using only public names, and the test suite runs it as a doctest. Show the result as ProbPipe prints it, without converting it to a Python type such as `float`. An example shows a reader how to call the object, so it must show the code a user should write. Because continuous integration (CI) runs the example, a change that breaks it fails a test. A property may leave out the `Examples` section (§ Fill in the docstring template).
 
 Before:
 
@@ -311,7 +311,7 @@ Examples
 0.0
 ```
 
-Checked by: `numpydoc lint` for the presence of the section in a function or class (its check EX01), the prose reviewer for its presence in a module, and the doctest run in CI for whether the example runs.
+Checked by: `numpydoc lint` for the presence of the section in a function or class other than a property (its check EX01), the prose reviewer for its presence in a module, and the doctest run in CI for whether the example runs.
 
 ## Define the mathematics an object implements
 
