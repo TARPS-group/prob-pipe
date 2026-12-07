@@ -47,4 +47,4 @@ git worktree add .worktrees/<name> -b <branch>  # a worktree for a new branch
 | The automatic checks | `contributing/checks.md` |
 | The name of a concept | `docs/glossary.md` |
 | The design of a core concept | `design/`, listed in `design/README.md` |
-| The supported Python and JAX versions | `docs/support-policy.md` |
+| The supported Python and JAX versions | `docs/version-support-policy.md` |
