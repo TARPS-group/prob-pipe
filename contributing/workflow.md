@@ -25,7 +25,7 @@ An agent must plan the change, build it, and have it reviewed. The maintainer ap
  The maintainer reviews the PR, and merges it or asks for changes
 ```
 
-The plan, build, and review steps each have an instructions file. An agent working on one of these steps must read that file and the rule files it names. It must read another rule file only before it writes a kind of text that the file covers, as `AGENTS.md` § Rules for every task requires.
+The plan, build, and review steps each have an instructions file. An agent working on one of these steps must read that file and the rule files it names. Before it writes a kind of text that another rule file covers, it must also read that file (`AGENTS.md` § Rules for every task). It should read no other rule file.
 
 ## Plan
 
