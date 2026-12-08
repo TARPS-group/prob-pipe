@@ -243,6 +243,27 @@ The "Existing code used" and "New helpers" sections let a reviewer check that th
 
 Checked by: the prose reviewer, and the design reviewer for "Existing code used" and "New helpers".
 
+### Summarize the change, and leave its details to the diff
+
+A PR description must give a reviewer what they need to start reading the diff: the PR's purpose, and the files, classes, or functions it adds or changes. It must not restate details that the diff shows, such as the definitions in a design section, the conventions of a notation, or the steps of a function. A reviewer checks those details in the diff.
+
+Before, in the "Change" section of a design PR:
+
+```text
+`design/notation.md` holds the conventions that the tree section uses:
+
+- $x = y$ means that `x == y` returns `True`, and $x \mathrel{\mathtt{is}} y$ means `x is y`;
+- $x = \mathtt{None}$ means `x is None`;
+```
+
+After:
+
+```text
+It also adds `design/notation.md`, the notation that the tree section uses.
+```
+
+Checked by: the prose reviewer.
+
 ### Make one change per commit
 
 A commit must make one change. Its subject must have the form `type(scope): description`, where the description starts with an imperative verb and says what the commit changes. A subject that joins several changes cannot be scanned in a log, and a commit with several changes cannot be reverted in part.
