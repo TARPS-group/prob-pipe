@@ -1,10 +1,20 @@
 # Notation
 
-This section gives the notation that the other design sections use for Python objects, classes, and tuples. Mathematics follows the usual conventions where this section says nothing, and $a := b$ defines $a$ to be $b$.
+This section defines notation used throughout the following design documents. The design provides
+a mathematical and conceptual model, rather than an implementation spec. Therefore, it largely 
+relies on mathematical notation. However, we seek to tie this model to the codebase abstractions
+as much as possible and therefore must lay out conventions for denoting Python objects within 
+mathematical statements.  
+
+## General mathematics
+
+The statement $a := b$ means that $a$ is defined to be $b$.
 
 ## Classes and instances
 
-A sans-serif letter, such as $\mathsf{C}$, denotes a class. A class of ProbPipe or of Python is written by its name in the code, as in $\mathtt{TreeStructure}$ or $\mathtt{type}$.
+A sans-serif letter, such as $\mathsf{C}$, denotes a Python class. Class names are written to align with
+their names used in the codebase. For example, $\mathtt{type}$ is Python's `type` class.
+
 
 For an object $x$ and a class $\mathsf{C}$, $x \in \mathsf{C}$ means that `isinstance(x, C)` is `True`, and $x \notin \mathsf{C}$ means that it is `False`. The class of $x$ itself, `type(x)`, is written $\mathtt{type}(x)$.
 
@@ -12,19 +22,20 @@ A class $\mathsf{C}'$ is a subclass of $\mathsf{C}$ when `issubclass` returns `T
 
 ## Equality and identity
 
-For two Python objects, $x = y$ means that `x == y` returns `True`. A section that defines its own equality for a kind of object, as § Tuples does below, uses $=$ for that equality instead.
+For two Python objects, $x = y$ means that `x == y` returns `True`. For particular objects for which we define
+a special notion of equality, $=$ is overriden to mean that notion of equality instead.
 
-$x \mathrel{\mathtt{is}} y$ means that `x is y` is `True`: $x$ and $y$ are the same object.
+$x \mathrel{\mathtt{is}} y$ means that `x is y` is `True`: $x$ and $y$ are the same Python object.
 
 ## None
 
-Python's `None` is written $\mathtt{None}$ in mathematics. $x = \mathtt{None}$ means `x is None`: an object is compared with `None` by identity, as Python's style guide recommends, because a class can define `==` to return `True` for `None`.
+Python's `None` is written $\mathtt{None}$ in mathematical statements, with $x = \mathtt{None}$ taken to mean `x is None` (comparing by identity). 
 
 ## Hashable objects
 
-$\mathsf{Hashable}$ is the set of Python objects $x$ for which `hash(x)` does not raise an exception.
-
-This set is smaller than the instances of `collections.abc.Hashable`. A tuple that contains a list is an instance of `collections.abc.Hashable`, because `tuple` defines `__hash__`, but hashing it raises a `TypeError`, because the list cannot be hashed.
+$\mathsf{Hashable}$ is the set of Python objects $x$ for which `hash(x)` does not raise an exception. This set is 
+strictly smaller than the set of instances of `collections.abc.Hashable`. For example, let $x$ be a tuple that 
+contains a list. Then $x$ is an instance of `collections.abc.Hashable`, but $x \notin \mathsf{Hashable}$.
 
 ## Tuples
 
@@ -38,8 +49,10 @@ A tuple is a finite sequence. A tuple of length $k$ is written $(a_1, \dots, a_k
 
 For example, $() + (a,) + (b, c) = (a, b, c)$.
 
-A tuple in the mathematics is not always a Python `tuple` in the code. A section states when an operation returns a Python `tuple`.
+Tuples feature prominently in both mathematics and the Python language. In this design, a tuple defined in 
+a mathematical statement does not necessarily imply that the analogous abstraction in the implementation 
+(if there is one) is a Python tuple. When the distinction is important, we clarify as needed.
 
-## Operations that fail
+## Invalid operations and exceptions
 
-An operation fails when it raises an exception. An operation that is defined by recursion fails when any step of the recursion fails.
+When we say "an operation fails", the translation to Python is "raises an exception".
