@@ -241,7 +241,7 @@ State facts in plain words. Each pattern below makes a sentence harder to read w
 | A figurative verb                                   | The error surfaces when the change lands.                                  | The error is raised when the change is merged.                              |
 | A thing given an agent's action                     | Three rules decide the tree of an object.                                  | The tree of an object is determined by three rules.                         |
 | A stock word                                        | ensures, robust, seamless, leverages                                       | checks, handles, uses: say what it does.                                    |
-| A compressed phrase that makes the reader decode it | Each rule names what checks it.                                            | Each rule describes how it is checked.                                      |
+| A compressed phrase that makes the reader decode it | Each rule names what checks it.                                            | How each rule is checked is stated at the end of the rule.                  |
 | A long explanation of a simple point | A bold summary in front of those words repeats them, so the reader reads its subject twice. | A bold summary in front is redundant. |
 
 Checked by: the prose reviewer.
