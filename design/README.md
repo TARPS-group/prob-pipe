@@ -25,6 +25,7 @@ A section is a Markdown file that Sphinx builds into a page of the documentation
 - Mathematics must be written in LaTeX between `$` signs, or between `$$` signs for a displayed equation.
 - Mathematics must use only standard LaTeX commands. A section must not define its own commands, for example with `\newcommand`, so that a reader of the Markdown file needs no list of definitions.
 - A section must name each operation and class by its name in the code. In running text, the name is written as code, as in `leaf_paths(x)`. In mathematics, it is written with `\mathtt`, with each underscore escaped, as in `$\mathtt{leaf\_paths}(x)$`.
+- A sentence that introduces a symbol must mark it as new, for example with "let" or "define", as in "Let $x$ denote an object" or "Define $k := \mathtt{len}(p)$". A sentence such as "$x$ is an object" reads as a claim about an $x$ that the reader should already know, not as the introduction of a new symbol.
 
 ### Definitions, propositions, and examples
 
