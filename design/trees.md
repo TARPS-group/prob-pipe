@@ -39,7 +39,7 @@ For an object $y$, $\mathtt{node\_class}(y)$ is the node class $\mathsf{C}$ with
 
 At most one node class $\mathsf{C}$ has $y \in \mathsf{C}$. If $y \in \mathsf{C}_1$ and $y \in \mathsf{C}_2$, then $\mathtt{type}(y)$ is a subclass of both, so $\mathsf{C}_1 = \mathsf{C}_2$ by {prf:ref}`trees-node-class`.
 
-`node_class(y)` looks up the declaration on $\mathtt{type}(y)$, as Python looks up a special method, so an attribute set on the instance $y$ cannot change it.
+`node_class(y)` looks up the declaration on $\mathtt{type}(y)$, as Python does for a special method. An attribute set on the instance $y$ therefore cannot change it.
 
 ### Flattening and unflattening
 
@@ -167,7 +167,7 @@ A *path of $x$* is a path $p$ for which $x[p]$ is defined.
 
 The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1 of {prf:ref}`trees-node-class-requirements`, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3 of {prf:ref}`trees-node-class-requirements`, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
 
-The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`, and `y` has a node at each of the two paths.
+The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`. They are two nodes of `y`, one at each path.
 
 The definitions of this section apply only to an object with finitely many paths. An object that contains itself has infinitely many paths. For example, after `b = Box('b')` and `b.children['self'] = b`, `()`, `('self',)`, `('self', 'self')`, and so on are all paths of `b`.
 
