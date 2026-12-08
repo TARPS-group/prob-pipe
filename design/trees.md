@@ -1,16 +1,24 @@
 # Trees
 
-Many ProbPipe objects are nested: an object holds other objects, which may hold further objects in turn. ProbPipe's tree abstraction views such an object as a tree, with the object at the root. It gives one way to walk the tree, list its leaves, compare the shapes of two trees, and rebuild a tree with new leaves.
+Many ProbPipe objects have nested structure: container-like objects holding other objects, which themselves
+might be containers. Such objects can be represented as a *tree*. This section describes ProbPipe's precise
+definition of a tree, and various operations that can be applied to trees. 
 
-Three rules decide the tree of an object $x$:
-
-1. The *node class* of $x$ decides which objects are the internal nodes of the tree: the objects in $x$, $x$ included, that are instances of that class.
-2. Every other object in $x$ is a leaf.
-3. An object that is an instance of no node class is a tree with one node, and that node is a leaf. Every object is therefore a tree.
-
-This section uses the notation of {doc}`notation`. One example runs through it: a node class `Box`, which holds labelled children and a tag, and a second node class `Other`. {prf:ref}`trees-example-box` defines them.
+The functionality described by this design is implemented in the module `probpipe.tree`. 
 
 ## Node classes
+
+Any object $x$ can be viewed as a tree in ProbPipe. The structure of the tree (its nodes, leaves, etc.)
+is determined by $x$ itself, and the determination of whether an object is an *internal node* or a *leaf*
+is made on the basis of its Python class:
+
+1. The *node class* of $x$ determines which objects are internal nodes of the tree. Instances of
+the node class are precisely the internal nodes.
+2. Every object that is not an internal node of $x$ is a leaf.
+3. If $x$ does not have a node class, then it is a single-node tree, and that node is a leaf.
+
+ProbPipe's notion of a tree is thus a functional one. When we ask about the tree of $x$, we are treating
+$x$ as the root node of the tree. The same object $x$ might be a leaf of $y$'s tree.
 
 ### Declaring a node class
 
