@@ -34,6 +34,8 @@ uv run ruff check .                        # lint
 uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check
 uv run pre-commit run --all-files          # every pre-commit hook
+uv run sphinx-build -W --keep-going -E docs docs/_build/html  # build the documentation site
+uv run sphinx-autobuild docs docs/_build/html --watch design  # serve the site, and rebuild it on each change
 git worktree add .worktrees/<name> -b <branch>  # a worktree for a new branch
 git worktree remove .worktrees/<name>      # remove a worktree; see rule 9 above
 git branch -D <branch>                     # delete the branch of a merged or closed PR; see rule 9 above
