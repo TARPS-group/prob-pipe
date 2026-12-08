@@ -145,7 +145,7 @@ x.__tree_flatten__()
 
 ## The tree of an object
 
-Throughout this section, $x$ is an object, and $\mathsf{C} = \mathtt{node\_class}(x)$. When $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
+Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$. When $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
 
 ### Paths and nodes
 
