@@ -208,9 +208,9 @@ What the code does today, and the problem this PR solves.
 
 ## Change
 
-What the PR changes, with a short code example of the new behavior.
-In a plan, the signature of each new public function and class, with
-one sentence on what it does.
+What the PR changes, in a few sentences, with a short code example of
+the new behavior. In a plan, the signature of each new public function
+and class, with one sentence on what it does.
 
 ## Existing code used
 
@@ -227,8 +227,9 @@ existing function serves.
 
 ## Decisions
 
-Each choice a reviewer might question: the options, and the reason for
-the one taken.
+Each choice about the PR itself that a reviewer might question: the
+options, and the reason for the one taken. A choice that the diff
+explains, such as a choice in a design section, belongs in the diff.
 
 ## Not in this PR
 
