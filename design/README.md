@@ -27,6 +27,10 @@ Whether a concept belongs here is a judgment that the maintainer makes. When a c
 
 ## Sections
 
+Each section must use only the sections above it in this table, so the table also gives an order in which to read them.
+
 | File | What it describes |
 |---|---|
 | `principles.md` | The principles that every part of ProbPipe follows. |
+| `notation.md` | The notation that the other sections use. |
+| `trees.md` | ProbPipe's tree abstraction: node classes, tree structures, and the operations that walk, compare, rebuild, and map over a tree. |
