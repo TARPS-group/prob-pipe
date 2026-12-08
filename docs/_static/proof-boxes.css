@@ -1,0 +1,17 @@
+/* The boxes of sphinx-proof, such as definitions and remarks.
+   Furo sets admonitions in small type with an icon in the title. These boxes
+   hold definitions and other statements that the text relies on, so they use
+   the body text size, and their title is bold with no icon. */
+.proof.admonition {
+  font-size: var(--font-size--normal);
+}
+
+.proof.admonition > .admonition-title {
+  font-size: var(--font-size--normal);
+  font-weight: 600;
+  padding-left: 0.75rem;
+}
+
+.proof.admonition > .admonition-title::before {
+  display: none;
+}
