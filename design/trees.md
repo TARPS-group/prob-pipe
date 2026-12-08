@@ -71,7 +71,10 @@ $$
 
 ### Requirements on a node class
 
-Every node class, including each of its subclasses, must meed the following requirements.
+:::{prf:definition} Requirements on a node class
+:label: trees-node-class-requirements
+
+Every node class, including each of its subclasses, must meet the following requirements.
 For every instance $y$:
 
 1. The labels of $\operatorname{children}(y)$ must be distinct.
@@ -85,6 +88,7 @@ For every instance $y$:
 
    where the children are compared with $\mathtt{is}$ and the labels with $=$.
 5. Flattening then unflattening $y$ must succeed: $\mathtt{type}(y)\langle \operatorname{aux}(y); \operatorname{children}(y) \rangle$ must not fail.
+:::
 
 Requirement 4 implies that the auxiliary data must be independent of the children, since
 the same auxiliary data is returned regardless of the children $\mathcal{C}$. Hence, the 
@@ -162,7 +166,7 @@ The *node* of $x$ at a path $p$, written $x[p]$, is defined by recursion on the 
 A *path of $x$* is a path $p$ for which $x[p]$ is defined.
 :::
 
-The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
+The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1 of {prf:ref}`trees-node-class-requirements`, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3 of {prf:ref}`trees-node-class-requirements`, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
 
 The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box("b", a=1.0)` and `y = Box("y", s=b, t=b)`, then $y[(\texttt{"s"},)]$ and $y[(\texttt{"t"},)]$ are both `b`, and the tree of `y` has a node at each of the two paths.
 
