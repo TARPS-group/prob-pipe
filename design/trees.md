@@ -17,8 +17,7 @@ the node class are precisely the internal nodes.
 2. Every object that is not an internal node of $x$ is a leaf.
 3. If $x$ does not have a node class, then it is a single-node tree, and that node is a leaf.
 
-ProbPipe's notion of a tree is thus a functional one. When we ask about the tree of $x$, we are treating
-$x$ as the root node of the tree. The same object $x$ might be a leaf of $y$'s tree.
+ProbPipe's notion of a tree is thus a functional one. When we view $x$ as a tree, $x$ is its root. The same object $x$ might be a leaf of $y$'s tree.
 In other words, whether an object is an internal node or a leaf depends on the tree
 it is in. 
 
@@ -147,13 +146,13 @@ x.__tree_flatten__()
 
 `Box` meets the requirements of a node class when `tag` is hashable.
 
-## The tree of an object
+## Objects as trees
 
 Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$. When $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
 
 ### Paths and nodes
 
-Each node of the tree of $x$ is identified by a *path*: the tuple of labels from the root to the node.
+Each node of $x$ is identified by a *path*: the tuple of labels from $x$ to the node.
 
 :::{prf:definition} The node of an object at a path
 :label: trees-node-at-path
@@ -168,9 +167,9 @@ A *path of $x$* is a path $p$ for which $x[p]$ is defined.
 
 The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1 of {prf:ref}`trees-node-class-requirements`, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3 of {prf:ref}`trees-node-class-requirements`, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
 
-The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`, and the tree of `y` has a node at each of the two paths.
+The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`, and `y` has a node at each of the two paths.
 
-The tree of $x$ is defined only when $x$ has finitely many paths. An object that contains itself has infinitely many paths. For example, after `b = Box('b')` and `b.children['self'] = b`, `()`, `('self',)`, `('self', 'self')`, and so on are all paths of `b`.
+The definitions of this section apply only to an object with finitely many paths. An object that contains itself has infinitely many paths. For example, after `b = Box('b')` and `b.children['self'] = b`, `()`, `('self',)`, `('self', 'self')`, and so on are all paths of `b`.
 
 ### Internal nodes and leaves
 
@@ -180,16 +179,16 @@ The tree of $x$ is defined only when $x$ has finitely many paths. An object that
 Let $p$ be a path of $x$. The node $x[p]$ is an *internal node* of $x$ if $x[p] \in \mathsf{C}$, and a *leaf* of $x$ otherwise. The path $p$ is then an *internal path* or a *leaf path* of $x$, respectively.
 :::
 
-By {prf:ref}`trees-node-at-path`, a child of $x[p]$ is a node of $x$ only when $x[p] \in \mathsf{C}$. A leaf of $x$ therefore has no children in the tree of $x$, even when it is an instance of another node class.
+By {prf:ref}`trees-node-at-path`, a child of $x[p]$ is a node of $x$ only when $x[p] \in \mathsf{C}$. A leaf of $x$ therefore has no children that are nodes of $x$, even when it is an instance of another node class.
 
-Whether a node is a leaf depends on its class, not on its number of children. An instance of $\mathsf{C}$ with no children is an internal node, not a leaf. For example, `Box('empty')` is the one node of its own tree, and that node is internal, so the tree has no leaves.
+Whether a node is a leaf depends on its class, not on its number of children. An instance of $\mathsf{C}$ with no children is an internal node, not a leaf. For example, `Box('empty')` has one node: the internal node at the path `()`. It therefore has no leaves.
 
-When $\mathsf{C} = \mathtt{None}$, the only path of $x$ is $()$, and $x$ is the one leaf of its own tree.
+When $\mathsf{C} = \mathtt{None}$, the only path of $x$ is $()$, and $x[()] = x$ is a leaf.
 
-:::{prf:example} The tree of `x`
+:::{prf:example} The nodes of `x`
 :label: trees-example-tree
 
-The tree of the object `x` of {prf:ref}`trees-example-box` has these nodes:
+The object `x` of {prf:ref}`trees-example-box` has these nodes:
 
 | Path | Node | Kind |
 |---|---|---|
@@ -200,7 +199,7 @@ The tree of the object `x` of {prf:ref}`trees-example-box` has these nodes:
 | `('v',)` | `Other(3)` | leaf |
 | `('w',)` | `2` | leaf |
 
-`Other(3)` is a leaf of `x`, because $\mathtt{node\_class}(\texttt{Other(3)})$ is `Other`, not `Box`. In its own tree, `Other(3)` is the internal node at the path $()$, and `3` is the leaf at the path `('value',)`.
+`Other(3)` is a leaf of `x`, because $\mathtt{node\_class}(\texttt{Other(3)})$ is `Other`, not `Box`. `Other(3)` itself has two nodes: an internal node at the path `()`, and the leaf `3` at the path `('value',)`.
 
 `None` is a leaf of `x`, like any other object that is not a `Box`.
 :::
