@@ -142,3 +142,93 @@ x.__tree_flatten__()
 :::
 
 `Box` meets the requirements of a node class when `tag` is hashable.
+
+## The tree of an object
+
+Throughout this section, $x$ is an object, and $\mathsf{C} = \mathtt{node\_class}(x)$. When $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
+
+### Paths and nodes
+
+Each node of the tree of $x$ is identified by a *path*: the tuple of labels from the root to the node.
+
+:::{prf:definition} The node of an object at a path
+:label: trees-node-at-path
+
+The *node* of $x$ at a path $p$, written $x[p]$, is defined by recursion on the length of $p$:
+
+1. $x[()] := x$.
+2. $x[p + (\ell,)] := c$ if $x[p]$ is defined, $x[p] \in \mathsf{C}$, and $(\ell, c)$ is in $\operatorname{children}(x[p])$. Otherwise, $x[p + (\ell,)]$ is not defined.
+
+A *path of $x$* is a path $p$ for which $x[p]$ is defined.
+:::
+
+The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
+
+The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box("b", a=1.0)` and `y = Box("y", s=b, t=b)`, then $y[(\texttt{"s"},)]$ and $y[(\texttt{"t"},)]$ are both `b`, and the tree of `y` has a node at each of the two paths.
+
+The tree of $x$ is defined only when $x$ has finitely many paths. An object that contains itself has infinitely many paths. For example, after `b = Box("b")` and `b.children["self"] = b`, $()$, $(\texttt{"self"},)$, $(\texttt{"self"}, \texttt{"self"})$, and so on are all paths of `b`.
+
+### Internal nodes and leaves
+
+:::{prf:definition} Internal nodes and leaves
+:label: trees-internal-node-leaf
+
+Let $p$ be a path of $x$. The node $x[p]$ is an *internal node* of $x$ if $x[p] \in \mathsf{C}$, and a *leaf* of $x$ otherwise. The path $p$ is then an *internal path* or a *leaf path* of $x$, respectively.
+:::
+
+By {prf:ref}`trees-node-at-path`, a child of $x[p]$ is a node of $x$ only when $x[p] \in \mathsf{C}$. A leaf of $x$ therefore has no children in the tree of $x$, even when it is an instance of another node class.
+
+Whether a node is a leaf depends on its class, not on its number of children. An instance of $\mathsf{C}$ with no children is an internal node, not a leaf. For example, `Box("empty")` is the one node of its own tree, and that node is internal, so the tree has no leaves.
+
+When $\mathsf{C} = \mathtt{None}$, the only path of $x$ is $()$, and $x$ is the one leaf of its own tree.
+
+:::{prf:example} The tree of `x`
+:label: trees-example-tree
+
+The tree of the object `x` of {prf:ref}`trees-example-box` has these nodes:
+
+| Path | Node | Kind |
+|---|---|---|
+| `()` | `x` | internal |
+| `("u",)` | `inner` | internal |
+| `("u", "a")` | `1.0` | leaf |
+| `("u", "b")` | `None` | leaf |
+| `("v",)` | `Other(3)` | leaf |
+| `("w",)` | `2` | leaf |
+
+`Other(3)` is a leaf of `x`, because $\mathtt{node\_class}(\texttt{Other(3)})$ is `Other`, not `Box`. In its own tree, `Other(3)` is the internal node at the path $()$, and `3` is the leaf at the path $(\texttt{"value"},)$.
+
+`None` is a leaf of `x`, like any other object that is not a `Box`.
+:::
+
+### Canonical order
+
+The paths of $x$ are listed in one fixed order, the *canonical order*. In the canonical order, each node comes before its children, and the children of a node come in the order of its flattening.
+
+:::{prf:definition} Canonical order
+:label: trees-canonical-order
+
+For a path $p$ of $x$, the tuple of paths $\operatorname{order}_x(p)$ is defined by recursion:
+
+1. If $x[p]$ is a leaf, then $\operatorname{order}_x(p) := (p,)$.
+2. If $x[p]$ is an internal node with $\operatorname{children}(x[p]) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, then
+
+   $$
+   \operatorname{order}_x(p) := (p,) + \operatorname{order}_x(p + (\ell_1,)) + \dots + \operatorname{order}_x(p + (\ell_k,)).
+   $$
+
+The paths of $x$ in canonical order are $\mathtt{paths}(x) := \operatorname{order}_x(())$.
+:::
+
+Each path of $x$ appears in $\mathtt{paths}(x)$ exactly once. The canonical order is also known as depth-first pre-order.
+
+:::{prf:example} The canonical order of `x`
+:label: trees-example-canonical-order
+
+For the object `x` of {prf:ref}`trees-example-box`, the rows of the table in {prf:ref}`trees-example-tree` are in canonical order:
+
+```python
+paths(x)
+# ((), ("u",), ("u", "a"), ("u", "b"), ("v",), ("w",))
+```
+:::
