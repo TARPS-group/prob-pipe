@@ -1,0 +1,37 @@
+# Sphinx configuration of the documentation site.
+#
+# Build the site from the repository root with:
+#
+#     uv run sphinx-build -W --keep-going -E docs docs/_build/html
+#
+# The commands are listed in AGENTS.md, and the check in contributing/checks.md.
+
+project = "ProbPipe"
+author = "ProbPipe Development Team"
+copyright = "ProbPipe Development Team"  # noqa: A001  # Sphinx reads this name
+
+# The pages are the Markdown files of docs/, and of design/ through the
+# symbolic link docs/design, so design/ keeps the path that AGENTS.md and the
+# contributing files cite.
+
+exclude_patterns = ["_build"]  # the build output
+
+extensions = [
+    "myst_parser",  # Markdown pages
+    "sphinx_proof",  # numbered boxes, such as definitions, remarks, and examples
+]
+myst_enable_extensions = [
+    "dollarmath",  # $...$ and $$...$$ for mathematics
+    "amsmath",  # amsmath environments, such as align, without $$
+    "colon_fence",  # ::: fences, for directives that hold Markdown
+]
+
+# Sphinx numbers each displayed equation that has a label, and each amsmath
+# environment, such as align, whose name has no star. {eq} refers to a labeled
+# equation by its number, written in parentheses, such as (1).
+math_eqref_format = "({number})"
+
+html_theme = "furo"
+html_title = "ProbPipe"
+html_static_path = ["_static"]
+html_css_files = ["proof-boxes.css"]
