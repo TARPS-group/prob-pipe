@@ -1,6 +1,6 @@
 # Checks
 
-This document lists the automatic checks: the rules each one enforces, where it runs, and how it is configured. The configuration itself is in `pyproject.toml`, `.pre-commit-config.yaml`, and `.github/workflows/ci.yml`. A check runs in the pre-commit hooks, in continuous integration (CI), or in both. A failing check blocks the commit or the merge. Each rule's "Checked by" line names what enforces it: one of these checks, a reviewer, or the maintainer.
+This document lists the automatic checks: the rules each one enforces, where it runs, and how it is configured. The configuration itself is in `pyproject.toml`, `.pre-commit-config.yaml`, and `.github/workflows/ci.yml`. The configuration of the documentation build is in `docs/conf.py` and `.readthedocs.yaml`. A check runs in the pre-commit hooks, in continuous integration (CI), or in both. The documentation build also runs on Read the Docs. A failing check blocks the commit or the merge. Each rule's "Checked by" line names what enforces it: one of these checks, a reviewer, or the maintainer.
 
 ## Summary
 
@@ -18,6 +18,7 @@ The rule files named below are in `contributing/rules/`.
 | pyright | the annotations are correct | `code.md` § Annotate every function | CI |
 | pytest, with doctests | the tests pass, and every example runs | `docstrings.md` § Give each public function, class, and module a runnable example | CI |
 | `conventional-pre-commit` | the form of each commit subject | `issues-and-pull-requests.md` § Make one change per commit | pre-commit, as a `commit-msg` hook |
+| `sphinx-build -W` | the documentation site builds without a warning | | CI, Read the Docs |
 
 CI runs pyright and the tests on Python 3.13 and on the newest Python release that JAX supports.
 
@@ -59,6 +60,18 @@ pyright checks that the annotations are correct. It runs in CI in `standard` mod
 pytest runs every `>>>` example in the package. The `[tool.pytest.ini_options]` table of `pyproject.toml` turns on `--doctest-modules` and the doctest flags `NORMALIZE_WHITESPACE` and `ELLIPSIS`.
 
 An example must import each name it uses, as a user would.
+
+## Documentation build
+
+Sphinx builds the documentation site from the Markdown files in `docs/` and `design/`. Its configuration is in `docs/conf.py`. CI runs this command, from the repository root:
+
+```bash
+uv run sphinx-build -W --keep-going -E docs docs/_build/html
+```
+
+`-W` turns each warning into an error, so a broken link to a page, a definition, or an equation fails the build. `--keep-going` reports every warning before the build fails, not only the first. `-E` reads every page again, so a second build into the same folder also reports the warnings of pages that did not change.
+
+Read the Docs builds the site with the same `sphinx-build` options, with the settings in `.readthedocs.yaml`, and publishes it. With pull request builds turned on in the Read the Docs project, it also builds a preview of the site for each pull request.
 
 ## Commit messages
 
