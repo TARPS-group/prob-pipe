@@ -30,6 +30,16 @@ dev = [
   "pytest",
   "ruff",
 ]
+docs = [
+  "furo",
+  "myst-parser",
+  "sphinx",
+  "sphinx-autobuild",
+  "sphinx-proof",
+]
+
+[tool.uv]
+default-groups = ["dev", "docs"]  # uv sync installs the docs group, so uv run sphinx-build and uv run sphinx-autobuild work without --group docs
 
 [tool.ruff.lint]
 extend-select = [
