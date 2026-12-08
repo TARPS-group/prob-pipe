@@ -174,7 +174,7 @@ def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
     Examples
     --------
     >>> from probpipe import Normal, quantile
-    >>> d = Normal("x", loc=0.0, scale=1.0)
+    >>> d = Normal('x', loc=0.0, scale=1.0)
     >>> quantile(d, 0.5)
     0.0
     """
@@ -281,7 +281,7 @@ A private function must have a docstring when its name and signature do not make
 def _split_first(key: str) -> tuple[str, str]:
     """Split a key into its first name and the rest of the key.
 
-    >>> _split_first("model/theta/loc")
+    >>> _split_first('model/theta/loc')
     ('model', 'theta/loc')
     """
 ```
@@ -306,7 +306,7 @@ After:
 Examples
 --------
 >>> from probpipe import Normal, quantile
->>> d = Normal("x", loc=0.0, scale=1.0)
+>>> d = Normal('x', loc=0.0, scale=1.0)
 >>> quantile(d, 0.5)
 0.0
 ```

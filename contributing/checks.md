@@ -8,7 +8,7 @@ The rule files named below are in `contributing/rules/`.
 
 | Check | What it enforces | Rule | Runs in |
 |---|---|---|---|
-| ruff format | the code format | | pre-commit, CI |
+| ruff format | the code format, with strings in single quotes | `code.md` § Quote strings with single quotes | pre-commit, CI |
 | ruff lint, default rules | common errors | | pre-commit, CI |
 | ruff lint, `ANN` rules | every parameter and return type is annotated | `code.md` § Annotate every function | pre-commit, CI |
 | ruff lint, `A` rules | no name shadows a builtin | `code.md` § Name a function by what it does | pre-commit, CI |
@@ -24,7 +24,7 @@ CI runs pyright and the tests on Python 3.13 and on the newest Python release th
 
 ## ruff
 
-ruff formats and lints the code. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+ruff formats and lints the code. Its formatter writes strings in single quotes and docstrings in triple double quotes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
 
 ## numpydoc lint
 
