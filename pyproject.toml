@@ -48,6 +48,9 @@ extend-select = [
     "D301", # a docstring that contains a backslash is a raw string
 ]
 
+[tool.ruff.format]
+quote-style = "single"  # strings in single quotes; docstrings stay in triple double quotes
+
 [tool.numpydoc_validation]
 checks = [
     "all",   # run every check, except the ones listed below
