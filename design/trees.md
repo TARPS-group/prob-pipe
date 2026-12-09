@@ -57,7 +57,7 @@ child nodes. Each *label* satisfies $\ell_i \in \mathsf{Hashable}$, and each *ch
 :::{prf:definition} Unflattening
 :label: trees-unflattening
 
-Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C} = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the class method `T.__tree_unflatten__(a, C)` builds an instance of $\mathsf{T}$. It returns an object, written $\mathsf{T}\langle a; \mathcal{C} \rangle$, or it fails.
+Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C} = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the class method `T.__tree_unflatten__(auxiliary_data, children)` builds an instance of $\mathsf{T}$. It returns an object, written $\mathsf{T}\langle a; \mathcal{C} \rangle$, or it fails.
 
 For an instance $y$ of a node class, with labels $\ell_1, \dots, \ell_k$, and objects $c'_1, \dots, c'_k$,
 
@@ -710,7 +710,7 @@ Each operation fails if the tree structures differ, if a call to the function fa
 Each operation must compare the tree structures before it calls the function. It must then call the function once for each leaf path, in canonical order.
 
 By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of $x^{(1)}$, and it shares with $x^{(1)}$ each internal node of $x^{(1)}$ for which the function returns every leaf as it is, compared with $\mathtt{is}$. In particular, 
-`map_leaves(f, x) is x` when `f = lambda x: x`. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
+`map_leaves(f, x) is x` when `f = lambda v: v`. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
 
 ### When the tree structures differ
 
@@ -790,7 +790,7 @@ $$
 $$
 :::
 
-An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. JAX builds each pytree node that it returns with the registered unflattening. Each instance of a node class in the output of a JAX function, such as `jax.jit`, `jax.vmap`, or `jax.tree.map`, therefore comes from the unchecked unflattening. Such an instance has the children it was built with, but the checks of its constructor have not run on them. `structure(y).unflatten(leaves(y))` rebuilds each internal node of an output $y$ with `__tree_unflatten__`, so the checks run, and the call fails if a leaf breaks an invariant of its class. `replace_leaves(y, leaves(y))` does not run them, because it returns $y$ itself. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
+An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. JAX builds each pytree node that it returns with the registered unflattening. Each instance of a node class in the output of a JAX function, such as `jax.jit`, `jax.vmap`, or `jax.tree.map`, therefore comes from the unchecked unflattening. Such an instance has the children it was built with, but the checks of its constructor have not run on them. `structure(y).unflatten(leaves(y))` rebuilds each internal node of an output $y$ with `__tree_unflatten__`, so the checks run, and the call fails if a leaf breaks an invariant of its class. `replace_leaves(y, leaves(y))` does not run them, because it returns $y$ itself. The operations of `probpipe.tree` must not use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
 
 :::{prf:definition} The function `register_as_pytree`
 :label: trees-register-as-pytree
@@ -807,13 +807,13 @@ ProbPipe's node labels become part of the pytree's auxiliary data. JAX requires 
 ### When JAX and ProbPipe agree
 
 JAX's tree functions take an argument `is_leaf`, a function that returns `True` for an object that JAX must treat as a leaf. We can thus ask how a JAX call with 
-`is_leaf` set to $y \mapsto (y \notin \mathsf{C})$ would differ from the analogous 
+`is_leaf` set to $v \mapsto (v \notin \mathsf{C})$ would differ from the analogous 
 call to a `probpipe.tree` function.
 
 :::{prf:proposition} JAX's leaves agree with `leaves`
 :label: trees-jax-leaves
 
-Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with `register_as_pytree`, and let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$.
+Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with `register_as_pytree`, and let `is_leaf` be $v \mapsto (v \notin \mathsf{C})$.
 
 1. `jax.tree.leaves(x, is_leaf=is_leaf)` returns the objects of $\mathtt{leaves}(x)$, in the same order.
 2. `jax.tree.leaves(x)`, without `is_leaf`, returns the objects of $\mathtt{leaves}(x)$ exactly when no leaf of $x$ has a type equal to a pytree node type.
@@ -822,7 +822,7 @@ Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered wit
 :::{prf:proposition} `jax.tree.map` agrees with `map_leaves` on leaves and structure
 :label: trees-jax-map
 
-Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
+Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf` be $v \mapsto (v \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
 
 1. the two operations call $f$ on the same leaves, in the same order;
 2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and

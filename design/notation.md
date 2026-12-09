@@ -1,10 +1,10 @@
 # Notation
 
 This section defines notation used throughout the following design documents. The design provides
-a mathematical and conceptual model, rather than an implementation spec. Therefore, it largely 
+a mathematical and conceptual model, rather than an implementation spec. Therefore, it largely
 relies on mathematical notation. However, we seek to tie this model to the codebase abstractions
-as much as possible and therefore must lay out conventions for denoting Python objects within 
-mathematical statements.  
+as much as possible and therefore must lay out conventions for denoting Python objects within
+mathematical statements.
 
 ## General mathematics
 
@@ -25,18 +25,18 @@ These relations differ from `isinstance` and `issubclass` in two cases. An objec
 ## Equality and identity
 
 For two Python objects, $x = y$ means that `x == y` returns `True`. For particular objects for which we define
-a special notion of equality, $=$ is overriden to mean that notion of equality instead.
+a special notion of equality, $=$ is overridden to mean that notion of equality instead.
 
 $x \mathrel{\mathtt{is}} y$ means that `x is y` is `True`: $x$ and $y$ are the same Python object.
 
 ## None
 
-Python's `None` is written $\mathtt{None}$ in mathematical statements, with $x = \mathtt{None}$ taken to mean `x is None` (comparing by identity). 
+Python's `None` is written $\mathtt{None}$ in mathematical statements, with $x = \mathtt{None}$ taken to mean `x is None` (comparing by identity).
 
 ## Hashable objects
 
-$\mathsf{Hashable}$ is the set of Python objects $x$ for which `hash(x)` does not raise an exception. This set is 
-strictly smaller than the set of instances of `collections.abc.Hashable`. For example, let $x$ be a tuple that 
+$\mathsf{Hashable}$ is the set of Python objects $x$ for which `hash(x)` does not raise an exception. This set is
+strictly smaller than the set of instances of `collections.abc.Hashable`. For example, let $x$ be a tuple that
 contains a list. Then $x$ is an instance of `collections.abc.Hashable`, but $x \notin \mathsf{Hashable}$.
 
 ## Tuples
@@ -51,8 +51,8 @@ A tuple is a finite sequence. A tuple of length $k$ is written $(a_1, \dots, a_k
 
 For example, $() + (a,) + (b, c) = (a, b, c)$.
 
-Tuples feature prominently in both mathematics and the Python language. In this design, a tuple defined in 
-a mathematical statement does not necessarily imply that the analogous abstraction in the implementation 
+Tuples feature prominently in both mathematics and the Python language. In this design, a tuple defined in
+a mathematical statement does not necessarily imply that the analogous abstraction in the implementation
 (if there is one) is a Python tuple. When the distinction is important, we clarify as needed.
 
 ## Invalid operations and exceptions
