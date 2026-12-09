@@ -49,7 +49,7 @@ extend-select = [
 ]
 
 [tool.ruff.format]
-quote-style = "single"  # strings in single quotes; docstrings stay in triple double quotes
+quote-style = "single"  # strings in single quotes, unless they contain one; triple-quoted strings stay in triple double quotes
 
 [tool.numpydoc_validation]
 checks = [

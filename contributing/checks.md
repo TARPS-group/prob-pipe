@@ -24,7 +24,7 @@ CI runs pyright and the tests on Python 3.13 and on the newest Python release th
 
 ## ruff
 
-ruff formats and lints the code. Its formatter writes strings in single quotes and docstrings in triple double quotes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+ruff formats and lints the code. Its formatter writes strings in single quotes, except a string that contains a single quote, and docstrings and other triple-quoted strings in triple double quotes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
 
 ## numpydoc lint
 
