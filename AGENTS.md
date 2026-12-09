@@ -49,7 +49,7 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Planning a pull request | `contributing/roles/plan.md` |
 | Writing code, tests, docstrings, and error messages | `contributing/roles/build.md` |
 | Reviewing a change | `contributing/reviewers/` |
-| Names, helpers, layers, and type annotations | `contributing/rules/code.md` |
+| Names, helpers, layers, type annotations, and string quotes | `contributing/rules/code.md` |
 | Docstrings | `contributing/rules/docstrings.md` |
 | Error and warning messages | `contributing/rules/error-messages.md` |
 | Issues, pull requests, and commit messages | `contributing/rules/issues-and-pull-requests.md` |

@@ -208,9 +208,9 @@ What the code does today, and the problem this PR solves.
 
 ## Change
 
-What the PR changes, with a short code example of the new behavior.
-In a plan, the signature of each new public function and class, with
-one sentence on what it does.
+What the PR changes, in a few sentences, with a short code example of
+the new behavior. In a plan, the signature of each new public function
+and class, with one sentence on what it does.
 
 ## Existing code used
 
@@ -227,8 +227,9 @@ existing function serves.
 
 ## Decisions
 
-Each choice a reviewer might question: the options, and the reason for
-the one taken.
+Each choice about the PR itself that a reviewer might question: the
+options, and the reason for the one taken. A choice that the diff
+explains, such as a choice in a design section, belongs in the diff.
 
 ## Not in this PR
 
@@ -242,6 +243,27 @@ The contract that each new test checks, and the commands that were run.
 The "Existing code used" and "New helpers" sections let a reviewer check that the PR reuses existing code before it adds a helper (`contributing/rules/code.md` § Use existing operations).
 
 Checked by: the prose reviewer, and the design reviewer for "Existing code used" and "New helpers".
+
+### Summarize the change, and leave its details to the diff
+
+A PR description must give a reviewer what they need to start reading the diff: the PR's purpose, and the files, classes, or functions it adds or changes. It must not restate details that the diff shows, such as the definitions in a design section, the conventions of a notation, or the steps of a function. A reviewer checks those details in the diff.
+
+Before, in the "Change" section of a design PR:
+
+```text
+`design/notation.md` holds the conventions that the tree section uses:
+
+- $x = y$ means that `x == y` returns `True`, and $x \mathrel{\mathtt{is}} y$ means `x is y`;
+- $x = \mathtt{None}$ means `x is None`;
+```
+
+After:
+
+```text
+It also adds `design/notation.md`, the notation that the tree section uses.
+```
+
+Checked by: the prose reviewer.
 
 ### Make one change per commit
 
