@@ -695,18 +695,19 @@ Each operation fails if the tree structures differ, if a call to the function fa
 
 Each operation must compare the tree structures before it calls the function. It must then call the function once for each leaf path, in canonical order.
 
-By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of $x^{(1)}$, and it shares with $x^{(1)}$ each internal node of $x^{(1)}$ for which the function returns every leaf as it is, compared with $\mathtt{is}$. In particular, $\mathtt{map}(f, x) \mathrel{\mathtt{is}} x$ when $f$ returns each leaf itself. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
+By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of $x^{(1)}$, and it shares with $x^{(1)}$ each internal node of $x^{(1)}$ for which the function returns every leaf as it is, compared with $\mathtt{is}$. In particular, 
+`map(f, x) is x` when `f = lambda x: x`. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
 
 ### When the tree structures differ
 
-When the tree structures differ, the error must state where they first differ. Let $\mathcal{T} = \mathtt{structure}(x^{(1)})$, and let $i$ be the first position with $\mathtt{structure}(x^{(i)}) \neq \mathcal{T}$. Let $\mathcal{T}'$ denote $\mathtt{structure}(x^{(i)})$. Let $(p_1, \dots, p_N) = \mathcal{T}.\mathtt{paths}()$, and let $p = p_k$ be the first path in this tuple at which $\mathcal{T}[p]$ and $\mathcal{T}'[p]$ differ in one of these ways:
+When the tree structures differ, the error must state where they first differ. Let $\mathcal{T} = \mathtt{structure}(x^{(1)})$, and let $i$ be the first position with $\mathtt{structure}(x^{(i)}) \neq \mathcal{T}$. Let $\mathcal{T}'$ denote $\mathtt{structure}(x^{(i)})$, $(p_1, \dots, p_N) = \mathcal{T}.\mathtt{paths}()$, and $p = p_k$ be the first path in this tuple at which $\mathcal{T}[p]$ and $\mathcal{T}'[p]$ differ in one of these ways:
 
 1. one of them is $\star$, and the other is not;
 2. their classes differ;
 3. their auxiliary data differ; or
 4. their labels differ, in number, in value, or in order.
 
-Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state the position $i$, the path $p$, and which of the four ways applies. At each of $p_1, \dots, p_{k-1}$, the two structures agree in all four ways, so $\mathcal{T}'[p]$ is defined.
+Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state the position $i$, the path $p$, and which of the four reasons applies. At each of $p_1, \dots, p_{k-1}$, the two structures agree in all four ways, so $\mathcal{T}'[p]$ is defined.
 
 :::{prf:example} Mapping over `x`
 :label: trees-example-map
