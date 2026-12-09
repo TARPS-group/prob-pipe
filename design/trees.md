@@ -242,7 +242,8 @@ paths(x)
 
 ## Walking a tree
 
-The operations of this section return nodes of $x$, paths of $x$, or both. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+We now introduce operations for iterating over a tree to return nodes, paths, or both.
+Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
 ### The node at a path
 
