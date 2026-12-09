@@ -604,11 +604,11 @@ Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operati
 :::{prf:proposition} The result of `replace_leaves`
 :label: trees-replace-leaves-result
 
-If $z = \mathtt{replace\_leaves}(x, u)$ succeeds, then:
+Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of $x$ at $q_j$ is *unchanged* if $u_j \mathrel{\mathtt{is}} x[q_j]$, and that a path $q$ is *below* a path $p$ if $p$ is a prefix of $q$. Then:
 
 1. $\mathtt{structure}(z) = \mathtt{structure}(x)$, and $z[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
-2. For each internal path $p$ of $x$, if $u_j \mathrel{\mathtt{is}} x[q_j]$ for each leaf path $q_j$ of which $p$ is a prefix, then $z[p] \mathrel{\mathtt{is}} x[p]$.
-3. In particular, if $u_j \mathrel{\mathtt{is}} x[q_j]$ for each $j$, then $z \mathrel{\mathtt{is}} x$.
+2. If every leaf of $x$ below an internal path $p$ is unchanged, then $z[p] \mathrel{\mathtt{is}} x[p]$.
+3. If every leaf of $x$ is unchanged, then $z \mathrel{\mathtt{is}} x$.
 :::
 
 Part 1 follows as {prf:ref}`trees-unflatten-result` does. Parts 2 and 3 follow from step 2 of {prf:ref}`trees-replace-leaves`, by induction on the paths of $x$ from the leaves up.
