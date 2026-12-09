@@ -12,9 +12,7 @@ The statement $a := b$ means that $a$ is defined to be $b$.
 
 ## Classes and instances
 
-A sans-serif letter, such as $\mathsf{C}$, denotes a Python class. Class names are written to align with
-their names used in the codebase. For example, $\mathtt{type}$ is Python's `type` class.
-
+A sans-serif name, such as $\mathsf{C}$ or $\mathsf{Hashable}$, denotes a set of Python objects. A class is treated as the set of its instances, as defined below, so a sans-serif letter such as $\mathsf{C}$ usually denotes a class. A class that has a name in the code is written with that name in typewriter type, as in $\mathtt{type}$ for Python's `type`.
 
 For an object $x$ and a class $\mathsf{C}$, we define $x \in \mathsf{C}$ to mean that `type(x)` inherits from `C`: `C` is in `type(x).__mro__`. $x \notin \mathsf{C}$ means that it is not. The class of $x$ itself, `type(x)`, is written $\mathtt{type}(x)$.
 
