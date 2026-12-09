@@ -1,4 +1,4 @@
-# Python and JAX support
+# Python and JAX version support
 
 This page states which versions of Python and JAX each ProbPipe release supports, and what a change of ProbPipe's version number means for code that uses it.
 
