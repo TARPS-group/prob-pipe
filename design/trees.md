@@ -465,3 +465,51 @@ leaves_of_x                      # (1.0, None, Other(3), 2)
 structure_of_x == structure(x)   # True
 ```
 :::
+
+## Comparing trees
+
+Two objects are equal as trees when they have the same structure and their leaves are equal in pairs. Python's `==` does not always return a `bool` for two leaves. For two arrays, for example, `==` compares the elements and returns an array. The operation `equal` therefore takes the equality of leaves as an argument.
+
+:::{prf:definition} The operation `equal`
+:label: trees-equal
+
+Let $x$ and $y$ be objects, let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $\mathtt{leaf\_equal}$ be a function of two objects. Then $\mathtt{equal}(x, y, \mathtt{leaf\_equal})$ is `True` if
+
+1. $\mathtt{structure}(x) = \mathtt{structure}(y)$, and
+2. $\mathtt{leaf\_equal}(x[q_j], y[q_j])$ is `True` for each $j$,
+
+and `False` otherwise. It fails if a call to $\mathtt{leaf\_equal}$ fails or returns a value that is not a `bool`.
+
+The default of $\mathtt{leaf\_equal}$ compares two leaves $a$ and $b$ with `a == b`, so it fails when `a == b` does not return a `bool`.
+:::
+
+`equal` must compare the structures first. When they are equal, it must call $\mathtt{leaf\_equal}$ on the pairs of leaves in canonical order, and stop at the first pair for which $\mathtt{leaf\_equal}$ returns `False`. Which calls are made, and so which error is raised when a call fails, depends on this order.
+
+The type `bool` here is Python's `bool`. NumPy's `numpy.bool_` is not a `bool`, so the default fails for two NumPy scalars.
+
+A node class may define `__eq__` to be `equal` with some choice of $\mathtt{leaf\_equal}$. Python sets `__hash__` to `None` in a class that defines `__eq__` and not `__hash__`, so the author of such a class should also define `__hash__`, or accept that its instances are not hashable.
+
+:::{prf:example} Comparing `x` with other objects
+:label: trees-example-equal
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+other = node_at_path(x, ('v',))  # the instance Other(3) in x
+equal(x, Box('outer', u=Box('inner', a=1.0, b=None), v=other, w=2))  # True
+equal(x, Box('outer', u=inner, v=Other(3), w=2))  # False
+```
+
+The second call returns `False`, because the two leaves at the path `('v',)` are different instances of `Other`. `Other` does not define `__eq__`, so `==` compares them by identity.
+
+The default fails for leaves that are arrays. A different $\mathtt{leaf\_equal}$ can be given instead:
+
+```python
+import numpy as np
+
+a = Box('a', values=np.zeros(2))
+b = Box('a', values=np.zeros(2))
+equal(a, b)                             # fails: == returns an array
+equal(a, b, leaf_equal=np.array_equal)  # True
+```
+:::
