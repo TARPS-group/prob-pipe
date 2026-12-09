@@ -570,7 +570,7 @@ Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{nod
 ### Valid leaves
 
 Both operations we consider here create a tree with a particular structure $\mathcal{T}$ by filling
-the leaf positions. If an internal node were to fill one of these positions, then the structure
+the leaf positions. In this process, if a leaf were turned into an internal node then the structure
 of the resulting tree would not be $\mathcal{T}$. To prevent this, the new leaves must be valid 
 in the following sense.
 
@@ -589,8 +589,8 @@ Thus, the second item above pertains to the setting in which $n=1$.
 
 ### Building an object from a tree structure
 
-Recall that a tree structure $\mathcal{T}$ effectively represents a tree with leaf placeholders
-$\star$. The following operation constructs a tree by filling in this placeholders with leaves.
+A tree structure has the leaf marker $\star$ at each leaf path. The method `TreeStructure.unflatten`
+builds an object by putting a leaf in place of each $\star$.
 
 :::{prf:definition} The method `TreeStructure.unflatten`
 :label: trees-unflatten
@@ -634,10 +634,11 @@ t.unflatten((Box('b'), 0, 0, 0))   # fails: Box('b') would be an internal node
 
 ### Replacing the leaves of an object
 
-`TreeStructure.unflatten(u)` builds a tree with the structure $\mathcal{T}$. We now consider an operation
-`replace_leaves(x, u)` that builds a tree with the structure `structure(x)`. This could be implemented 
-as `structure(x).unflatten(u)`. However, this would call `__tree_unflatten__` for every single internal
-node. Instead, we define `replace_leaves` so that only the internal nodes that have a changed leaf are built anew.
+For a tree structure `t`, `t.unflatten(u)` builds a tree with the structure `t`.
+The operation `replace_leaves(x, u)` builds a tree with the structure `structure(x)`.
+It could be implemented as `structure(x).unflatten(u)`. However, this would call 
+`__tree_unflatten__` for every single internal node. Instead, we define `replace_leaves` 
+so that only the internal nodes that have a changed leaf are built anew.
 
 :::{prf:definition} The operation `replace_leaves`
 :label: trees-replace-leaves
