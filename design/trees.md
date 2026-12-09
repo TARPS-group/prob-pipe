@@ -525,17 +525,17 @@ For objects $x$ and $y$ with $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, let 
 1. $\mathtt{structure}(x) = \mathtt{structure}(y)$, and
 2. $\mathtt{leaf\_equal}(x[q_j], y[q_j])$ is `True` for each $j$,
 
-and `False` otherwise. The operation fails if a call to $\mathtt{leaf\_equal}$ fails or returns a value that is not a `bool`.
+and `False` otherwise. The operation fails if a call to `leaf_equal` fails or returns a value that is not a `bool`.
 
-The default value of $\mathtt{leaf\_equal}$ compares two leaves $a$ and $b$ with `a == b`, so it fails when `a == b` does not return a `bool`.
+The default value of `leaf_equal` compares two leaves $a$ and $b$ with `a == b`, so it fails when `a == b` does not return a `bool`.
 :::
 
-`equal` must compare the structures first. When they are equal, it must call $\mathtt{leaf\_equal}$ on the pairs of leaves in canonical order, and stop at the first pair for which $\mathtt{leaf\_equal}$ returns `False`.
+`equal` must compare the structures first. When they are equal, it must call `leaf_equal` on the pairs of leaves in canonical order, and stop at the first pair for which $\mathtt{leaf\_equal}$ returns `False`.
 
 The type `bool` here is Python's `bool`. NumPy's `numpy.bool_` is not a `bool`, so with the default 
 `leaf_equal` argument the call `equal(x, y)` fails when `x` and `y` are NumPy scalars.
 
-A node class may define `__eq__` to be `equal` with some choice of $\mathtt{leaf\_equal}$. Python sets `__hash__` to `None` in a class that defines `__eq__` and not `__hash__`, so the author of such a class should also define `__hash__`, or accept that its instances are not hashable.
+A node class may define `__eq__` to be `equal` with some choice of `leaf_equal`. Python sets `__hash__` to `None` in a class that defines `__eq__` and not `__hash__`, so the author of such a class should also define `__hash__`, or accept that its instances are not hashable.
 
 :::{prf:example} Comparing `x` with other objects
 :label: trees-example-equal
@@ -550,7 +550,7 @@ equal(x, Box('outer', u=inner, v=Other(3), w=2))  # False
 
 The second call returns `False`, because the two leaves at the path `('v',)` are different instances of `Other`. `Other` does not define `__eq__`, so `==` compares them by identity.
 
-The default fails for leaves that are arrays. A different $\mathtt{leaf\_equal}$ can be given instead:
+The default fails for leaves that are arrays. A different `leaf_equal` can be given instead:
 
 ```python
 import numpy as np
@@ -705,7 +705,7 @@ where $v_j := f(x^{(1)}[q_j], \dots, x^{(n)}[q_j])$ for each $j$.
 
 For a function $g$ of $n + 1$ arguments, $\mathtt{map\_leaves\_with\_paths}(g, x^{(1)}, \dots, x^{(n)})$ is defined in the same way, with $v_j := g(q_j, x^{(1)}[q_j], \dots, x^{(n)}[q_j])$.
 
-Each operation fails if the tree structures differ, if a call to the function fails, or if $\mathtt{replace\_leaves}$ fails.
+Each operation fails if the tree structures differ, if a call to the function fails, or if `replace_leaves` fails.
 :::
 
 Each operation must compare the tree structures before it calls the function. It must then call the function once for each leaf path, in canonical order.
@@ -832,7 +832,7 @@ Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf`
 3. `jax.tree.map` calls the `tree_unflatten` of $\mathtt{type}(x[p])$ once for each internal path $p$ of $x$, even when $f$ returns each leaf of $x$ as it is. When each of these calls returns a new object, as the unchecked unflattening of {prf:ref}`trees-example-jax` does, $y'[p] \mathrel{\mathtt{is}} x[p]$ does not hold for any internal path $p$. In particular, $y' \mathrel{\mathtt{is}} x$ does not hold.
 :::
 
-`jax.tree.map` can also succeed where $\mathtt{map\_leaves}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map\_leaves}$ fails because the new leaves are not valid.
+`jax.tree.map` can also succeed where `map_leaves` fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map\_leaves}$ fails because the new leaves are not valid.
 
 :::{prf:example} pytree operations
 :label: trees-example-jax
