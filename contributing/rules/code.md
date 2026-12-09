@@ -208,7 +208,7 @@ Checked by: ruff's `ANN` rules for missing annotations of parameters and return 
 
 ## Quote strings with single quotes
 
-A string must be written in single quotes, and a docstring in triple double quotes. Code examples in docstrings and in Markdown files must follow the same rule. Python prints a string in single quotes, so a doctest's input then matches its output, and every example reads like the code.
+A Python string must be written in single quotes, or in double quotes when that needs fewer backslashes than single quotes would. A docstring, and any other triple-quoted string outside a docstring, must be written in triple double quotes. A triple-quoted string in a docstring's code example must be written in triple single quotes, because triple double quotes would end the docstring. Python code examples in docstrings and in Markdown files must follow the same rule. Python writes the repr of a string, which a doctest shows as its output, in single quotes when the string contains none, so a doctest's input then matches its output.
 
 Before:
 
@@ -224,4 +224,4 @@ After:
 ('model', 'theta/loc')
 ```
 
-Checked by: ruff format in `.py` files, and the prose reviewer in docstring examples and Markdown files.
+Checked by: ruff format in `.py` files and in the code examples of their docstrings, and the prose reviewer in Markdown files.
