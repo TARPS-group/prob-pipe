@@ -777,11 +777,11 @@ An object returned by the unchecked unflattening can break the invariants of its
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
 
-The function `register_jax(C)` of `probpipe.tree` registers a node class $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type. A subclass created after the call is registered as well. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the registration uses:
+The function `register_jax(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
 
-1. the flattening $y \mapsto ((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
-2. the flattening with keys $y \mapsto (((\mathtt{DictKey}(\ell_1), c_1), \dots, (\mathtt{DictKey}(\ell_k), c_k)), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$, where $\mathtt{DictKey}$ is `jax.tree_util.DictKey`, which accepts any hashable label. JAX uses this flattening to give the path of each leaf, for example in `jax.tree_util.tree_flatten_with_path`; and
-3. the unflattening $((a, (\ell_1, \dots, \ell_k)), (c'_1, \dots, c'_k)) \mapsto \mathsf{T}\langle\!\langle a; ((\ell_1, c'_1), \dots, (\ell_k, c'_k)) \rangle\!\rangle$.
+1. `y.tree_flatten()`, which returns $((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
+2. `y.tree_flatten_with_keys()`, which returns $(((\mathtt{DictKey}(\ell_1), c_1), \dots, (\mathtt{DictKey}(\ell_k), c_k)), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$, where $\mathtt{DictKey}$ is `jax.tree_util.DictKey`, which accepts any hashable label. JAX calls this method to give the path of each leaf, for example in `jax.tree_util.tree_flatten_with_path`; and
+3. the class method `T.tree_unflatten(aux_data, children)`, which, given `aux_data` $= (a, (\ell_1, \dots, \ell_k))$ and `children` $= (c'_1, \dots, c'_k)$, returns $\mathsf{T}\langle\!\langle a; ((\ell_1, c'_1), \dots, (\ell_k, c'_k)) \rangle\!\rangle$.
 :::
 
 JAX requires the auxiliary data of a pytree node to be hashable and comparable with `==`. The pair $(\operatorname{aux}(y), (\ell_1, \dots, \ell_k))$ meets both requirements, because auxiliary data and labels are hashable, and `==` on auxiliary data returns a `bool` by requirement 2 of {prf:ref}`trees-node-class-requirements`.
