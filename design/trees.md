@@ -305,3 +305,134 @@ leaves(x)      # (1.0, None, Other(3), 2)
 leaf_items(x)  # ((('u', 'a'), 1.0), (('u', 'b'), None), (('v',), Other(3)), (('w',), 2))
 ```
 :::
+
+## Tree structures
+
+The *structure* of an object consists of the class, the auxiliary data, and the labels of each of its internal nodes, together with the position of each of its leaves. It does not contain the leaves themselves. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+
+### Tree structures and the structure of an object
+
+:::{prf:definition} Tree structure
+:label: trees-tree-structure
+
+Let $\mathsf{D}$ be a node class. A *tree structure over $\mathsf{D}$* is built by finitely many applications of two rules:
+
+1. The *leaf marker* $\star$ is a tree structure over $\mathsf{D}$.
+2. If $\mathcal{T}_1, \dots, \mathcal{T}_k$ are tree structures over $\mathsf{D}$, for some $k \geq 0$, then so is
+
+   $$
+   (\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k))),
+   $$
+
+   where $\mathsf{E}$ is a subclass of $\mathsf{D}$, $a \in \mathsf{Hashable}$, and the labels $\ell_1, \dots, \ell_k \in \mathsf{Hashable}$ are distinct.
+
+The only tree structure over $\mathtt{None}$ is $\star$.
+:::
+
+In code, a tree structure is an instance of the class `TreeStructure`.
+
+:::{prf:definition} The structure of an object
+:label: trees-structure-of-object
+
+For an object $y$, define $s_{\mathsf{C}}(y)$ by recursion:
+
+1. If $y \notin \mathsf{C}$, then $s_{\mathsf{C}}(y) := \star$.
+2. If $y \in \mathsf{C}$ and $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, then
+
+   $$
+   s_{\mathsf{C}}(y) := (\mathtt{type}(y), \operatorname{aux}(y), ((\ell_1, s_{\mathsf{C}}(c_1)), \dots, (\ell_k, s_{\mathsf{C}}(c_k)))).
+   $$
+
+The *structure* of $x$ is the tree structure over $\mathsf{C}$ given by $\mathtt{structure}(x) := s_{\mathsf{C}}(x)$.
+:::
+
+The recursion for $s_{\mathsf{C}}(x)$ ends, because $x$ has finitely many paths. When $\mathsf{C} = \mathtt{None}$, $\mathtt{structure}(x) = \star$.
+
+:::{prf:example} The structure of `x`
+:label: trees-example-structure
+
+The object `x` of {prf:ref}`trees-example-box` has this structure, with $\star$ written as `*`:
+
+```text
+(Box, 'outer', (
+    ('u', (Box, 'inner', (('a', *), ('b', *)))),
+    ('v', *),
+    ('w', *),
+))
+```
+
+`Other(3)` is a leaf of `x`, so its position is marked with `*`. Its class does not appear in the structure. The structure of `Box('empty')` is `(Box, 'empty', ())`.
+:::
+
+### Paths of a tree structure
+
+A tree structure has nodes and paths, as an object does. Its internal nodes are the tree structures other than $\star$, and the children of $(\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k)))$ are $((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k))$. Its leaves are the leaf markers $\star$. With these internal nodes, children, and leaves, the node $\mathcal{T}[p]$ at a path $p$, the paths of $\mathcal{T}$, its internal paths and leaf paths, and their canonical order are defined as for an object, in {prf:ref}`trees-node-at-path`, {prf:ref}`trees-internal-node-leaf`, and {prf:ref}`trees-canonical-order`.
+
+:::{prf:proposition} An object and its structure have the same paths
+:label: trees-structure-paths
+
+Let $\mathcal{T} = \mathtt{structure}(x)$. Then $x$ and $\mathcal{T}$ have the same paths, in the same canonical order. For each path $p$ of $x$, $\mathcal{T}[p] = s_{\mathsf{C}}(x[p])$, so $p$ is a leaf path of $\mathcal{T}$ exactly when it is a leaf path of $x$.
+:::
+
+The proposition follows by induction on the length of $p$, from {prf:ref}`trees-node-at-path` and {prf:ref}`trees-structure-of-object`.
+
+### Equality of tree structures
+
+:::{prf:definition} Equality of tree structures
+:label: trees-structure-equality
+
+Tree structures $\mathcal{T}$ and $\mathcal{T}'$ are *equal*, written $\mathcal{T} = \mathcal{T}'$, if both are $\star$, or if $\mathcal{T}$ has the form $(\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k)))$ and $\mathcal{T}'$ has the form $(\mathsf{E}', a', ((\ell'_1, \mathcal{T}'_1), \dots, (\ell'_{k'}, \mathcal{T}'_{k'})))$ with:
+
+1. $\mathsf{E} \mathrel{\mathtt{is}} \mathsf{E}'$,
+2. $a = a'$,
+3. $k = k'$, and
+4. $\ell_i = \ell'_i$ and $\mathcal{T}_i = \mathcal{T}'_i$ for each $i$.
+
+Objects $x$ and $y$ have the *same structure* if $\mathtt{structure}(x) = \mathtt{structure}(y)$.
+:::
+
+The operation `==` of `TreeStructure` must be this equality, and the hash of a `TreeStructure` must agree with it, so that a `TreeStructure` can be the key of a `dict`. The classes, auxiliary data, and labels of a tree structure are hashable, so its hash can be computed from them.
+
+Equal tree structures have the same paths, in the same canonical order, and the same leaf paths. By {prf:ref}`trees-structure-paths`, the leaves of two objects with the same structure can therefore be paired by their positions in canonical order. The leaves themselves can differ, even in their types.
+
+The order of the labels is part of a structure. Two objects whose nodes have the same children in a different order do not have the same structure. A node class whose children have no natural order should therefore list them in a fixed order, for example sorted by label.
+
+:::{prf:example} Objects with and without the structure of `x`
+:label: trees-example-structure-equality
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+same = Box('outer', u=Box('inner', a=0, b=0), v=1, w=2)
+reordered = Box('outer', w=2, v=Other(3), u=inner)
+retagged = Box('other', u=inner, v=Other(3), w=2)
+
+structure(same) == structure(x)       # True: only the leaves differ
+structure(reordered) == structure(x)  # False: the labels are in another order
+structure(retagged) == structure(x)   # False: the auxiliary data differs
+```
+
+In `same`, the leaf at the path `('v',)` is `1` instead of `Other(3)`. The structures are still equal, because `Other(3)` is a leaf of `x`.
+:::
+
+### Flattening an object
+
+:::{prf:definition} The operation `flatten`
+:label: trees-flatten
+
+$\mathtt{flatten}(x) := (\mathtt{leaves}(x), \mathtt{structure}(x))$.
+:::
+
+The operation `flatten` applies to a whole object: `flatten(x)` returns every leaf of $x$ and the structure of $x$. The flattening `y.__tree_flatten__()` of a node $y$ returns only the children of $y$ and its auxiliary data.
+
+:::{prf:example} Flattening `x`
+:label: trees-example-flatten
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+leaves_of_x, structure_of_x = flatten(x)
+leaves_of_x                      # (1.0, None, Other(3), 2)
+structure_of_x == structure(x)   # True
+```
+:::
