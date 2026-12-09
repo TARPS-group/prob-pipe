@@ -732,7 +732,7 @@ map(lambda v: Box('b'), x)
 
 ## ProbPipe and JAX pytrees
 
-JAX has its own notion of a tree, referred to as a *pytree*. This section compares ProbPipe's trees with 
+JAX has its own notion of a tree, referred to as a [*pytree*](https://docs.jax.dev/en/latest/101/pytrees.html). This section compares ProbPipe's trees with 
 pytrees, and describes how a node class can be used with JAX. Throughout this section, let $x$ denote an 
 object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
