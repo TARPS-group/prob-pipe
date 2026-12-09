@@ -93,9 +93,15 @@ Requirement 4 implies that the auxiliary data must be independent of the childre
 the same auxiliary data is returned regardless of the children $\mathcal{C}$. Hence, the 
 auxiliary data cannot be a quantity computed from the children.
 
-Besides its children and auxiliary data, an instance of a node class may hold other state. For example, an instance may cache a value computed from its children, such as the sum of its leaves, the first time the value is needed. Such state should be determined by the children and the auxiliary data. Two instances with the same class, the same children (compared with $\mathtt{is}$), and equal auxiliary data should then agree in this state, and the state should not otherwise change after the instance is built.
-
-The tree operations use only the children and the auxiliary data of a node. Some of them put a node of their input into their result instead of building it anew, as {prf:ref}`trees-replace-leaves` does for each internal node whose leaves all stay the same. The same node is then part of two objects. If its other state could change on its own, a change made through one object would be visible through the other. Whether the node is shared, and so whether the change is visible, would depend on which leaves changed. When the other state is determined by the children and the auxiliary data, a shared node and a rebuilt node differ only in their identity, as compared with `is`.
+The tree operations defined below use only the children and auxiliary data of a node.
+An instance of a node class may also hold state other than its children and auxiliary data.
+Such state should be determined by the children and auxiliary data alone. For example, an instance
+$x$ may cache the sum of its leaves (assuming they are numeric values) the first time this 
+quantity is queried. Two instances with the same class, the same children 
+(compared with $\mathtt{is}$), and equal auxiliary data would then agree on the value of
+this computed quantity. Hidden state that is not determined by the children and auxiliary 
+data does not have this guarantee. This means that two trees could be considered equal 
+(see `tree.equal` below) while disagreeing on such hidden state.
 
 ### Running example 
 The following example is used throughout the remainder of the tree section.
@@ -250,24 +256,16 @@ paths(x)
 A *prefix* of a path $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$.
 :::
 
-Every path is a prefix of itself, and $()$ is a prefix of every path. In $\mathtt{paths}(x)$, the paths of $x$ with a given prefix $p$ appear together, in one run that starts with $p$.
+Every path is a prefix of itself, and $()$ is a prefix of every path.
 
-:::{prf:proposition} An internal node is a tree of its own
+:::{prf:proposition} An internal node is a tree
 :label: trees-internal-node-tree
 
-Let $p$ be an internal path of $x$. Then $\mathtt{node\_class}(x[p]) = \mathsf{C}$. For each tuple $r$, the node $x[p][r]$ of $x[p]$ is defined exactly when $x[p + r]$ is, and then $x[p][r] \mathrel{\mathtt{is}} x[p + r]$. In particular, the leaves of $x[p]$ are the leaves of $x$ at the paths with the prefix $p$, in the same order.
-:::
+Let $p$ be an internal path of $x$ so that $\mathtt{node\_class}(x[p]) = \mathsf{C}$. Then, for each tuple $r$:
+1. $x[p][r]$ is defined if and only if $x[p + r]$ is defined;  
+2. if $x[p][r]$ is defined, then $x[p][r] \mathrel{\mathtt{is}} x[p + r]$.
 
-The node $x[p]$ is an instance of $\mathsf{C}$. At most one node class has $x[p]$ as an instance, so $\mathtt{node\_class}(x[p]) = \mathsf{C}$. The rest follows by induction on the length of $r$, from {prf:ref}`trees-node-at-path`. A leaf path $p$ of $x$ is excluded, because $x[p]$ can then have a node class of its own, as `Other(3)` does in `x`.
-
-:::{prf:example} The node of `x` at `('u',)`
-:label: trees-example-prefix
-
-In the object `x` of {prf:ref}`trees-example-box`, the paths with the prefix `('u',)` are `('u',)`, `('u', 'a')`, and `('u', 'b')`. The node at `('u',)` is `inner`, whose paths are `()`, `('a',)`, and `('b',)`:
-
-```python
-leaves(inner)  # (1.0, None), the leaves of x at ('u', 'a') and ('u', 'b')
-```
+In particular, the leaves of $x[p]$ are the leaves of $x$ at the paths with prefix $p$, in the same order.
 :::
 
 ## Walking a tree
@@ -551,11 +549,15 @@ equal(a, b, leaf_equal=np.array_equal)  # True
 
 ## Building and replacing leaves
 
-Two operations build an object from a tuple of leaves. `T.unflatten(leaves)` builds a new object with the tree structure $\mathcal{T}$. `replace_leaves(x, leaves)` builds an object with the tree structure of $x$, and keeps each internal node of $x$ whose leaves all stay the same. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+We now introduce two operations that build an object from a tuple of leaves. 
+Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
 ### Valid leaves
 
-The *node class* of a tree structure $\mathcal{T}$ is $\mathtt{None}$ if $\mathcal{T} = \star$. If $\mathcal{T}$ has the form $(\mathsf{E}, a, \dots)$, it is the node class of which $\mathsf{E}$ is a subclass. The node class of $\mathtt{structure}(x)$ is $\mathsf{C}$.
+Both operations we consider here create a tree with a particular structure $\mathcal{T}$ by filling
+the leaf positions. If an internal node were to fill one of these positions, then the structure
+of the resulting tree would not be $\mathcal{T}$. To prevent this, the new leaves must be valid 
+in the following sense.
 
 :::{prf:definition} Valid leaves for a tree structure
 :label: trees-valid-leaves
@@ -566,9 +568,14 @@ Let $\mathcal{T}$ be a tree structure with node class $\mathsf{D}$ and $m$ leaf 
 2. if $\mathsf{D} = \mathtt{None}$, then $\mathtt{node\_class}(u_1) = \mathtt{None}$.
 :::
 
-A new leaf must not change the tree structure. When $\mathsf{D} \neq \mathtt{None}$, a new leaf $u_j \in \mathsf{D}$ would be an internal node of the result, not a leaf. A new leaf may be an instance of a node class other than $\mathsf{D}$, as `Other(3)` is in `x`. When $\mathsf{D} = \mathtt{None}$, $\mathcal{T} = \star$ has the one leaf path $()$, so the result is $u_1$ itself. The tree structure of $u_1$ is $\star$ only when $\mathtt{node\_class}(u_1) = \mathtt{None}$.
+Recall $\mathsf{D} = \mathtt{None}$ implies that $\mathcal{T} = \star$ has a single leaf path $()$.
+Thus, the second item above pertains to the setting in which $n=1$. 
+
 
 ### Building an object from a tree structure
+
+Recall that a tree structure $\mathcal{T}$ effectively represents a tree with leaf placeholders
+$\star$. The following operation constructs a tree by filling in this placeholders with leaves.
 
 :::{prf:definition} The method `TreeStructure.unflatten`
 :label: trees-unflatten
@@ -585,15 +592,13 @@ Let $\mathcal{T}$ be a tree structure with leaf paths $(q_1, \dots, q_m)$ in can
 Then $\mathcal{T}.\mathtt{unflatten}(u) := \operatorname{build}(())$. The method fails if $u$ is not a tuple of valid leaves for $\mathcal{T}$, or if a call to `__tree_unflatten__` fails.
 :::
 
-:::{prf:proposition} Unflattening gives the tree structure and the leaves
+:::{prf:proposition} Unflattening preserves tree structure and leaves
 :label: trees-unflatten-result
 
 If $y = \mathcal{T}.\mathtt{unflatten}(u)$ succeeds, then $\mathtt{structure}(y) = \mathcal{T}$, and $y[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
 :::
 
-The proposition follows by induction on $\mathcal{T}$. By requirement 4 of {prf:ref}`trees-node-class-requirements`, each node built in step 2 has the class $\mathsf{E}$, the auxiliary data $a$, and the given children. Because $u$ is a tuple of valid leaves, each $u_j$ is a leaf of $y$.
-
-`unflatten` builds every internal node of the result anew, even when the leaves are those of an object with the tree structure $\mathcal{T}$. To keep the nodes of an object whose leaves do not change, use `replace_leaves`.
+The proposition follows by induction on $\mathcal{T}$.
 
 :::{prf:example} Unflattening the tree structure of `x`
 :label: trees-example-unflatten
@@ -614,6 +619,11 @@ t.unflatten((Box('b'), 0, 0, 0))   # fails: Box('b') would be an internal node
 
 ### Replacing the leaves of an object
 
+`TreeStructure.unflatten(u)` builds a tree with the structure $\mathcal{T}$. We now consider an operation
+`replace_leaves(x, u)` that builds a tree with the structure `structure(x)`. This could be implemented 
+as `structure(x).unflatten(u)`. However, this would call `__tree_unflatten__` for every single internal
+node. Instead, we define `replace_leaves` so that only the internal nodes that have a changed leaf are built anew.
+
 :::{prf:definition} The operation `replace_leaves`
 :label: trees-replace-leaves
 
@@ -621,8 +631,8 @@ Let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $u = (u_1, \dots, u_m
 
 1. If $p = q_j$, then $\operatorname{replace}(p) := u_j$.
 2. If $x[p]$ is an internal node with labels $\ell_1, \dots, \ell_k$, let $r_i := \operatorname{replace}(p + (\ell_i,))$ for each $i$. Then:
-   - if $r_i \mathrel{\mathtt{is}} x[p + (\ell_i,)]$ for every $i$, so that no child changes, then $\operatorname{replace}(p) := x[p]$;
-   - otherwise, $\operatorname{replace}(p) := x[p]\langle r_1, \dots, r_k \rangle$, so that $x[p]$ is rebuilt with the new children.
+   - if $r_i \mathrel{\mathtt{is}} x[p + (\ell_i,)]$ for every $i$ (i.e., no child changes) then $\operatorname{replace}(p) := x[p]$;
+   - otherwise, $\operatorname{replace}(p) := x[p]\langle r_1, \dots, r_k \rangle$ ($x[p]$ is rebuilt with the new children).
 
 Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operation fails if $u$ is not a tuple of valid leaves for $\mathtt{structure}(x)$, or if a call to `__tree_unflatten__` fails.
 :::
@@ -637,9 +647,14 @@ Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of
 3. If every leaf of $x$ is unchanged, then $z \mathrel{\mathtt{is}} x$.
 :::
 
-Part 1 follows as {prf:ref}`trees-unflatten-result` does. Parts 2 and 3 follow from step 2 of {prf:ref}`trees-replace-leaves`, by induction on the paths of $x$ from the leaves up.
+Part 1 follows analogously to {prf:ref}`trees-unflatten-result`. Parts 2 and 3 follow from item 2 of {prf:ref}`trees-replace-leaves`, by induction on the paths of $x$.
 
-The result $z$ shares with $x$ each internal node of $x$ whose leaves are all unchanged. A change to a shared node is therefore a change to both $x$ and $z$. For a node class whose instances are immutable, the sharing is safe. Node classes are not required to be immutable, because no operation of `probpipe.tree` changes an object.
+`z = replace_leaves(x, u)` is not a copy of `x`. The objects `x` and `z` share each internal 
+node of `x` whose leaves are all unchanged. Sharing a node between two objects is safe as long as the node is never modified. 
+By requirement 3 of {prf:ref}`trees-node-class-requirements`, the children and auxiliary data of a node can never change. A shared node and a rebuilt node therefore give the same result in every tree operation; their difference
+is only visible when compared with `is`. However, a node can still be modified in other ways. Setting
+hidden state on a shared node (e.g., an attribute that is not part of the auxiliary data or children) would modify 
+both `x` and `z`. The hidden state of a node should therefore be determined by its children and auxiliary data.
 
 :::{prf:example} Replacing the leaves of `x`
 :label: trees-example-replace-leaves
