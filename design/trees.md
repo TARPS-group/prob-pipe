@@ -816,7 +816,7 @@ Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be 
 
 1. the two operations call $f$ on the same leaves, in the same order;
 2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and
-3. `jax.tree.map` calls `T.tree_unflatten` once for each internal path $p$ of $x$, even when $f$ returns each leaf of $x$ as it is. Each call returns a new object, so $y'[p] \mathrel{\mathtt{is}} x[p]$ does not hold for any internal path $p$. In particular, $y' \mathrel{\mathtt{is}} x$ does not hold.
+3. `jax.tree.map` calls the `tree_unflatten` of $\mathtt{type}(x[p])$ once for each internal path $p$ of $x$, even when $f$ returns each leaf of $x$ as it is. When each of these calls returns a new object, as the unchecked unflattening of {prf:ref}`trees-example-jax` does, $y'[p] \mathrel{\mathtt{is}} x[p]$ does not hold for any internal path $p$. In particular, $y' \mathrel{\mathtt{is}} x$ does not hold.
 :::
 
 `jax.tree.map` can also succeed where $\mathtt{map\_leaves}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map\_leaves}$ fails because the new leaves are not valid.
