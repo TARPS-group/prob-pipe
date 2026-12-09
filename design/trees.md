@@ -594,7 +594,9 @@ t.unflatten((Box('b'), 0, 0, 0))   # fails: Box('b') would be an internal node
 Let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $u = (u_1, \dots, u_m)$ be valid leaves for $\mathtt{structure}(x)$. For each path $p$ of $x$, define $\operatorname{replace}(p)$ by recursion:
 
 1. If $p = q_j$, then $\operatorname{replace}(p) := u_j$.
-2. If $x[p]$ is an internal node with labels $\ell_1, \dots, \ell_k$, let $r_i := \operatorname{replace}(p + (\ell_i,))$ for each $i$. If $r_i \mathrel{\mathtt{is}} x[p + (\ell_i,)]$ for each $i$, then $\operatorname{replace}(p) := x[p]$. Otherwise, $\operatorname{replace}(p) := x[p]\langle r_1, \dots, r_k \rangle$.
+2. If $x[p]$ is an internal node with labels $\ell_1, \dots, \ell_k$, let $r_i := \operatorname{replace}(p + (\ell_i,))$ for each $i$. Then:
+   - if $r_i \mathrel{\mathtt{is}} x[p + (\ell_i,)]$ for every $i$, so that no child changes, then $\operatorname{replace}(p) := x[p]$;
+   - otherwise, $\operatorname{replace}(p) := x[p]\langle r_1, \dots, r_k \rangle$, so that $x[p]$ is rebuilt with the new children.
 
 Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operation fails if $u$ is not a tuple of valid leaves for $\mathtt{structure}(x)$, or if a call to `__tree_unflatten__` fails.
 :::
