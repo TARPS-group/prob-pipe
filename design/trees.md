@@ -468,24 +468,27 @@ structure_of_x == structure(x)   # True
 
 ## Comparing trees
 
-Two objects are equal as trees when they have the same structure and their leaves are equal in pairs. Python's `==` does not always return a `bool` for two leaves. For two arrays, for example, `==` compares the elements and returns an array. The operation `equal` therefore takes the equality of leaves as an argument.
+Two objects are equal as trees when they have the same structure and their leaves are pairwise equal. Python's `==` does not always return a `bool` for two leaves. For example, `==` compares two NumPy arrays elementwise
+and returns an array. The tree operation `equal` therefore takes as an argument a function defining what it
+means for two leaves to be equal.
 
 :::{prf:definition} The operation `equal`
 :label: trees-equal
 
-Let $x$ and $y$ be objects, let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $\mathtt{leaf\_equal}$ be a function of two objects. Then $\mathtt{equal}(x, y, \mathtt{leaf\_equal})$ is `True` if
+For objects $x$ and $y$ with $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, let $\mathtt{leaf\_equal}$ be a function of two arguments. Then $\mathtt{equal}(x, y, \mathtt{leaf\_equal})$ is `True` if
 
 1. $\mathtt{structure}(x) = \mathtt{structure}(y)$, and
 2. $\mathtt{leaf\_equal}(x[q_j], y[q_j])$ is `True` for each $j$,
 
-and `False` otherwise. It fails if a call to $\mathtt{leaf\_equal}$ fails or returns a value that is not a `bool`.
+and `False` otherwise. The operation fails if a call to $\mathtt{leaf\_equal}$ fails or returns a value that is not a `bool`.
 
-The default of $\mathtt{leaf\_equal}$ compares two leaves $a$ and $b$ with `a == b`, so it fails when `a == b` does not return a `bool`.
+The default value of $\mathtt{leaf\_equal}$ compares two leaves $a$ and $b$ with `a == b`, so it fails when `a == b` does not return a `bool`.
 :::
 
-`equal` must compare the structures first. When they are equal, it must call $\mathtt{leaf\_equal}$ on the pairs of leaves in canonical order, and stop at the first pair for which $\mathtt{leaf\_equal}$ returns `False`. Which calls are made, and so which error is raised when a call fails, depends on this order.
+`equal` must compare the structures first. When they are equal, it must call $\mathtt{leaf\_equal}$ on the pairs of leaves in canonical order, and stop at the first pair for which $\mathtt{leaf\_equal}$ returns `False`.
 
-The type `bool` here is Python's `bool`. NumPy's `numpy.bool_` is not a `bool`, so the default fails for two NumPy scalars.
+The type `bool` here is Python's `bool`. NumPy's `numpy.bool_` is not a `bool`, so with the default 
+`leaf_equal` argument the call `equal(x, y)` fails when `x` and `y` are NumPy scalars.
 
 A node class may define `__eq__` to be `equal` with some choice of $\mathtt{leaf\_equal}$. Python sets `__hash__` to `None` in a class that defines `__eq__` and not `__hash__`, so the author of such a class should also define `__hash__`, or accept that its instances are not hashable.
 
