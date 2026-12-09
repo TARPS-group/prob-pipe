@@ -31,6 +31,15 @@ myst_enable_extensions = [
 # equation by its number, written in parentheses, such as (1).
 math_eqref_format = '({number})'
 
+# The boxes of sphinx-proof on a page share the counter of the definitions,
+# so the numbers run in order down the page: Definition 1, Example 2,
+# Proposition 3. With a counter for each kind, a reader looking for
+# Proposition 3 could not tell where it is from its number.
+prf_realtyp_to_countertyp = {
+    'proposition': 'definition',
+    'example': 'definition',
+}
+
 html_theme = 'furo'
 html_title = 'ProbPipe'
 html_static_path = ['_static']

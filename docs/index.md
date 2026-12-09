@@ -12,6 +12,8 @@ The design describes the concepts that the rest of ProbPipe builds on, and the c
 
 design/README
 design/principles
+design/notation
+design/trees
 ```
 
 ```{toctree}
