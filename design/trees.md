@@ -348,10 +348,10 @@ The *tree structure* of an object consists of its class, auxiliary data, and the
 :::{prf:definition} Tree structure
 :label: trees-tree-structure
 
-Let $\mathsf{D}$ be a node class. A *tree structure over $\mathsf{D}$* is built by finitely many applications of two rules:
+Let $\mathsf{D}$ be a node class or $\mathtt{None}$. A *tree structure over $\mathsf{D}$* is built by finitely many applications of two rules:
 
 1. The *leaf marker* $\star$ is a tree structure over $\mathsf{D}$.
-2. If $\mathcal{T}_1, \dots, \mathcal{T}_k$ are tree structures over $\mathsf{D}$, for some $k \geq 0$, then so is
+2. If $\mathsf{D} \neq \mathtt{None}$, and $\mathcal{T}_1, \dots, \mathcal{T}_k$ are tree structures over $\mathsf{D}$, for some $k \geq 0$, then so is
 
    $$
    (\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k))),
@@ -359,7 +359,7 @@ Let $\mathsf{D}$ be a node class. A *tree structure over $\mathsf{D}$* is built 
 
    where $\mathsf{E}$ is a subclass of $\mathsf{D}$, $a \in \mathsf{Hashable}$, and the labels $\ell_1, \dots, \ell_k \in \mathsf{Hashable}$ are distinct.
 
-The only tree structure over $\mathtt{None}$ is $\star$.
+Rule 2 does not apply when $\mathsf{D} = \mathtt{None}$, so the only tree structure over $\mathtt{None}$ is $\star$.
 :::
 
 In code, a tree structure is an instance of the class `TreeStructure`. A `TreeStructure` is obtained only from `structure`, so the auxiliary data and labels in it always come from an instance of its class.
