@@ -26,7 +26,7 @@ it is in.
 :::{prf:definition} Node class
 :label: trees-node-class
 
-A *node class* is a class decorated with `@tree_node` of `probpipe.tree`. A subclass of a node class inherits the declaration. A class cannot be a subclass of two different node classes.
+A *node class* is a class decorated with `@tree_node` of `probpipe.tree`. An instance of a subclass of a node class is also an instance of the node class. A class cannot be a subclass of two different node classes.
 :::
 
 `@tree_node` fails when the class it decorates is already a subclass of a node class, or already has a subclass that is a node class. Creating a class fails when the class would be a subclass of two different node classes. These checks keep the rule of {prf:ref}`trees-node-class`, so no class is a subclass of two node classes.
@@ -39,7 +39,7 @@ For an object $y$, $\mathtt{node\_class}(y)$ is the node class $\mathsf{C}$ with
 
 At most one node class $\mathsf{C}$ has $y \in \mathsf{C}$. If $y \in \mathsf{C}_1$ and $y \in \mathsf{C}_2$, then $\mathtt{type}(y)$ is a subclass of both, so $\mathsf{C}_1 = \mathsf{C}_2$ by {prf:ref}`trees-node-class`.
 
-`node_class(y)` looks up the declaration on $\mathtt{type}(y)$, as Python does for a special method. An attribute set on the instance $y$ therefore cannot change it.
+`node_class(y)` depends only on $\mathtt{type}(y)$, just as Python looks up a special method on the type of an object. An attribute set on the instance $y$ therefore cannot change it.
 
 ### Flattening and unflattening
 
@@ -77,7 +77,7 @@ Every node class, including each of its subclasses, must meet the following requ
 For every instance $y$:
 
 1. The labels of $\operatorname{children}(y)$ must be distinct.
-2. `==` on auxiliary data must return a `bool`, and it must be an equivalence relation.
+2. `==` on auxiliary data must return a `bool` and be an equivalence relation. The same holds for `==` on labels. Equal values of either kind must have equal hashes.
 3. The flattening of $y$ must not change: every call to `y.__tree_flatten__()` must return the same labels in the same order, the same children (compared with $\mathtt{is}$), and equal auxiliary data.
 4. Unflattening must rebuild an instance from the auxiliary data and labels of an existing instance, with any children. Let $y$ be an instance of $\mathsf{T}$ with labels $\ell_1, \dots, \ell_k$, and let $c'_1, \dots, c'_k$ be objects. If $y\langle c'_1, \dots, c'_k \rangle$ succeeds, then
 
@@ -156,7 +156,10 @@ x.__tree_flatten__()
 ```
 :::
 
-`Box` meets the requirements of a node class when `tag` is hashable.
+`Box` satisfies the requirements of a node class under two conditions:
+
+1. `==` on its tags returns a `bool` and is an equivalence relation. This holds for strings, but not for `float('nan')`, because `nan == nan` is `False`.
+2. Its `children` dictionary does not change after the instance is built.
 
 ## Objects as trees
 
