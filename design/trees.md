@@ -79,18 +79,20 @@ For every instance $y$:
 1. The labels of $\operatorname{children}(y)$ must be distinct.
 2. `==` on auxiliary data must return a `bool`, and it must be an equivalence relation.
 3. The flattening of $y$ must not change: every call to `y.__tree_flatten__()` must return the same labels in the same order, the same children (compared with $\mathtt{is}$), and equal auxiliary data.
-4. A successful unflattening must return an object with the given class, children, and auxiliary data:
+4. Unflattening must rebuild an instance from the auxiliary data and labels of an existing instance, with any children. Let $y$ be an instance of $\mathsf{T}$ with labels $\ell_1, \dots, \ell_k$, and let $c'_1, \dots, c'_k$ be objects. If $y\langle c'_1, \dots, c'_k \rangle$ succeeds, then
 
    $$
-   \mathtt{type}(\mathsf{T}\langle a; \mathcal{C} \rangle) \mathrel{\mathtt{is}} \mathsf{T}, \qquad \operatorname{children}(\mathsf{T}\langle a; \mathcal{C} \rangle) = \mathcal{C}, \qquad \operatorname{aux}(\mathsf{T}\langle a; \mathcal{C} \rangle) = a,
+   \mathtt{type}(y\langle c'_1, \dots, c'_k \rangle) \mathrel{\mathtt{is}} \mathsf{T}, \qquad \operatorname{children}(y\langle c'_1, \dots, c'_k \rangle) = ((\ell_1, c'_1), \dots, (\ell_k, c'_k)), \qquad \operatorname{aux}(y\langle c'_1, \dots, c'_k \rangle) = \operatorname{aux}(y),
    $$
 
    where the children are compared with $\mathtt{is}$ and the labels with $=$.
 5. Flattening then unflattening $y$ must succeed: $\mathtt{type}(y)\langle \operatorname{aux}(y); \operatorname{children}(y) \rangle$ must not fail.
 :::
 
+The operations of `probpipe.tree` call `__tree_unflatten__` only on the auxiliary data and labels of an existing instance, as requirement 4 states. For any other auxiliary data or labels, a node class may fail or return any object. For example, `Other` ignores the auxiliary data and the label it receives, and `Box` keeps one child of each repeated label. Both satisfy requirement 4, because an instance of either class has distinct labels.
+
 Requirement 4 implies that the auxiliary data must be independent of the children, since
-the same auxiliary data is returned regardless of the children $\mathcal{C}$. Hence, the 
+the same auxiliary data is returned regardless of the children $c'_1, \dots, c'_k$. Hence, the 
 auxiliary data cannot be a quantity computed from the children.
 
 The tree operations defined below use only the children and auxiliary data of a node.
@@ -357,7 +359,7 @@ Let $\mathsf{D}$ be a node class. A *tree structure over $\mathsf{D}$* is built 
 The only tree structure over $\mathtt{None}$ is $\star$.
 :::
 
-In code, a tree structure is an instance of the class `TreeStructure`.
+In code, a tree structure is an instance of the class `TreeStructure`. A `TreeStructure` is obtained only from `structure`, so the auxiliary data and labels in it always come from an instance of its class.
 
 :::{prf:definition} The structure of an object
 :label: trees-structure-of-object
@@ -769,7 +771,11 @@ pytree node requires a separate unflattening operation.
 :::{prf:definition} Unchecked unflattening
 :label: trees-unchecked-unflattening
 
-Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C}$, the class method `T.__tree_unflatten_unchecked__(auxiliary_data, children)` returns an instance of $\mathsf{T}$, written $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$. It must accept any objects as children, and it must not fail. It must satisfy the three equations of requirement 4 of {prf:ref}`trees-node-class-requirements`, with $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$ in place of $\mathsf{T}\langle a; \mathcal{C} \rangle$.
+Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C}$, the class method `T.__tree_unflatten_unchecked__(auxiliary_data, children)` returns an object, written $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$. Let $a = \operatorname{aux}(y)$ and let $\mathcal{C}$ have the labels of $y$, for some instance $y$ of $\mathsf{T}$, with any objects as children. Then the method must not fail, and it must satisfy the three equations of requirement 4 of {prf:ref}`trees-node-class-requirements`:
+
+$$
+\mathtt{type}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) \mathrel{\mathtt{is}} \mathsf{T}, \qquad \operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}, \qquad \operatorname{aux}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = a.
+$$
 :::
 
 An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
