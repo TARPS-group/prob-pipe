@@ -308,9 +308,9 @@ leaf_items(x)  # ((('u', 'a'), 1.0), (('u', 'b'), None), (('v',), Other(3)), (('
 
 ## Tree structures
 
-The *structure* of an object consists of the class, the auxiliary data, and the labels of each of its internal nodes, together with the position of each of its leaves. It does not contain the leaves themselves. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+The *tree structure* of an object consists of its class, auxiliary data, and the labels of each of its internal nodes, together with the position of each of its leaves. It does not contain the leaves themselves. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
-### Tree structures and the structure of an object
+### Definition
 
 :::{prf:definition} Tree structure
 :label: trees-tree-structure
@@ -343,7 +343,7 @@ For an object $y$, define $\mathtt{structure}_{\mathsf{C}}(y)$ by recursion:
    \mathtt{structure}_{\mathsf{C}}(y) := (\mathtt{type}(y), \operatorname{aux}(y), ((\ell_1, \mathtt{structure}_{\mathsf{C}}(c_1)), \dots, (\ell_k, \mathtt{structure}_{\mathsf{C}}(c_k)))).
    $$
 
-The *structure* of $x$ is the tree structure over $\mathsf{C}$ given by $\mathtt{structure}(x) := \mathtt{structure}_{\mathsf{C}}(x)$.
+The *tree structure* of $x$ is the tree structure over $\mathsf{C}$ given by $\mathtt{structure}(x) := \mathtt{structure}_{\mathsf{C}}(x)$.
 :::
 
 The recursion for $\mathtt{structure}_{\mathsf{C}}(x)$ ends, because $x$ has finitely many paths. When $\mathsf{C} = \mathtt{None}$, $\mathtt{structure}(x) = \star$.
@@ -351,7 +351,7 @@ The recursion for $\mathtt{structure}_{\mathsf{C}}(x)$ ends, because $x$ has fin
 :::{prf:example} The structure of `x`
 :label: trees-example-structure
 
-The object `x` of {prf:ref}`trees-example-box` has this structure, with $\star$ written as `*`:
+The object `x` of {prf:ref}`trees-example-box` has the following structure, with $\star$ written as `*`:
 
 ```text
 (Box, 'outer', (
@@ -420,7 +420,7 @@ Tree structures $\mathcal{T}$ and $\mathcal{T}'$ are *equal*, written $\mathcal{
 Objects $x$ and $y$ have the *same structure* if $\mathtt{structure}(x) = \mathtt{structure}(y)$.
 :::
 
-The operation `==` of `TreeStructure` must be this equality, and the hash of a `TreeStructure` must agree with it, so that a `TreeStructure` can be the key of a `dict`. The classes, auxiliary data, and labels of a tree structure are hashable, so its hash can be computed from them.
+The operation `==` of `TreeStructure` must implement this notion of equality. The hash of a `TreeStructure` must agree with it, so that a `TreeStructure` can be the key of a `dict`. The classes, auxiliary data, and labels of a tree structure are hashable, so its hash can be computed from them.
 
 Equal tree structures have the same paths, in the same canonical order, and the same leaf paths. By {prf:ref}`trees-structure-paths`, the leaves of two objects with the same structure can therefore be paired by their positions in canonical order. The leaves themselves can differ, even in their types.
 
