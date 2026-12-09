@@ -420,7 +420,7 @@ Let $\mathcal{T} = \mathtt{structure}(x)$. Then $x$ and $\mathcal{T}$ have the s
 The proposition follows by induction on the length of $p$, from {prf:ref}`trees-node-at-path` and {prf:ref}`trees-structure-of-object`.
 
 :::{prf:definition} The methods and properties of a tree structure
-:label: trees-structure-walks
+:label: trees-structure-methods
 
 A `TreeStructure` $\mathcal{T}$ has these methods and properties:
 
@@ -436,7 +436,7 @@ A `TreeStructure` $\mathcal{T}$ has these methods and properties:
 By {prf:ref}`trees-structure-of-object`, $\mathtt{structure}(x).\mathtt{node\_class} = \mathsf{C}$. By {prf:ref}`trees-structure-paths`, $\mathtt{structure}(x).\mathtt{paths}() = \mathtt{paths}(x)$ and $\mathtt{structure}(x).\mathtt{leaf\_paths}() = \mathtt{leaf\_paths}(x)$. The functions `paths` and `leaf_paths` of {prf:ref}`trees-walks` do not give these values for a tree structure: a `TreeStructure` is not an instance of a node class, so $\mathtt{paths}(\mathcal{T}) = ((),)$.
 
 :::{prf:example} The methods and properties of the tree structure of `x`
-:label: trees-example-structure-walks
+:label: trees-example-structure-methods
 
 For the object `x` of {prf:ref}`trees-example-box`:
 
@@ -652,7 +652,7 @@ Let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $u = (u_1, \dots, u_m
 Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operation fails if $u$ is not a tuple of valid leaves for $\mathtt{structure}(x)$, or if a call to `__tree_unflatten__` fails.
 :::
 
-:::{prf:proposition} The result of `replace_leaves`
+:::{prf:proposition} `replace_leaves` keeps each node whose leaves are unchanged
 :label: trees-replace-leaves-result
 
 Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of $x$ at $q_j$ is *unchanged* if $u_j \mathrel{\mathtt{is}} x[q_j]$. Then:
@@ -795,8 +795,8 @@ An object returned by the unchecked unflattening can break the invariants of its
 
 We provide a convenience function to register a ProbPipe node class as a pytree node class.
 
-:::{prf:definition} Registration with JAX
-:label: trees-register-jax
+:::{prf:definition} The function `register_as_pytree`
+:label: trees-register-as-pytree
 
 The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. It also fails if $\mathsf{C}$ does not define the class method `__tree_unflatten_unchecked__` of {prf:ref}`trees-unchecked-unflattening`, or if $\mathsf{C}$ is not a node class. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
 
@@ -813,7 +813,7 @@ JAX's tree functions take an argument `is_leaf`, a function that returns `True` 
 `is_leaf` set to $y \mapsto (y \notin \mathsf{C})$ would differ from the analogous 
 call to a `probpipe.tree` function.
 
-:::{prf:proposition} ProbPipe vs. pytree leaves
+:::{prf:proposition} JAX's leaves agree with `leaves`
 :label: trees-jax-leaves
 
 Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with `register_as_pytree`, and let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$.
@@ -822,7 +822,7 @@ Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered wit
 2. `jax.tree.leaves(x)`, without `is_leaf`, returns the objects of $\mathtt{leaves}(x)$ exactly when no leaf of $x$ has a type equal to a pytree node type.
 :::
 
-:::{prf:proposition} ProbPipe vs. pytree map
+:::{prf:proposition} `jax.tree.map` agrees with `map_leaves` on leaves and structure
 :label: trees-jax-map
 
 Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
@@ -834,7 +834,7 @@ Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf`
 
 `jax.tree.map` can also succeed where `map_leaves` fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map\_leaves}$ fails because the new leaves are not valid.
 
-:::{prf:example} pytree operations
+:::{prf:example} JAX's tree functions on `x`
 :label: trees-example-jax
 
 `Box` and `Other` must define the unchecked unflattening before they can be registered. Each builds its instance with `object.__new__`, so that the constructor does not run:
