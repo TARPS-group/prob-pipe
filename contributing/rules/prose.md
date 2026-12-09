@@ -69,7 +69,7 @@ Checked by: the prose reviewer.
 
 Before introducing a term, check the glossary, `docs/glossary.md`, and the surrounding text. Introduce a new term only for a concept that has no name yet, and define it where it first appears. Use one term for one concept throughout a document. Names in code must follow this rule as well. A new word for a concept that already has a name leaves the reader to work out whether it means something different.
 
-A glossary entry must be added in the PR whose code defines the term. It must give the term, then one to three sentences that define it, with links to related entries and to the API reference. It may end with a line "Elsewhere called:" that lists names other software or the literature uses for the same concept. Those names must not be used for the concept in ProbPipe's code or text.
+A glossary entry must be added in the PR whose code defines the term. It must give the term, then one to three sentences that define it, with links to related entries and to the API reference. It may end with a line "Elsewhere called:" that lists names other software or literature uses for the same concept. Those names must not be used for the concept in ProbPipe's code or text.
 
 Before, in a document whose table of users calls this user "an analyst running a standard analysis":
 
