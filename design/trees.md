@@ -239,3 +239,68 @@ paths(x)
 # ((), ('u',), ('u', 'a'), ('u', 'b'), ('v',), ('w',))
 ```
 :::
+
+## Walking a tree
+
+The operations of this section return nodes of $x$, paths of $x$, or both. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+
+### The node at a path
+
+:::{prf:definition} The operation `node_at_path`
+:label: trees-node-at-path-operation
+
+For a path $p$, $\mathtt{node\_at\_path}(x, p)$ returns $x[p]$ if $p$ is a path of $x$, and fails otherwise.
+:::
+
+When $p$ is not a path of $x$, the error must state why. A *prefix* of $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$. Let $q$ denote the longest prefix of $p$ that is a path of $x$, and let $\ell$ denote the label that follows $q$ in $p$. Such a $q$ exists, because $()$ is a path of $x$. It is shorter than $p$, because $p$ is not a path of $x$. The error must state $q$ and one of two causes:
+
+1. $x[q]$ is a leaf of $x$, so $p$ continues past a leaf.
+2. $x[q]$ is an internal node of $x$, and no child of $x[q]$ has the label $\ell$.
+
+:::{prf:example} The node at a path of `x`
+:label: trees-example-node-at-path
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+node_at_path(x, ('u', 'a'))     # 1.0
+node_at_path(x, ('u', 'c'))     # fails: the node at ('u',) has no child with the label 'c'
+node_at_path(x, ('v', 'value')) # fails: the path continues past the leaf at ('v',)
+```
+
+The last call fails even though `Other(3)` has a child with the label `'value'`, because `Other(3)` is a leaf of `x`.
+:::
+
+### Walks
+
+Let $(p_1, \dots, p_n) = \mathtt{paths}(x)$, and let $(q_1, \dots, q_m)$ denote the leaf paths of $x$, in the order in which they appear in $\mathtt{paths}(x)$.
+
+:::{prf:definition} Walks
+:label: trees-walks
+
+The six *walks* of $x$ are the operations in this table. Each one returns a tuple in canonical order.
+
+| Walk | Value |
+|---|---|
+| $\mathtt{paths}(x)$ | $(p_1, \dots, p_n)$ |
+| $\mathtt{nodes}(x)$ | $(x[p_1], \dots, x[p_n])$ |
+| $\mathtt{items}(x)$ | $((p_1, x[p_1]), \dots, (p_n, x[p_n]))$ |
+| $\mathtt{leaf\_paths}(x)$ | $(q_1, \dots, q_m)$ |
+| $\mathtt{leaves}(x)$ | $(x[q_1], \dots, x[q_m])$ |
+| $\mathtt{leaf\_items}(x)$ | $((q_1, x[q_1]), \dots, (q_m, x[q_m]))$ |
+:::
+
+When $\mathsf{C} = \mathtt{None}$, the one node of $x$ is the leaf $x[()] = x$. Then $\mathtt{items}(x) = \mathtt{leaf\_items}(x) = (((), x),)$.
+
+:::{prf:example} The walks of `x`
+:label: trees-example-walks
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+nodes(x)       # (x, inner, 1.0, None, Other(3), 2)
+leaf_paths(x)  # (('u', 'a'), ('u', 'b'), ('v',), ('w',))
+leaves(x)      # (1.0, None, Other(3), 2)
+leaf_items(x)  # ((('u', 'a'), 1.0), (('u', 'b'), None), (('v',), Other(3)), (('w',), 2))
+```
+:::
