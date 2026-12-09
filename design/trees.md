@@ -17,9 +17,7 @@ precisely the nodes of the tree that are instances of the node class.
 2. Every node of the tree that is not an internal node is a leaf.
 3. If $x$ does not have a node class, then it is a single-node tree, and that node is a leaf.
 
-ProbPipe's notion of a tree is thus a functional one. When we view $x$ as a tree, $x$ is its root. The same object $x$ might be a leaf of $y$'s tree.
-In other words, whether an object is an internal node or a leaf depends on the tree
-it is in. 
+When $x$ is viewed as a tree, $x$ is its root, and the node class of $x$ decides which nodes are internal. Whether an object is an internal node or a leaf therefore depends on the tree it is in, not on the object alone. The same object can be an internal node of one tree and a leaf of another.
 
 ### Declaring a node class
 
