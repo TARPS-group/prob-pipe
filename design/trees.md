@@ -675,22 +675,22 @@ replace_leaves(x, old) is x         # True: no leaf changed
 
 ## Mapping
 
-The operation `map` applies a function to the leaves of one or more objects with the same tree structure, and builds an object with that structure from the results. The operation `map_with_paths` also passes the path of each leaf to the function. Throughout this section, let $x^{(1)}, \dots, x^{(n)}$ denote objects, for some $n \geq 1$, and let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x^{(1)})$.
+The operation `map_leaves` applies a function to the leaves of one or more objects with the same tree structure, and builds an object with that structure from the results. The operation `map_leaves_with_paths` also passes the path of each leaf to the function. Throughout this section, let $x^{(1)}, \dots, x^{(n)}$ denote objects, for some $n \geq 1$, and let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x^{(1)})$.
 
 ### Mapping a function over leaves
 
-:::{prf:definition} The operations `map` and `map_with_paths`
+:::{prf:definition} The operations `map_leaves` and `map_leaves_with_paths`
 :label: trees-map
 
 Let $f$ be a function of $n$ arguments. If $x^{(1)}, \dots, x^{(n)}$ have the same tree structure, then
 
 $$
-\mathtt{map}(f, x^{(1)}, \dots, x^{(n)}) := \mathtt{replace\_leaves}(x^{(1)}, (v_1, \dots, v_m)),
+\mathtt{map\_leaves}(f, x^{(1)}, \dots, x^{(n)}) := \mathtt{replace\_leaves}(x^{(1)}, (v_1, \dots, v_m)),
 $$
 
 where $v_j := f(x^{(1)}[q_j], \dots, x^{(n)}[q_j])$ for each $j$.
 
-For a function $g$ of $n + 1$ arguments, $\mathtt{map\_with\_paths}(g, x^{(1)}, \dots, x^{(n)})$ is defined in the same way, with $v_j := g(q_j, x^{(1)}[q_j], \dots, x^{(n)}[q_j])$.
+For a function $g$ of $n + 1$ arguments, $\mathtt{map\_leaves\_with\_paths}(g, x^{(1)}, \dots, x^{(n)})$ is defined in the same way, with $v_j := g(q_j, x^{(1)}[q_j], \dots, x^{(n)}[q_j])$.
 
 Each operation fails if the tree structures differ, if a call to the function fails, or if $\mathtt{replace\_leaves}$ fails.
 :::
@@ -698,7 +698,7 @@ Each operation fails if the tree structures differ, if a call to the function fa
 Each operation must compare the tree structures before it calls the function. It must then call the function once for each leaf path, in canonical order.
 
 By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of $x^{(1)}$, and it shares with $x^{(1)}$ each internal node of $x^{(1)}$ for which the function returns every leaf as it is, compared with $\mathtt{is}$. In particular, 
-`map(f, x) is x` when `f = lambda x: x`. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
+`map_leaves(f, x) is x` when `f = lambda x: x`. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
 
 ### When the tree structures differ
 
@@ -717,17 +717,17 @@ Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state
 For the object `x` of {prf:ref}`trees-example-box`:
 
 ```python
-map(lambda v: v, x) is x            # True: every leaf is unchanged
-y = map(lambda v: 0, x)
+map_leaves(lambda v: v, x) is x     # True: every leaf is unchanged
+y = map_leaves(lambda v: 0, x)
 leaves(y)                           # (0, 0, 0, 0)
-leaves(map(lambda a, b: (a, b), x, y))
+leaves(map_leaves(lambda a, b: (a, b), x, y))
 # ((1.0, 0), (None, 0), (Other(3), 0), (2, 0))
-leaves(map_with_paths(lambda path, v: path[-1], x))
+leaves(map_leaves_with_paths(lambda path, v: path[-1], x))
 # ('a', 'b', 'v', 'w')
 
-map(lambda a, b: a, x, Box('outer', u=inner, v=Other(3)))
+map_leaves(lambda a, b: a, x, Box('outer', u=inner, v=Other(3)))
 # fails: at the path (), the second object has other labels
-map(lambda v: Box('b'), x)
+map_leaves(lambda v: Box('b'), x)
 # fails: Box('b') would be an internal node
 ```
 :::
@@ -756,7 +756,7 @@ ProbPipe cannot use JAX pytrees for its tree abstraction for three reasons.
 
 1. JAX treats every `tuple`, `list`, `dict`, and `None` as an internal node. In ProbPipe, we view these as values, not containers.
 2. The registry of pytree node types is shared by the whole Python process. A library that registers a type changes the leaves of every object that holds an instance of that type. The leaves of a ProbPipe object depend only on the object, because the node class of its root determines its internal nodes.
-3. JAX's transformations call the unflattening with placeholder objects in place of the children, so the constructor of a pytree node type must not check them (see [Initialization with unexpected values](https://docs.jax.dev/en/latest/101/pytrees.html#initialization-with-unexpected-values) in JAX's documentation). A ProbPipe class can check its children when it is built. If ProbPipe used JAX's tree functions, `map` would return an object that breaks the invariants of its class instead of failing.
+3. JAX's transformations call the unflattening with placeholder objects in place of the children, so the constructor of a pytree node type must not check them (see [Initialization with unexpected values](https://docs.jax.dev/en/latest/101/pytrees.html#initialization-with-unexpected-values) in JAX's documentation). A ProbPipe class can check its children when it is built. If ProbPipe used JAX's tree functions, `map_leaves` would return an object that breaks the invariants of its class instead of failing.
 
 The operations of `probpipe.tree` must not be implemented with JAX's tree functions. The rest of this section shows that JAX's functions give different results in some cases, even with the arguments that make them agree on the leaves.
 
@@ -812,14 +812,14 @@ Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered wit
 :::{prf:proposition} ProbPipe vs. pytree map
 :label: trees-jax-map
 
-Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
+Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
 
 1. the two operations call $f$ on the same leaves, in the same order;
 2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and
 3. `jax.tree.map` calls `T.tree_unflatten` once for each internal path $p$ of $x$, even when $f$ returns each leaf of $x$ as it is. Each call returns a new object, so $y'[p] \mathrel{\mathtt{is}} x[p]$ does not hold for any internal path $p$. In particular, $y' \mathrel{\mathtt{is}} x$ does not hold.
 :::
 
-`jax.tree.map` can also succeed where $\mathtt{map}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map}$ fails because the new leaves are not valid.
+`jax.tree.map` can also succeed where $\mathtt{map\_leaves}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map\_leaves}$ fails because the new leaves are not valid.
 
 :::{prf:example} pytree operations
 :label: trees-example-jax
@@ -860,7 +860,7 @@ jax.tree.leaves(x, is_leaf=is_leaf)   # [1.0, None, Other(3), 2], the leaves of 
 jax.tree.leaves(x)                    # [1.0, Other(3), 2]: JAX treats None as a node
 
 jax.tree.map(lambda v: v, x, is_leaf=is_leaf) is x  # False: every internal node is new
-map(lambda v: v, x) is x                            # True
+map_leaves(lambda v: v, x) is x                     # True
 ```
 
 `Other` is not registered, so JAX treats `Other(3)` as a leaf. After `register_as_pytree(Other)`, `jax.tree.leaves(x)` would be `[1.0, 3, 2]`.
