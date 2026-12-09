@@ -788,7 +788,7 @@ We provide a convenience function to register a ProbPipe node class as a pytree 
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
 
-The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. It also fails if $\mathsf{C}$ does not define the class method `__tree_unflatten_unchecked__` of {prf:ref}`trees-unchecked-unflattening`. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
+The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. It also fails if $\mathsf{C}$ does not define the class method `__tree_unflatten_unchecked__` of {prf:ref}`trees-unchecked-unflattening`, or if $\mathsf{C}$ is not a node class. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
 
 1. `y.tree_flatten()`, which returns $((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
 2. `y.tree_flatten_with_keys()`, which returns $(((\mathtt{DictKey}(\ell_1), c_1), \dots, (\mathtt{DictKey}(\ell_k), c_k)), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$, where $\mathtt{DictKey}$ is `jax.tree_util.DictKey`, which accepts any hashable label. JAX calls this method to give the path of each leaf, for example in `jax.tree_util.tree_flatten_with_path`; and
@@ -806,16 +806,16 @@ call to a `probpipe.tree` function.
 :::{prf:proposition} ProbPipe vs. pytree leaves
 :label: trees-jax-leaves
 
-Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with JAX, and let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$.
+Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with `register_as_pytree`, and let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$.
 
 1. `jax.tree.leaves(x, is_leaf=is_leaf)` returns the objects of $\mathtt{leaves}(x)$, in the same order.
-2. `jax.tree.leaves(x)`, without `is_leaf`, returns the objects of $\mathtt{leaves}(x)$ exactly when no leaf of $x$ is an instance of a pytree node class.
+2. `jax.tree.leaves(x)`, without `is_leaf`, returns the objects of $\mathtt{leaves}(x)$ exactly when no leaf of $x$ has a type equal to a pytree node type.
 :::
 
 :::{prf:proposition} ProbPipe vs. pytree map
 :label: trees-jax-map
 
-Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
+Suppose that $\mathsf{C}$ is registered with `register_as_pytree`. Let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$ and suppose that $y = \mathtt{map\_leaves}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
 
 1. the two operations call $f$ on the same leaves, in the same order;
 2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and
