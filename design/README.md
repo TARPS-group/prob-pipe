@@ -35,7 +35,7 @@ Each definition, proposition, and example must be written in a numbered box, wit
 :::{prf:definition} Node class
 :label: trees-node-class
 
-A class is a *node class* when it is declared with `@declare_node_class`.
+A class is a *node class* when it is decorated with `@tree_node`.
 :::
 
 No class may be a subclass of two node classes.

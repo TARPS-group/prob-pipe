@@ -26,10 +26,10 @@ it is in.
 :::{prf:definition} Node class
 :label: trees-node-class
 
-A *node class* is a class declared with the decorator `@declare_node_class` of `probpipe.tree`. A subclass of a node class inherits the declaration. A class cannot be a subclass of two different node classes.
+A *node class* is a class decorated with `@tree_node` of `probpipe.tree`. A subclass of a node class inherits the declaration. A class cannot be a subclass of two different node classes.
 :::
 
-`@declare_node_class` fails when the class it decorates is already a subclass of a node class, or already has a subclass that is a node class. Creating a class fails when the class would be a subclass of two different node classes. These checks keep the rule of {prf:ref}`trees-node-class`, so no class is a subclass of two node classes.
+`@tree_node` fails when the class it decorates is already a subclass of a node class, or already has a subclass that is a node class. Creating a class fails when the class would be a subclass of two different node classes. These checks keep the rule of {prf:ref}`trees-node-class`, so no class is a subclass of two node classes.
 
 :::{prf:definition} The node class of an object
 :label: trees-node-class-of-object
@@ -114,10 +114,10 @@ The following example is used throughout the remainder of the tree section.
 Consider the following two node classes.
 
 ```python
-from probpipe.tree import declare_node_class
+from probpipe.tree import tree_node
 
 
-@declare_node_class
+@tree_node
 class Box:
     def __init__(self, tag, **children):
         self.tag = tag
@@ -131,7 +131,7 @@ class Box:
         return cls(auxiliary_data, **dict(children))
 
 
-@declare_node_class
+@tree_node
 class Other:
     def __init__(self, value):
         self.value = value
@@ -827,7 +827,7 @@ Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be 
 `Box` and `Other` must define the unchecked unflattening before they can be registered. Each builds its instance with `object.__new__`, so that the constructor does not run:
 
 ```python
-@declare_node_class
+@tree_node
 class Box:
     ...  # as in the running example
 
@@ -839,7 +839,7 @@ class Box:
         return box
 
 
-@declare_node_class
+@tree_node
 class Other:
     ...  # as in the running example
 
