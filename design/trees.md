@@ -244,6 +244,22 @@ paths(x)
 ```
 :::
 
+### Prefixes
+
+:::{prf:definition} Prefix, and a path below another
+:label: trees-prefix
+
+A *prefix* of a path $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$. A path $q$ is *below* a path $p$ if $p$ is a prefix of $q$.
+:::
+
+Every path is a prefix of itself, so every path is below itself. Every path of $x$ is below $()$. In $\mathtt{paths}(x)$, the paths below a path $p$ of $x$ appear together, in one run that starts with $p$.
+
+:::{prf:example} The paths below `('u',)` in `x`
+:label: trees-example-prefix
+
+In the object `x` of {prf:ref}`trees-example-box`, the paths below `('u',)` are `('u',)`, `('u', 'a')`, and `('u', 'b')`. The leaves of `x` below `('u',)` are `1.0` and `None`.
+:::
+
 ## Walking a tree
 
 We now introduce operations for iterating over a tree to return nodes, paths, or both.
@@ -257,7 +273,7 @@ Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{nod
 For a path $p$, $\mathtt{node\_at\_path}(x, p)$ returns $x[p]$ if $p$ is a path of $x$, and fails otherwise.
 :::
 
-When $p$ is not a path of $x$, the error must state why. A *prefix* of $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$. Let $q$ denote the longest prefix of $p$ that is a path of $x$, and let $\ell$ denote the label that follows $q$ in $p$. Such a $q$ exists, because $()$ is a path of $x$. It is shorter than $p$, because $p$ is not a path of $x$. The error must state $q$ and one of two causes:
+When $p$ is not a path of $x$, the error must state why. Let $q$ denote the longest prefix of $p$ that is a path of $x$, and let $\ell$ denote the label that follows $q$ in $p$. Such a $q$ exists, because $()$ is a path of $x$. It is shorter than $p$, because $p$ is not a path of $x$. The error must state $q$ and one of two causes:
 
 1. $x[q]$ is a leaf of $x$, so $p$ continues past a leaf.
 2. $x[q]$ is an internal node of $x$, and no child of $x[q]$ has the label $\ell$.
@@ -604,7 +620,7 @@ Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operati
 :::{prf:proposition} The result of `replace_leaves`
 :label: trees-replace-leaves-result
 
-Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of $x$ at $q_j$ is *unchanged* if $u_j \mathrel{\mathtt{is}} x[q_j]$, and that a path $q$ is *below* a path $p$ if $p$ is a prefix of $q$. Then:
+Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of $x$ at $q_j$ is *unchanged* if $u_j \mathrel{\mathtt{is}} x[q_j]$. Then:
 
 1. $\mathtt{structure}(z) = \mathtt{structure}(x)$, and $z[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
 2. If every leaf of $x$ below an internal path $p$ is unchanged, then $z[p] \mathrel{\mathtt{is}} x[p]$.
