@@ -399,7 +399,19 @@ The object `x` of {prf:ref}`trees-example-box` has the following structure, with
 
 ### Paths of a tree structure
 
-A tree structure has nodes and paths, as an object does. Its internal nodes are the tree structures other than $\star$, and the children of $(\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k)))$ are $((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k))$. Its leaves are the leaf markers $\star$. With these internal nodes, children, and leaves, the node $\mathcal{T}[p]$ at a path $p$, the paths of $\mathcal{T}$, its internal paths and leaf paths, and their canonical order are defined as for an object, in {prf:ref}`trees-node-at-path`, {prf:ref}`trees-internal-node-leaf`, and {prf:ref}`trees-canonical-order`.
+A tree structure has nodes and paths, as an object does.
+
+:::{prf:definition} The nodes and paths of a tree structure
+:label: trees-structure-nodes
+
+Let $\mathcal{T}$ be a tree structure. The *children* of a tree structure $(\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k)))$ are $((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k))$. With these children, the following are defined as for an object, with $\mathcal{T}[p] \neq \star$ in place of $x[p] \in \mathsf{C}$:
+
+- the node $\mathcal{T}[p]$ at a path $p$, in {prf:ref}`trees-node-at-path`;
+- the paths, internal paths, and leaf paths of $\mathcal{T}$, in {prf:ref}`trees-internal-node-leaf`;
+- their canonical order, in {prf:ref}`trees-canonical-order`.
+
+The *internal nodes* of $\mathcal{T}$ are its nodes $\mathcal{T}[p]$ other than $\star$, and its *leaves* are its nodes equal to $\star$.
+:::
 
 :::{prf:proposition} An object and its structure have the same paths
 :label: trees-structure-paths
