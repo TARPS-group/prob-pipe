@@ -729,3 +729,93 @@ map(lambda v: Box('b'), x)
 # fails: Box('b') would be an internal node
 ```
 :::
+
+## Trees and JAX pytrees
+
+JAX has its own notion of a tree, the *pytree*, which its operations such as `jax.jit`, `jax.vmap`, and `jax.tree.map` use to find the arrays inside a nested object. This section compares ProbPipe's trees with pytrees, and states how a node class can be used with JAX. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+
+### Differences from JAX pytrees
+
+| | JAX pytree | ProbPipe tree |
+|---|---|---|
+| Internal nodes | instances of the types in one registry, shared by the whole Python process | instances of the node class of the root |
+| Subclasses | not covered by the registration of their parent type | inherit the node class |
+| `dict`, `list`, `tuple` | internal nodes | leaves |
+| `None` | an internal node with no children | a leaf |
+| Order of children | set by each type: a `dict`'s children are sorted by key | set by the flattening of each node class |
+| Labels | optional, from a separate flattening with keys; unflattening does not receive them | part of the children and of the tree structure; unflattening receives them |
+| Rebuilding a node | unchecked: unflattening may receive tracers, placeholder objects, or `None` | checked: goes through the constructor, which can refuse the children |
+| Mapping a function | builds every internal node anew | keeps each internal node whose leaves are unchanged |
+| Mapping over several objects | the other objects may have a subtree where the first has a leaf | the tree structures must be equal |
+
+ProbPipe defines its own tree for two reasons. First, the internal nodes of a ProbPipe tree are determined by the root, not by a registry shared by the whole process. An object of one class can therefore be an internal node of one tree and a leaf of another, and a `dict`, `list`, or `tuple` is always a leaf. Second, a ProbPipe tree is rebuilt through the constructor, so a node class can refuse children that break its invariants.
+
+The operations of `probpipe.tree` must not be implemented with JAX's tree functions. The rest of this section shows that JAX's functions give different results in some cases, even with the arguments that make them agree on the leaves.
+
+### Registering a node class with JAX
+
+A node class must be registered with JAX for its instances to be pytree nodes, for example so that an instance can be an argument of a function compiled with `jax.jit`. JAX's unflattening can receive tracers and placeholder objects as children, so registration needs an unflattening that does not go through the constructor.
+
+:::{prf:definition} Unchecked unflattening
+:label: trees-unchecked-unflattening
+
+Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C}$, the class method `T.__tree_unflatten_unchecked__(auxiliary_data, children)` returns an instance of $\mathsf{T}$, written $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$. It must accept any objects as children, and it must not fail. It must satisfy the three equations of requirement 4 of {prf:ref}`trees-node-class-requirements`, with $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$ in place of $\mathsf{T}\langle a; \mathcal{C} \rangle$.
+:::
+
+An object returned by the unchecked unflattening can break the invariants of its class, for example when its children are tracers. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. The equation for the children is still required, because JAX can flatten an object that it has just unflattened.
+
+:::{prf:definition} Registration with JAX
+:label: trees-register-jax
+
+The function `register_jax(C)` of `probpipe.tree` registers a node class $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type. A subclass created after the call is registered as well. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the registration uses:
+
+1. the flattening $y \mapsto ((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
+2. the flattening with keys, the same as the flattening, with each $c_i$ paired with a JAX key for $\ell_i$; and
+3. the unflattening $((a, (\ell_1, \dots, \ell_k)), (c'_1, \dots, c'_k)) \mapsto \mathsf{T}\langle\!\langle a; ((\ell_1, c'_1), \dots, (\ell_k, c'_k)) \rangle\!\rangle$.
+:::
+
+JAX requires the auxiliary data of a pytree node to be hashable and comparable with `==`. The pair $(\operatorname{aux}(y), (\ell_1, \dots, \ell_k))$ meets both requirements, because auxiliary data and labels are hashable, and `==` on auxiliary data returns a `bool` by requirement 2 of {prf:ref}`trees-node-class-requirements`.
+
+### When JAX and ProbPipe agree
+
+JAX's tree functions take an argument `is_leaf`, a function that returns `True` for an object that JAX must treat as a leaf. With `is_leaf` set to $y \mapsto (y \notin \mathsf{C})$, JAX stops at each object that is not an instance of $\mathsf{C}$, as the walks of {prf:ref}`trees-walks` do.
+
+:::{prf:proposition} The leaves of JAX and of ProbPipe
+:label: trees-jax-leaves
+
+Suppose that $\mathsf{C} = \mathtt{None}$ or that $\mathsf{C}$ is registered with JAX, and let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$.
+
+1. `jax.tree.leaves(x, is_leaf=is_leaf)` returns the objects of $\mathtt{leaves}(x)$, in the same order.
+2. `jax.tree.leaves(x)`, without `is_leaf`, returns the objects of $\mathtt{leaves}(x)$ exactly when no leaf of $x$ is an instance of a type that JAX treats as an internal node, such as `None`, `tuple`, `list`, `dict`, or another registered node class.
+:::
+
+:::{prf:proposition} The maps of JAX and of ProbPipe
+:label: trees-jax-map
+
+Suppose that $\mathsf{C}$ is registered with JAX, let `is_leaf` be $y \mapsto (y \notin \mathsf{C})$, and suppose that $y = \mathtt{map}(f, x)$ succeeds. Let $y'$ be `jax.tree.map(f, x, is_leaf=is_leaf)`. Then:
+
+1. the two operations call $f$ on the same leaves, in the same order;
+2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and
+3. every internal node of $y'$ is new, so $y' \mathrel{\mathtt{is}} x$ does not hold, even when $f$ returns each leaf itself.
+:::
+
+`jax.tree.map` can also succeed where $\mathtt{map}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map}$ fails because the new leaves are not valid.
+
+:::{prf:example} JAX and the object `x`
+:label: trees-example-jax
+
+For the object `x` of {prf:ref}`trees-example-box`, after `register_jax(Box)`:
+
+```python
+import jax
+
+is_leaf = lambda y: not isinstance(y, Box)
+jax.tree.leaves(x, is_leaf=is_leaf)   # [1.0, None, Other(3), 2], the leaves of x
+jax.tree.leaves(x)                    # [1.0, Other(3), 2]: JAX treats None as a node
+
+jax.tree.map(lambda v: v, x, is_leaf=is_leaf) is x  # False: every internal node is new
+map(lambda v: v, x) is x                            # True
+```
+
+`Other` is not registered, so JAX treats `Other(3)` as a leaf. After `register_jax(Other)`, `jax.tree.leaves(x)` would be `[1.0, 3, 2]`.
+:::

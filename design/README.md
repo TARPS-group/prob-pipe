@@ -56,4 +56,4 @@ Each section must use only the sections above it in this table, so the table als
 |---|---|
 | `principles.md` | The principles that every part of ProbPipe follows. |
 | `notation.md` | The notation that the other sections use. |
-| `trees.md` | ProbPipe's tree abstraction: node classes, tree structures, and the operations that walk, compare, rebuild, and map over a tree. |
+| `trees.md` | ProbPipe's tree abstraction: node classes, tree structures, the operations that walk, compare, rebuild, and map over a tree, and how a tree relates to a JAX pytree. |
