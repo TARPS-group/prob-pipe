@@ -516,3 +516,108 @@ equal(a, b)                             # fails: == returns an array
 equal(a, b, leaf_equal=np.array_equal)  # True
 ```
 :::
+
+## Building and replacing leaves
+
+Two operations build an object from a tuple of leaves. `T.unflatten(leaves)` builds a new object with the tree structure $\mathcal{T}$. `replace_leaves(x, leaves)` builds an object with the tree structure of $x$, and keeps each node of $x$ below which no leaf changes. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+
+### Valid leaves
+
+The *node class* of a tree structure $\mathcal{T}$ is $\mathtt{None}$ if $\mathcal{T} = \star$. If $\mathcal{T}$ has the form $(\mathsf{E}, a, \dots)$, it is the node class of which $\mathsf{E}$ is a subclass. The node class of $\mathtt{structure}(x)$ is $\mathsf{C}$.
+
+:::{prf:definition} Valid leaves for a tree structure
+:label: trees-valid-leaves
+
+Let $\mathcal{T}$ be a tree structure with node class $\mathsf{D}$ and $m$ leaf paths. A tuple $u = (u_1, \dots, u_n)$ is a tuple of *valid leaves* for $\mathcal{T}$ if $n = m$ and:
+
+1. if $\mathsf{D} \neq \mathtt{None}$, then $u_j \notin \mathsf{D}$ for each $j$, and
+2. if $\mathsf{D} = \mathtt{None}$, then $\mathtt{node\_class}(u_1) = \mathtt{None}$.
+:::
+
+A new leaf must not change the tree structure. When $\mathsf{D} \neq \mathtt{None}$, a new leaf $u_j \in \mathsf{D}$ would be an internal node of the result, not a leaf. A new leaf may be an instance of a node class other than $\mathsf{D}$, as `Other(3)` is in `x`. When $\mathsf{D} = \mathtt{None}$, $\mathcal{T} = \star$ has the one leaf path $()$, so the result is $u_1$ itself. The tree structure of $u_1$ is $\star$ only when $\mathtt{node\_class}(u_1) = \mathtt{None}$.
+
+### Building an object from a tree structure
+
+:::{prf:definition} The method `TreeStructure.unflatten`
+:label: trees-unflatten
+
+Let $\mathcal{T}$ be a tree structure with leaf paths $(q_1, \dots, q_m)$ in canonical order, and let $u = (u_1, \dots, u_m)$ be valid leaves for $\mathcal{T}$. For each path $p$ of $\mathcal{T}$, define $\operatorname{build}(p)$ by recursion:
+
+1. If $p = q_j$, then $\operatorname{build}(p) := u_j$.
+2. If $\mathcal{T}[p]$ has the form $(\mathsf{E}, a, ((\ell_1, \mathcal{T}_1), \dots, (\ell_k, \mathcal{T}_k)))$, then
+
+   $$
+   \operatorname{build}(p) := \mathsf{E}\langle a; ((\ell_1, \operatorname{build}(p + (\ell_1,))), \dots, (\ell_k, \operatorname{build}(p + (\ell_k,)))) \rangle.
+   $$
+
+Then $\mathcal{T}.\mathtt{unflatten}(u) := \operatorname{build}(())$. The method fails if $u$ is not a tuple of valid leaves for $\mathcal{T}$, or if a call to `__tree_unflatten__` fails.
+:::
+
+:::{prf:proposition} Unflattening gives the tree structure and the leaves
+:label: trees-unflatten-result
+
+If $y = \mathcal{T}.\mathtt{unflatten}(u)$ succeeds, then $\mathtt{structure}(y) = \mathcal{T}$, and $y[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
+:::
+
+The proposition follows by induction on $\mathcal{T}$. By requirement 4 of {prf:ref}`trees-node-class-requirements`, each node built in step 2 has the class $\mathsf{E}$, the auxiliary data $a$, and the given children. Because $u$ is a tuple of valid leaves, each $u_j$ is a leaf of $y$.
+
+`unflatten` builds every internal node of the result anew, even when the leaves are those of an object with the tree structure $\mathcal{T}$. To keep the nodes of an object whose leaves do not change, use `replace_leaves`.
+
+:::{prf:example} Unflattening the tree structure of `x`
+:label: trees-example-unflatten
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+t = structure(x)
+y = t.unflatten((0, 0, 0, 0))
+leaves(y)                          # (0, 0, 0, 0)
+structure(y) == t                  # True
+node_at_path(y, ('u',)) is inner   # False: every internal node is new
+
+t.unflatten((0, 0, 0))             # fails: t has 4 leaf paths
+t.unflatten((Box('b'), 0, 0, 0))   # fails: Box('b') would be an internal node
+```
+:::
+
+### Replacing the leaves of an object
+
+:::{prf:definition} The operation `replace_leaves`
+:label: trees-replace-leaves
+
+Let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x)$, and let $u = (u_1, \dots, u_m)$ be valid leaves for $\mathtt{structure}(x)$. For each path $p$ of $x$, define $\operatorname{replace}(p)$ by recursion:
+
+1. If $p = q_j$, then $\operatorname{replace}(p) := u_j$.
+2. If $x[p]$ is an internal node with labels $\ell_1, \dots, \ell_k$, let $r_i := \operatorname{replace}(p + (\ell_i,))$ for each $i$. If $r_i \mathrel{\mathtt{is}} x[p + (\ell_i,)]$ for each $i$, then $\operatorname{replace}(p) := x[p]$. Otherwise, $\operatorname{replace}(p) := x[p]\langle r_1, \dots, r_k \rangle$.
+
+Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operation fails if $u$ is not a tuple of valid leaves for $\mathtt{structure}(x)$, or if a call to `__tree_unflatten__` fails.
+:::
+
+:::{prf:proposition} The result of `replace_leaves`
+:label: trees-replace-leaves-result
+
+If $z = \mathtt{replace\_leaves}(x, u)$ succeeds, then:
+
+1. $\mathtt{structure}(z) = \mathtt{structure}(x)$, and $z[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
+2. For each internal path $p$ of $x$, if $u_j \mathrel{\mathtt{is}} x[q_j]$ for each leaf path $q_j$ of which $p$ is a prefix, then $z[p] \mathrel{\mathtt{is}} x[p]$.
+3. In particular, if $u_j \mathrel{\mathtt{is}} x[q_j]$ for each $j$, then $z \mathrel{\mathtt{is}} x$.
+:::
+
+Part 1 follows as {prf:ref}`trees-unflatten-result` does. Parts 2 and 3 follow from step 2 of {prf:ref}`trees-replace-leaves`, by induction on the paths of $x$ from the leaves up.
+
+The result $z$ shares with $x$ each node below which no leaf changes. A change to a shared node is therefore a change to both $x$ and $z$. For a node class whose instances are immutable, the sharing is safe. Node classes are not required to be immutable, because no operation of `probpipe.tree` changes an object.
+
+:::{prf:example} Replacing the leaves of `x`
+:label: trees-example-replace-leaves
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+old = leaves(x)                     # (1.0, None, Other(3), 2)
+z = replace_leaves(x, old[:3] + (7,))
+leaves(z)                           # (1.0, None, Other(3), 7)
+z is x                              # False: the leaf at ('w',) changed
+node_at_path(z, ('u',)) is inner    # True: no leaf below ('u',) changed
+replace_leaves(x, old) is x         # True: no leaf changed
+```
+:::
