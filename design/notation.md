@@ -16,9 +16,11 @@ A sans-serif letter, such as $\mathsf{C}$, denotes a Python class. Class names a
 their names used in the codebase. For example, $\mathtt{type}$ is Python's `type` class.
 
 
-For an object $x$ and a class $\mathsf{C}$, $x \in \mathsf{C}$ means that `isinstance(x, C)` is `True`, and $x \notin \mathsf{C}$ means that it is `False`. The class of $x$ itself, `type(x)`, is written $\mathtt{type}(x)$.
+For an object $x$ and a class $\mathsf{C}$, we define $x \in \mathsf{C}$ to mean that `type(x)` inherits from `C`: `C` is in `type(x).__mro__`. $x \notin \mathsf{C}$ means that it is not. The class of $x$ itself, `type(x)`, is written $\mathtt{type}(x)$.
 
-A class $\mathsf{C}'$ is a subclass of $\mathsf{C}$ when `issubclass` returns `True` for $\mathsf{C}'$ and $\mathsf{C}$, in that order. Every class is therefore a subclass of itself.
+A class $\mathsf{C}'$ is a subclass of $\mathsf{C}$ when $\mathsf{C}$ is in `C'.__mro__`. Every class is therefore a subclass of itself, and $x \in \mathsf{C}$ exactly when $\mathtt{type}(x)$ is a subclass of $\mathsf{C}$.
+
+These relations differ from `isinstance` and `issubclass` in two cases. An object can set its `__class__` attribute to another class, and a class can be registered as a virtual subclass of an abstract base class. `isinstance` and `issubclass` can return `True` in both cases, but $x \in \mathsf{C}$ and subclassing do not hold, because `type(x)` does not inherit the methods of $\mathsf{C}$.
 
 ## Equality and identity
 
