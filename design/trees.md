@@ -746,19 +746,25 @@ object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 | `None` | an internal node with no children | a leaf |
 | Order of children | set by each type: a `dict`'s children are sorted by key | set by the flattening of each node class |
 | Labels | optional, from a separate flattening with keys; unflattening does not receive them | part of the children and of the tree structure; unflattening receives them |
-| Rebuilding a node | unchecked: unflattening may receive tracers, placeholder objects, or `None` | checked: goes through the constructor, which can refuse the children |
+| Rebuilding a node | calls the registered unflattening, sometimes with placeholder objects such as `None` in place of the leaves, so the constructor must not check them | calls `__tree_unflatten__` with the real children, so the constructor can refuse them |
 | Mapping a function | builds every internal node anew | keeps each internal node whose leaves are unchanged |
 | Mapping over several objects | the other objects may have a subtree where the first has a leaf | the tree structures must be equal |
 
-ProbPipe defines its own tree for two reasons. First, the internal nodes of a ProbPipe tree are determined by the root, not by a registry shared by the whole process. An object of one class can therefore be an internal node of one tree and a leaf of another, and a `dict`, `list`, or `tuple` is always a leaf. Second, a ProbPipe tree is rebuilt through the constructor, so a node class can refuse children that break its invariants.
+ProbPipe cannot use JAX pytrees as its trees, for three reasons.
+
+1. JAX treats every `tuple`, `list`, `dict`, and `None` as an internal node. A value inside a ProbPipe object can be any of these, for example a tuple of names or `None` for a missing value. JAX would split such a value into its parts, or drop it, so the leaves of an object would depend on the values in it. `is_leaf` prevents this only in the calls that pass it.
+2. The registry of pytree node types is shared by the whole Python process. A library that registers a type changes the leaves of every object that holds an instance of that type, including objects that never use that library. The leaves of a ProbPipe object depend only on the object, because the node class of its root determines its internal nodes.
+3. JAX's transformations call the unflattening with placeholder objects in place of the children, so the constructor of a pytree node type must not check them (see [Initialization with unexpected values](https://docs.jax.dev/en/latest/101/pytrees.html#initialization-with-unexpected-values) in JAX's documentation). A ProbPipe class can check its children when it is built. If ProbPipe used JAX's tree functions, `map` would return an object that breaks the invariants of its class instead of failing.
 
 The operations of `probpipe.tree` must not be implemented with JAX's tree functions. The rest of this section shows that JAX's functions give different results in some cases, even with the arguments that make them agree on the leaves.
 
 ### Registering a node class with JAX
 
 A node class must be registered with JAX for its instances to be pytree nodes. This is required, for example,
-in order for an instance to be an argument of a function compiled with `jax.jit`. JAX's unflattening can receive 
-tracers and placeholder objects as children, so registration needs an unflattening that does not go through the constructor.
+in order for an instance to be an argument of a function compiled with `jax.jit`. JAX's transformations sometimes call 
+the unflattening of a pytree node with placeholder objects, such as `None`, in place of its children, so JAX requires the 
+unflattening to accept any children. The unflattening of a node class can refuse its children 
+({prf:ref}`trees-node-class-requirements`). Registration therefore uses a separate unflattening, which accepts any children.
 
 :::{prf:definition} Unchecked unflattening
 :label: trees-unchecked-unflattening
@@ -766,7 +772,7 @@ tracers and placeholder objects as children, so registration needs an unflatteni
 Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C}$, the class method `T.__tree_unflatten_unchecked__(auxiliary_data, children)` returns an instance of $\mathsf{T}$, written $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$. It must accept any objects as children, and it must not fail. It must satisfy the three equations of requirement 4 of {prf:ref}`trees-node-class-requirements`, with $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$ in place of $\mathsf{T}\langle a; \mathcal{C} \rangle$.
 :::
 
-An object returned by the unchecked unflattening can break the invariants of its class, for example when its children are tracers. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. The equation for the children is still required, because JAX can flatten an object that it has just unflattened.
+An object returned by the unchecked unflattening can break the invariants of its class, for example when its children are placeholder objects. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. The equation for the children is still required, because JAX can flatten an object that it has just unflattened.
 
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
