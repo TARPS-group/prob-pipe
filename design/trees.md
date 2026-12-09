@@ -94,14 +94,14 @@ the same auxiliary data is returned regardless of the children $c'_1, \dots, c'_
 auxiliary data cannot be a quantity computed from the children.
 
 The tree operations defined below use only the children and auxiliary data of a node.
-An instance of a node class may also hold state other than its children and auxiliary data.
+An instance of a node class may also hold *hidden state*: state other than its children and auxiliary data.
 Such state should be determined by the children and auxiliary data alone. For example, an instance
 $x$ may cache the sum of its leaves (assuming they are numeric values) the first time this 
 quantity is queried. Two instances with the same class, the same children 
 (compared with $\mathtt{is}$), and equal auxiliary data would then agree on the value of
 this computed quantity. Hidden state that is not determined by the children and auxiliary 
 data does not have this guarantee. This means that two trees could be considered equal 
-(see `tree.equal` below) while disagreeing on such hidden state.
+(see {prf:ref}`trees-equal`) while disagreeing on such hidden state.
 
 ### Running example 
 The following example is used throughout the remainder of the tree section.
@@ -667,9 +667,8 @@ Part 1 follows analogously to {prf:ref}`trees-unflatten-result`. Parts 2 and 3 f
 `z = replace_leaves(x, u)` is not a copy of `x`. The objects `x` and `z` share each internal 
 node of `x` whose leaves are all unchanged. Sharing a node between two objects is safe as long as the node is never modified. 
 By requirement 3 of {prf:ref}`trees-node-class-requirements`, the children and auxiliary data of a node can never change. A shared node and a rebuilt node therefore give the same result in every tree operation; their difference
-is only visible when compared with `is`. However, a node can still be modified in other ways. Setting
-hidden state on a shared node (e.g., an attribute that is not part of the auxiliary data or children) would modify 
-both `x` and `z`. The hidden state of a node should therefore be determined by its children and auxiliary data.
+is only visible when compared with `is`. However, a node can still be modified in other ways. Setting hidden state on a shared node would modify both `x` and `z`.
+This is why hidden state should be determined by the children and auxiliary data, as stated after {prf:ref}`trees-node-class-requirements`.
 
 :::{prf:example} Replacing the leaves of `x`
 :label: trees-example-replace-leaves
@@ -792,8 +791,6 @@ $$
 :::
 
 An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. JAX builds each pytree node that it returns with the registered unflattening. Each instance of a node class in the output of a JAX function, such as `jax.jit`, `jax.vmap`, or `jax.tree.map`, therefore comes from the unchecked unflattening. Such an instance has the children it was built with, but the checks of its constructor have not run on them. `structure(y).unflatten(leaves(y))` rebuilds each internal node of an output $y$ with `__tree_unflatten__`, so the checks run, and the call fails if a leaf breaks an invariant of its class. `replace_leaves(y, leaves(y))` does not run them, because it returns $y$ itself. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
-
-We provide a convenience function to register a ProbPipe node class as a pytree node class.
 
 :::{prf:definition} The function `register_as_pytree`
 :label: trees-register-as-pytree
