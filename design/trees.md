@@ -93,6 +93,10 @@ Requirement 4 implies that the auxiliary data must be independent of the childre
 the same auxiliary data is returned regardless of the children $\mathcal{C}$. Hence, the 
 auxiliary data cannot be a quantity computed from the children.
 
+Besides its children and auxiliary data, an instance of a node class may hold other state. For example, an instance may cache a value computed from its children, such as the sum of its leaves, the first time the value is needed. Such state should be determined by the children and the auxiliary data. Two instances with the same class, the same children (compared with $\mathtt{is}$), and equal auxiliary data should then agree in this state, and the state should not otherwise change after the instance is built.
+
+The tree operations use only the children and the auxiliary data of a node. Some of them put a node of their input into their result instead of building it anew, as {prf:ref}`trees-replace-leaves` does for each node below which no leaf changes. The same node is then part of two objects. If its other state could change on its own, a change made through one object would be visible through the other. Whether the node is shared, and so whether the change is visible, would depend on which leaves changed. When the other state is determined by the children and the auxiliary data, a shared node and a rebuilt node differ only in their identity, as compared with `is`.
+
 ### Running example 
 The following example is used throughout the remainder of the tree section.
 
