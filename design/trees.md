@@ -148,7 +148,8 @@ x.__tree_flatten__()
 
 ## Objects as trees
 
-Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$. When $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
+We now define precisely what we mean when we refer to an object as a tree.
+Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$. Note that when $\mathsf{C} = \mathtt{None}$, the statement $y \in \mathsf{C}$ is false for every object $y$.
 
 ### Paths and nodes
 
@@ -165,11 +166,12 @@ The *node* of $x$ at a path $p$, written $x[p]$, is defined by recursion on the 
 A *path of $x$* is a path $p$ for which $x[p]$ is defined.
 :::
 
-The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1 of {prf:ref}`trees-node-class-requirements`, so at most one child of $x[p]$ has the label $\ell$. The flattening of $x[p]$ does not change by requirement 3 of {prf:ref}`trees-node-class-requirements`, so $x[p]$ is the same object each time it is computed. The notation $x[p]$ is not Python's indexing `x[p]`.
+The labels of $\operatorname{children}(x[p])$ are distinct by requirement 1 of {prf:ref}`trees-node-class-requirements`, so at most one child of $x[p]$ has the label $\ell$.
+The notation $x[p]$ is not meant to imply Python indexing `x[p]`.
 
 The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`. They are two nodes of `y`, one at each path.
 
-The definitions of this section apply only to an object with finitely many paths. An object that contains itself has infinitely many paths. For example, after `b = Box('b')` and `b.children['self'] = b`, `()`, `('self',)`, `('self', 'self')`, and so on are all paths of `b`.
+The definitions of this section apply only to an object with finitely many paths. An object that contains itself has infinitely many paths and is thus an invalid tree.
 
 ### Internal nodes and leaves
 
@@ -206,7 +208,9 @@ The object `x` of {prf:ref}`trees-example-box` has these nodes:
 
 ### Canonical order
 
-The paths of $x$ are listed in one fixed order, the *canonical order*. In the canonical order, each node comes before its children, and the children of a node come in the order of its flattening.
+We establish a canonical order of the nodes in a tree via a canonical order
+of its paths. We adopt the convention of a depth-first pre-order: each node comes 
+before its children, and the children of a node are placed in the order of its flattening.
 
 :::{prf:definition} Canonical order
 :label: trees-canonical-order
@@ -223,7 +227,7 @@ For a path $p$ of $x$, the tuple of paths $\operatorname{order}_x(p)$ is defined
 The paths of $x$ in canonical order are $\mathtt{paths}(x) := \operatorname{order}_x(())$.
 :::
 
-Each path of $x$ appears in $\mathtt{paths}(x)$ exactly once. The canonical order is also known as depth-first pre-order.
+Each path of $x$ appears in $\mathtt{paths}(x)$ exactly once.
 
 :::{prf:example} The canonical order of `x`
 :label: trees-example-canonical-order
