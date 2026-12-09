@@ -8,13 +8,13 @@ The functionality described by this design is implemented in the module `probpip
 
 ## Node classes
 
-Any object $x$ can be viewed as a tree in ProbPipe. The structure of the tree (its nodes, leaves, etc.)
+An object $x$ can be viewed as a tree in ProbPipe. The structure of the tree (its nodes, leaves, etc.)
 is determined by $x$ itself, and the determination of whether an object is an *internal node* or a *leaf*
 is made on the basis of its Python class:
 
-1. The *node class* of $x$ determines which objects are internal nodes of the tree. Instances of
-the node class are precisely the internal nodes.
-2. Every object that is not an internal node of $x$ is a leaf.
+1. The *node class* of $x$ determines which objects are internal nodes of the tree. The internal nodes are
+precisely the nodes of the tree that are instances of the node class.
+2. Every node of the tree that is not an internal node is a leaf.
 3. If $x$ does not have a node class, then it is a single-node tree, and that node is a leaf.
 
 ProbPipe's notion of a tree is thus a functional one. When we view $x$ as a tree, $x$ is its root. The same object $x$ might be a leaf of $y$'s tree.
