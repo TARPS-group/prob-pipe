@@ -334,19 +334,19 @@ In code, a tree structure is an instance of the class `TreeStructure`.
 :::{prf:definition} The structure of an object
 :label: trees-structure-of-object
 
-For an object $y$, define $s_{\mathsf{C}}(y)$ by recursion:
+For an object $y$, define $\mathtt{structure}_{\mathsf{C}}(y)$ by recursion:
 
-1. If $y \notin \mathsf{C}$, then $s_{\mathsf{C}}(y) := \star$.
+1. If $y \notin \mathsf{C}$, then $\mathtt{structure}_{\mathsf{C}}(y) := \star$.
 2. If $y \in \mathsf{C}$ and $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, then
 
    $$
-   s_{\mathsf{C}}(y) := (\mathtt{type}(y), \operatorname{aux}(y), ((\ell_1, s_{\mathsf{C}}(c_1)), \dots, (\ell_k, s_{\mathsf{C}}(c_k)))).
+   \mathtt{structure}_{\mathsf{C}}(y) := (\mathtt{type}(y), \operatorname{aux}(y), ((\ell_1, \mathtt{structure}_{\mathsf{C}}(c_1)), \dots, (\ell_k, \mathtt{structure}_{\mathsf{C}}(c_k)))).
    $$
 
-The *structure* of $x$ is the tree structure over $\mathsf{C}$ given by $\mathtt{structure}(x) := s_{\mathsf{C}}(x)$.
+The *structure* of $x$ is the tree structure over $\mathsf{C}$ given by $\mathtt{structure}(x) := \mathtt{structure}_{\mathsf{C}}(x)$.
 :::
 
-The recursion for $s_{\mathsf{C}}(x)$ ends, because $x$ has finitely many paths. When $\mathsf{C} = \mathtt{None}$, $\mathtt{structure}(x) = \star$.
+The recursion for $\mathtt{structure}_{\mathsf{C}}(x)$ ends, because $x$ has finitely many paths. When $\mathsf{C} = \mathtt{None}$, $\mathtt{structure}(x) = \star$.
 
 :::{prf:example} The structure of `x`
 :label: trees-example-structure
@@ -371,10 +371,39 @@ A tree structure has nodes and paths, as an object does. Its internal nodes are 
 :::{prf:proposition} An object and its structure have the same paths
 :label: trees-structure-paths
 
-Let $\mathcal{T} = \mathtt{structure}(x)$. Then $x$ and $\mathcal{T}$ have the same paths, in the same canonical order. For each path $p$ of $x$, $\mathcal{T}[p] = s_{\mathsf{C}}(x[p])$, so $p$ is a leaf path of $\mathcal{T}$ exactly when it is a leaf path of $x$.
+Let $\mathcal{T} = \mathtt{structure}(x)$. Then $x$ and $\mathcal{T}$ have the same paths, in the same canonical order. For each path $p$ of $x$, $\mathcal{T}[p] = \mathtt{structure}_{\mathsf{C}}(x[p])$, so $p$ is a leaf path of $\mathcal{T}$ exactly when it is a leaf path of $x$.
 :::
 
 The proposition follows by induction on the length of $p$, from {prf:ref}`trees-node-at-path` and {prf:ref}`trees-structure-of-object`.
+
+:::{prf:definition} The walks of a tree structure
+:label: trees-structure-walks
+
+A `TreeStructure` $\mathcal{T}$ has these methods:
+
+| Method | Value |
+|---|---|
+| $\mathcal{T}.\mathtt{paths}()$ | the paths of $\mathcal{T}$, in canonical order |
+| $\mathcal{T}.\mathtt{leaf\_paths}()$ | the leaf paths of $\mathcal{T}$, in canonical order |
+| $\mathcal{T}.\mathtt{num\_nodes}()$ | the number of paths of $\mathcal{T}$ |
+| $\mathcal{T}.\mathtt{num\_leaves}()$ | the number of leaf paths of $\mathcal{T}$ |
+:::
+
+By {prf:ref}`trees-structure-paths`, $\mathtt{structure}(x).\mathtt{paths}() = \mathtt{paths}(x)$ and $\mathtt{structure}(x).\mathtt{leaf\_paths}() = \mathtt{leaf\_paths}(x)$. The functions `paths` and `leaf_paths` of {prf:ref}`trees-walks` do not give these values for a tree structure: a `TreeStructure` is not an instance of a node class, so $\mathtt{paths}(\mathcal{T}) = ((),)$.
+
+:::{prf:example} The walks of the tree structure of `x`
+:label: trees-example-structure-walks
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+t = structure(x)
+t.paths() == paths(x)  # True
+t.leaf_paths()         # (('u', 'a'), ('u', 'b'), ('v',), ('w',))
+t.num_nodes()          # 6
+t.num_leaves()         # 4
+```
+:::
 
 ### Equality of tree structures
 
