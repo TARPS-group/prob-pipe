@@ -777,7 +777,7 @@ An object returned by the unchecked unflattening can break the invariants of its
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
 
-The function `register_jax(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
+The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
 
 1. `y.tree_flatten()`, which returns $((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
 2. `y.tree_flatten_with_keys()`, which returns $(((\mathtt{DictKey}(\ell_1), c_1), \dots, (\mathtt{DictKey}(\ell_k), c_k)), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$, where $\mathtt{DictKey}$ is `jax.tree_util.DictKey`, which accepts any hashable label. JAX calls this method to give the path of each leaf, for example in `jax.tree_util.tree_flatten_with_path`; and
@@ -814,7 +814,7 @@ Suppose that $\mathsf{C}$ is registered with JAX, let `is_leaf` be $y \mapsto (y
 :::{prf:example} JAX and the object `x`
 :label: trees-example-jax
 
-For the object `x` of {prf:ref}`trees-example-box`, after `register_jax(Box)`:
+For the object `x` of {prf:ref}`trees-example-box`, after `register_as_pytree(Box)`:
 
 ```python
 import jax
@@ -827,5 +827,5 @@ jax.tree.map(lambda v: v, x, is_leaf=is_leaf) is x  # False: every internal node
 map(lambda v: v, x) is x                            # True
 ```
 
-`Other` is not registered, so JAX treats `Other(3)` as a leaf. After `register_jax(Other)`, `jax.tree.leaves(x)` would be `[1.0, 3, 2]`.
+`Other` is not registered, so JAX treats `Other(3)` as a leaf. After `register_as_pytree(Other)`, `jax.tree.leaves(x)` would be `[1.0, 3, 2]`.
 :::
