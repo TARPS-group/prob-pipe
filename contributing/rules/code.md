@@ -1,6 +1,6 @@
 # Code rules
 
-These rules cover naming, helpers, imports, and type annotations. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
+These rules cover naming, helpers, imports, type annotations, and string quotes. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked.
 
@@ -39,13 +39,13 @@ A variable's name must say what the value is. A reader can then follow the code 
 Before:
 
 ```python
-head, sep, rest = key.partition("/")
+head, sep, rest = key.partition('/')
 ```
 
 After:
 
 ```python
-child_name, sep, descendant_key = key.partition("/")
+child_name, sep, descendant_key = key.partition('/')
 ```
 
 Checked by: the prose reviewer.
@@ -152,10 +152,10 @@ Before:
 
 ```python
 def _log_prob_result(d, value):
-    return _score_declaration(d, value, "log_prob", NumericArraySpec(()))
+    return _score_declaration(d, value, 'log_prob', NumericArraySpec(()))
 
 def _prob_result(d, value):
-    return _score_declaration(d, value, "prob", NumericArraySpec((), support=non_negative))
+    return _score_declaration(d, value, 'prob', NumericArraySpec((), support=non_negative))
 ```
 
 After:
@@ -205,3 +205,23 @@ def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
 ```
 
 Checked by: ruff's `ANN` rules for missing annotations of parameters and return types, pyright for whether the annotations are correct, and the prose reviewer for attribute annotations and for types repeated in a docstring.
+
+## Quote strings with single quotes
+
+A Python string must be written in single quotes, or in double quotes when that needs fewer backslashes than single quotes would. A docstring, and any other triple-quoted string outside a docstring, must be written in triple double quotes. A triple-quoted string in a docstring's code example must be written in triple single quotes, because triple double quotes would end the docstring. Python code examples in docstrings and in Markdown files must follow the same rule. Python writes the repr of a string, which a doctest shows as its output, in single quotes when the string contains none, so a doctest's input then matches its output.
+
+Before:
+
+```python
+>>> split_first("model/theta/loc")
+('model', 'theta/loc')
+```
+
+After:
+
+```python
+>>> split_first('model/theta/loc')
+('model', 'theta/loc')
+```
+
+Checked by: ruff format in `.py` files and in the code examples of their docstrings, and the prose reviewer in Markdown files.
