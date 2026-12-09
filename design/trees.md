@@ -778,7 +778,7 @@ $$
 $$
 :::
 
-An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
+An object returned by the unchecked unflattening can break the invariants of its class; for example, when its children are placeholder objects. JAX builds each pytree node that it returns with the registered unflattening. Each instance of a node class in the output of a JAX function, such as `jax.jit`, `jax.vmap`, or `jax.tree.map`, therefore comes from the unchecked unflattening. Such an instance has the children it was built with, but the checks of its constructor have not run on them. `structure(y).unflatten(leaves(y))` rebuilds each internal node of an output $y$ with `__tree_unflatten__`, so the checks run, and the call fails if a leaf breaks an invariant of its class. `replace_leaves(y, leaves(y))` does not run them, because it returns $y$ itself. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
 
 We provide a convenience function to register a ProbPipe node class as a pytree node class.
 
