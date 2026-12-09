@@ -66,15 +66,12 @@ y\langle c'_1, \dots, c'_k \rangle := \mathtt{type}(y)\langle \operatorname{aux}
 $$
 :::
 
-`__tree_unflatten__` must build the object through the class's constructor, so that the constructor's checks run on the new children. A rebuild fails when the constructor refuses the children.
-
 ### Requirements on a node class
 
 :::{prf:definition} Requirements on a node class
 :label: trees-node-class-requirements
 
-Every node class, including each of its subclasses, must meet the following requirements.
-For every instance $y$:
+Let $\mathsf{T}$ be a node class or a subclass of one. $\mathsf{T}$ must meet the following requirements, for every instance $y$ of $\mathsf{T}$:
 
 1. The labels of $\operatorname{children}(y)$ must be distinct.
 2. `==` on auxiliary data must return a `bool` and be an equivalence relation. The same holds for `==` on labels. Equal values of either kind must have equal hashes.
@@ -87,6 +84,7 @@ For every instance $y$:
 
    where the children are compared with $\mathtt{is}$ and the labels with $=$.
 5. Flattening then unflattening $y$ must succeed: $\mathtt{type}(y)\langle \operatorname{aux}(y); \operatorname{children}(y) \rangle$ must not fail.
+6. `__tree_unflatten__` must build its instance through the constructor of $\mathsf{T}$, so that the checks of the constructor run on the new children. A rebuild then fails when the constructor refuses the children.
 :::
 
 The operations of `probpipe.tree` call `__tree_unflatten__` only on the auxiliary data and labels of an existing instance, as requirement 4 states. For any other auxiliary data or labels, a node class may fail or return any object. For example, `Other` ignores the auxiliary data and the label it receives, and `Box` keeps one child of each repeated label. Both satisfy requirement 4, because an instance of either class has distinct labels.
