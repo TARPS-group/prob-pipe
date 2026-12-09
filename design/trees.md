@@ -785,7 +785,7 @@ We provide a convenience function to register a ProbPipe node class as a pytree 
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
 
-The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
+The function `register_as_pytree(C)` of `probpipe.tree` adds three methods to a node class $\mathsf{C}$. It then registers $\mathsf{C}$, and each subclass $\mathsf{T}$ of $\mathsf{C}$, as a pytree node type with `jax.tree_util.register_pytree_with_keys_class`, which calls these methods. A subclass created after the call is registered as well. The call fails if $\mathsf{C}$ already has an attribute with the name of one of the methods. It also fails if $\mathsf{C}$ does not define the class method `__tree_unflatten_unchecked__` of {prf:ref}`trees-unchecked-unflattening`. For an instance $y$ with $\operatorname{children}(y) = ((\ell_1, c_1), \dots, (\ell_k, c_k))$, the methods are:
 
 1. `y.tree_flatten()`, which returns $((c_1, \dots, c_k), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$;
 2. `y.tree_flatten_with_keys()`, which returns $(((\mathtt{DictKey}(\ell_1), c_1), \dots, (\mathtt{DictKey}(\ell_k), c_k)), (\operatorname{aux}(y), (\ell_1, \dots, \ell_k)))$, where $\mathtt{DictKey}$ is `jax.tree_util.DictKey`, which accepts any hashable label. JAX calls this method to give the path of each leaf, for example in `jax.tree_util.tree_flatten_with_path`; and
@@ -823,6 +823,32 @@ Suppose that $\mathsf{C}$ is registered as a pytree node type. Let `is_leaf` be 
 
 :::{prf:example} pytree operations
 :label: trees-example-jax
+
+`Box` and `Other` must define the unchecked unflattening before they can be registered. Each builds its instance with `object.__new__`, so that the constructor does not run:
+
+```python
+@declare_node_class
+class Box:
+    ...  # as in the running example
+
+    @classmethod
+    def __tree_unflatten_unchecked__(cls, auxiliary_data, children):
+        box = object.__new__(cls)
+        box.tag = auxiliary_data
+        box.children = dict(children)
+        return box
+
+
+@declare_node_class
+class Other:
+    ...  # as in the running example
+
+    @classmethod
+    def __tree_unflatten_unchecked__(cls, auxiliary_data, children):
+        other = object.__new__(cls)
+        ((_, other.value),) = children
+        return other
+```
 
 For the object `x` of {prf:ref}`trees-example-box`, after `register_as_pytree(Box)`:
 
