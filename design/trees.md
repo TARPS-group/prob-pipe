@@ -806,7 +806,7 @@ Suppose that $\mathsf{C}$ is registered with JAX, let `is_leaf` be $y \mapsto (y
 
 1. the two operations call $f$ on the same leaves, in the same order;
 2. $\mathtt{structure}(y') = \mathtt{structure}(y)$; and
-3. every internal node of $y'$ is new, so $y' \mathrel{\mathtt{is}} x$ does not hold, even when $f$ returns each leaf itself.
+3. `jax.tree.map` builds every internal node of $y'$ anew, even when $f$ returns each leaf of $x$ as it is. In particular, $y' \mathrel{\mathtt{is}} x$ never holds.
 :::
 
 `jax.tree.map` can also succeed where $\mathtt{map}$ fails. It builds each node with the unchecked unflattening, so when a constructor would refuse a new leaf, `jax.tree.map` returns an object that breaks the invariants of its class. When $f$ returns an instance of $\mathsf{C}$, `jax.tree.map` returns an object with a different tree structure, while $\mathtt{map}$ fails because the new leaves are not valid.
