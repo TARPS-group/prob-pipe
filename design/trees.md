@@ -699,14 +699,14 @@ By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of 
 
 ### When the tree structures differ
 
-When the tree structures differ, the error must state where they first differ. Let $\mathcal{T} = \mathtt{structure}(x^{(1)})$, and let $i$ be the first position with $\mathtt{structure}(x^{(i)}) \neq \mathcal{T}$. Let $\mathcal{T}'$ denote $\mathtt{structure}(x^{(i)})$. Let $p$ denote the first path of $\mathcal{T}.\mathtt{paths}()$ at which $\mathcal{T}[p]$ and $\mathcal{T}'[p]$ differ in one of these ways:
+When the tree structures differ, the error must state where they first differ. Let $\mathcal{T} = \mathtt{structure}(x^{(1)})$, and let $i$ be the first position with $\mathtt{structure}(x^{(i)}) \neq \mathcal{T}$. Let $\mathcal{T}'$ denote $\mathtt{structure}(x^{(i)})$. Let $(p_1, \dots, p_N) = \mathcal{T}.\mathtt{paths}()$, and let $p = p_k$ be the first path in this tuple at which $\mathcal{T}[p]$ and $\mathcal{T}'[p]$ differ in one of these ways:
 
 1. one of them is $\star$, and the other is not;
 2. their classes differ;
 3. their auxiliary data differ; or
 4. their labels differ, in number, in value, or in order.
 
-Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state the position $i$, the path $p$, and which of the four ways applies. At every path of $\mathcal{T}$ before $p$, the two structures agree in all four ways, so $\mathcal{T}'[p]$ is defined.
+Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state the position $i$, the path $p$, and which of the four ways applies. At each of $p_1, \dots, p_{k-1}$, the two structures agree in all four ways, so $\mathcal{T}'[p]$ is defined.
 
 :::{prf:example} Mapping over `x`
 :label: trees-example-map
