@@ -376,7 +376,7 @@ Let $\mathcal{T} = \mathtt{structure}(x)$. Then $x$ and $\mathcal{T}$ have the s
 
 The proposition follows by induction on the length of $p$, from {prf:ref}`trees-node-at-path` and {prf:ref}`trees-structure-of-object`.
 
-:::{prf:definition} The walks of a tree structure
+:::{prf:definition} The methods and properties of a tree structure
 :label: trees-structure-walks
 
 A `TreeStructure` $\mathcal{T}$ has these methods and properties:
@@ -387,11 +387,12 @@ A `TreeStructure` $\mathcal{T}$ has these methods and properties:
 | $\mathcal{T}.\mathtt{leaf\_paths}()$ | the leaf paths of $\mathcal{T}$, in canonical order |
 | $\mathcal{T}.\mathtt{num\_nodes}$ | the number of paths of $\mathcal{T}$ |
 | $\mathcal{T}.\mathtt{num\_leaves}$ | the number of leaf paths of $\mathcal{T}$ |
+| $\mathcal{T}.\mathtt{node\_class}$ | $\mathtt{None}$ if $\mathcal{T} = \star$, and otherwise the node class of which $\mathsf{E}$ is a subclass, where $\mathcal{T}$ has the form $(\mathsf{E}, a, \dots)$ |
 :::
 
-By {prf:ref}`trees-structure-paths`, $\mathtt{structure}(x).\mathtt{paths}() = \mathtt{paths}(x)$ and $\mathtt{structure}(x).\mathtt{leaf\_paths}() = \mathtt{leaf\_paths}(x)$. The functions `paths` and `leaf_paths` of {prf:ref}`trees-walks` do not give these values for a tree structure: a `TreeStructure` is not an instance of a node class, so $\mathtt{paths}(\mathcal{T}) = ((),)$.
+By {prf:ref}`trees-structure-of-object`, $\mathtt{structure}(x).\mathtt{node\_class} = \mathsf{C}$. By {prf:ref}`trees-structure-paths`, $\mathtt{structure}(x).\mathtt{paths}() = \mathtt{paths}(x)$ and $\mathtt{structure}(x).\mathtt{leaf\_paths}() = \mathtt{leaf\_paths}(x)$. The functions `paths` and `leaf_paths` of {prf:ref}`trees-walks` do not give these values for a tree structure: a `TreeStructure` is not an instance of a node class, so $\mathtt{paths}(\mathcal{T}) = ((),)$.
 
-:::{prf:example} The walks of the tree structure of `x`
+:::{prf:example} The methods and properties of the tree structure of `x`
 :label: trees-example-structure-walks
 
 For the object `x` of {prf:ref}`trees-example-box`:
@@ -402,6 +403,7 @@ t.paths() == paths(x)  # True
 t.leaf_paths()         # (('u', 'a'), ('u', 'b'), ('v',), ('w',))
 t.num_nodes            # 6
 t.num_leaves           # 4
+t.node_class           # Box
 ```
 :::
 
