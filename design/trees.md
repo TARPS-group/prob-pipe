@@ -670,3 +670,61 @@ node_at_path(z, ('u',)) is inner    # True: the leaves at ('u', 'a') and ('u', '
 replace_leaves(x, old) is x         # True: no leaf changed
 ```
 :::
+
+## Mapping
+
+The operation `map` applies a function to the leaves of one or more objects with the same tree structure, and builds an object with that structure from the results. The operation `map_with_paths` also passes the path of each leaf to the function. Throughout this section, let $x^{(1)}, \dots, x^{(n)}$ denote objects, for some $n \geq 1$, and let $(q_1, \dots, q_m) = \mathtt{leaf\_paths}(x^{(1)})$.
+
+### Mapping a function over leaves
+
+:::{prf:definition} The operations `map` and `map_with_paths`
+:label: trees-map
+
+Let $f$ be a function of $n$ arguments. If $x^{(1)}, \dots, x^{(n)}$ have the same tree structure, then
+
+$$
+\mathtt{map}(f, x^{(1)}, \dots, x^{(n)}) := \mathtt{replace\_leaves}(x^{(1)}, (v_1, \dots, v_m)),
+$$
+
+where $v_j := f(x^{(1)}[q_j], \dots, x^{(n)}[q_j])$ for each $j$.
+
+For a function $g$ of $n + 1$ arguments, $\mathtt{map\_with\_paths}(g, x^{(1)}, \dots, x^{(n)})$ is defined in the same way, with $v_j := g(q_j, x^{(1)}[q_j], \dots, x^{(n)}[q_j])$.
+
+Each operation fails if the tree structures differ, if a call to the function fails, or if $\mathtt{replace\_leaves}$ fails.
+:::
+
+Each operation must compare the tree structures before it calls the function. It must then call the function once for each leaf path, in canonical order.
+
+By {prf:ref}`trees-replace-leaves-result`, the result has the tree structure of $x^{(1)}$, and it shares with $x^{(1)}$ each internal node of $x^{(1)}$ for which the function returns every leaf as it is, compared with $\mathtt{is}$. In particular, $\mathtt{map}(f, x) \mathrel{\mathtt{is}} x$ when $f$ returns each leaf itself. The new leaves must be valid for $\mathtt{structure}(x^{(1)})$ ({prf:ref}`trees-valid-leaves`). If the function returns an instance of $\mathtt{node\_class}(x^{(1)})$, the operation therefore fails.
+
+### When the tree structures differ
+
+When the tree structures differ, the error must state where they first differ. Let $\mathcal{T} = \mathtt{structure}(x^{(1)})$, and let $i$ be the first position with $\mathtt{structure}(x^{(i)}) \neq \mathcal{T}$. Let $\mathcal{T}'$ denote $\mathtt{structure}(x^{(i)})$. Let $p$ denote the first path of $\mathcal{T}.\mathtt{paths}()$ at which $\mathcal{T}[p]$ and $\mathcal{T}'[p]$ differ in one of these ways:
+
+1. one of them is $\star$, and the other is not;
+2. their classes differ;
+3. their auxiliary data differ; or
+4. their labels differ, in number, in value, or in order.
+
+Such a $p$ exists, because $\mathcal{T}' \neq \mathcal{T}$. The error must state the position $i$, the path $p$, and which of the four ways applies. At every path of $\mathcal{T}$ before $p$, the two structures agree in all four ways, so $\mathcal{T}'[p]$ is defined.
+
+:::{prf:example} Mapping over `x`
+:label: trees-example-map
+
+For the object `x` of {prf:ref}`trees-example-box`:
+
+```python
+map(lambda v: v, x) is x            # True: every leaf is unchanged
+y = map(lambda v: 0, x)
+leaves(y)                           # (0, 0, 0, 0)
+leaves(map(lambda a, b: (a, b), x, y))
+# ((1.0, 0), (None, 0), (Other(3), 0), (2, 0))
+leaves(map_with_paths(lambda path, v: path[-1], x))
+# ('a', 'b', 'v', 'w')
+
+map(lambda a, b: a, x, Box('outer', u=inner, v=Other(3)))
+# fails: at the path (), the second object has other labels
+map(lambda v: Box('b'), x)
+# fails: Box('b') would be an internal node
+```
+:::
