@@ -186,7 +186,7 @@ The notation $x[p]$ is not meant to imply Python indexing `x[p]`.
 
 The nodes of a tree are identified by their paths, not by the objects at those paths. The same Python object can be the node of $x$ at more than one path. For example, if `b = Box('b', a=1.0)` and `y = Box('y', s=b, t=b)`, then the nodes of `y` at the paths `('s',)` and `('t',)` are both `b`. They are two nodes of `y`, one at each path.
 
-The definitions of this section apply only to an object with finitely many paths. An object that contains itself has infinitely many paths and is thus an invalid tree.
+The definitions of this section apply only to an object with finitely many paths. An object $x$ has infinitely many paths exactly when one of its nodes contains itself: $x[p] \mathrel{\mathtt{is}} x[p + r]$ for some path $p$ with $x[p] \in \mathsf{C}$ and some nonempty tuple $r$. Such a node gives the paths $p + r$, $p + r + r$, and so on. Conversely, each node has finitely many children, and the children of a node do not change, so an object can have infinitely many paths only if some node appears twice along one path. The operations of `probpipe.tree` fail on an object with infinitely many paths.
 
 ### Internal nodes and leaves
 
