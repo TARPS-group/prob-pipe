@@ -730,9 +730,11 @@ map(lambda v: Box('b'), x)
 ```
 :::
 
-## Trees and JAX pytrees
+## ProbPipe and JAX pytrees
 
-JAX has its own notion of a tree, the *pytree*, which its operations such as `jax.jit`, `jax.vmap`, and `jax.tree.map` use to find the arrays inside a nested object. This section compares ProbPipe's trees with pytrees, and states how a node class can be used with JAX. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+JAX has its own notion of a tree, referred to as a *pytree*. This section compares ProbPipe's trees with 
+pytrees, and describes how a node class can be used with JAX. Throughout this section, let $x$ denote an 
+object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
 ### Differences from JAX pytrees
 
@@ -754,7 +756,9 @@ The operations of `probpipe.tree` must not be implemented with JAX's tree functi
 
 ### Registering a node class with JAX
 
-A node class must be registered with JAX for its instances to be pytree nodes, for example so that an instance can be an argument of a function compiled with `jax.jit`. JAX's unflattening can receive tracers and placeholder objects as children, so registration needs an unflattening that does not go through the constructor.
+A node class must be registered with JAX for its instances to be pytree nodes. This is required, for example,
+in order for an instance to be an argument of a function compiled with `jax.jit`. JAX's unflattening can receive 
+tracers and placeholder objects as children, so registration needs an unflattening that does not go through the constructor.
 
 :::{prf:definition} Unchecked unflattening
 :label: trees-unchecked-unflattening
