@@ -772,7 +772,7 @@ unflattening to accept any children. The unflattening of a node class can refuse
 Let $\mathsf{T}$ be a node class or a subclass of one. Given auxiliary data $a$ and labelled children $\mathcal{C}$, the class method `T.__tree_unflatten_unchecked__(auxiliary_data, children)` returns an instance of $\mathsf{T}$, written $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$. It must accept any objects as children, and it must not fail. It must satisfy the three equations of requirement 4 of {prf:ref}`trees-node-class-requirements`, with $\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle$ in place of $\mathsf{T}\langle a; \mathcal{C} \rangle$.
 :::
 
-An object returned by the unchecked unflattening can break the invariants of its class, for example when its children are placeholder objects. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. The equation for the children is still required, because JAX can flatten an object that it has just unflattened.
+An object returned by the unchecked unflattening can break the invariants of its class, for example when its children are placeholder objects. It is valid only as a value inside a JAX transformation. The operations of `probpipe.tree` never use the unchecked unflattening. Even so, the object must have the children it was built with, $\operatorname{children}(\mathsf{T}\langle\!\langle a; \mathcal{C} \rangle\!\rangle) = \mathcal{C}$. JAX can flatten an object that it has just unflattened, and it must then get back the children it passed in.
 
 :::{prf:definition} Registration with JAX
 :label: trees-register-jax
