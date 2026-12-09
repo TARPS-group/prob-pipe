@@ -208,7 +208,7 @@ Checked by: ruff's `ANN` rules for missing annotations of parameters and return 
 
 ## Quote strings with single quotes
 
-A Python string must be written in single quotes, or in double quotes when it contains a single quote. A docstring, and any other triple-quoted string, must be written in triple double quotes. Python code examples in docstrings and in Markdown files must follow the same rule. Python writes the repr of a string, which a doctest shows as its output, in single quotes when the string contains none, so a doctest's input then matches its output.
+A Python string must be written in single quotes, or in double quotes when that needs fewer backslashes than single quotes would. A docstring, and any other triple-quoted string outside a docstring, must be written in triple double quotes. Python code examples in docstrings and in Markdown files must follow the same rule. Python writes the repr of a string, which a doctest shows as its output, in single quotes when the string contains none, so a doctest's input then matches its output.
 
 Before:
 
