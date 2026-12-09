@@ -50,6 +50,7 @@ extend-select = [
 
 [tool.ruff.format]
 quote-style = "single"  # strings in single quotes, unless they contain one; triple-quoted strings stay in triple double quotes
+docstring-code-format = true  # the code examples in docstrings follow the same format, quote style included
 
 [tool.numpydoc_validation]
 checks = [

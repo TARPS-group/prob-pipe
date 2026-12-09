@@ -224,4 +224,4 @@ After:
 ('model', 'theta/loc')
 ```
 
-Checked by: ruff format in `.py` files, and the prose reviewer in docstring examples and Markdown files.
+Checked by: ruff format in `.py` files and in the code examples of their docstrings, and the prose reviewer in Markdown files.
