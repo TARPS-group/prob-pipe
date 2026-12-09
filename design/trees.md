@@ -95,7 +95,7 @@ auxiliary data cannot be a quantity computed from the children.
 
 Besides its children and auxiliary data, an instance of a node class may hold other state. For example, an instance may cache a value computed from its children, such as the sum of its leaves, the first time the value is needed. Such state should be determined by the children and the auxiliary data. Two instances with the same class, the same children (compared with $\mathtt{is}$), and equal auxiliary data should then agree in this state, and the state should not otherwise change after the instance is built.
 
-The tree operations use only the children and the auxiliary data of a node. Some of them put a node of their input into their result instead of building it anew, as {prf:ref}`trees-replace-leaves` does for each node below which no leaf changes. The same node is then part of two objects. If its other state could change on its own, a change made through one object would be visible through the other. Whether the node is shared, and so whether the change is visible, would depend on which leaves changed. When the other state is determined by the children and the auxiliary data, a shared node and a rebuilt node differ only in their identity, as compared with `is`.
+The tree operations use only the children and the auxiliary data of a node. Some of them put a node of their input into their result instead of building it anew, as {prf:ref}`trees-replace-leaves` does for each node $x[p]$ for which no leaf at a path with the prefix $p$ changes. The same node is then part of two objects. If its other state could change on its own, a change made through one object would be visible through the other. Whether the node is shared, and so whether the change is visible, would depend on which leaves changed. When the other state is determined by the children and the auxiliary data, a shared node and a rebuilt node differ only in their identity, as compared with `is`.
 
 ### Running example 
 The following example is used throughout the remainder of the tree section.
@@ -244,20 +244,18 @@ paths(x)
 ```
 :::
 
-### Prefixes
-
-:::{prf:definition} Prefix, and a path below another
+:::{prf:definition} Prefix
 :label: trees-prefix
 
-A *prefix* of a path $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$. A path $q$ is *below* a path $p$ if $p$ is a prefix of $q$.
+A *prefix* of a path $p$ is a tuple $q$ with $p = q + r$ for some tuple $r$.
 :::
 
-Every path is a prefix of itself, so every path is below itself. Every path of $x$ is below $()$. In $\mathtt{paths}(x)$, the paths below a path $p$ of $x$ appear together, in one run that starts with $p$.
+Every path is a prefix of itself, and $()$ is a prefix of every path. In $\mathtt{paths}(x)$, the paths of $x$ with a given prefix $p$ appear together, in one run that starts with $p$.
 
-:::{prf:example} The paths below `('u',)` in `x`
+:::{prf:example} The paths of `x` with the prefix `('u',)`
 :label: trees-example-prefix
 
-In the object `x` of {prf:ref}`trees-example-box`, the paths below `('u',)` are `('u',)`, `('u', 'a')`, and `('u', 'b')`. The leaves of `x` below `('u',)` are `1.0` and `None`.
+In the object `x` of {prf:ref}`trees-example-box`, the paths with the prefix `('u',)` are `('u',)`, `('u', 'a')`, and `('u', 'b')`. The leaves of `x` at these paths are `1.0` and `None`.
 :::
 
 ## Walking a tree
@@ -541,7 +539,7 @@ equal(a, b, leaf_equal=np.array_equal)  # True
 
 ## Building and replacing leaves
 
-Two operations build an object from a tuple of leaves. `T.unflatten(leaves)` builds a new object with the tree structure $\mathcal{T}$. `replace_leaves(x, leaves)` builds an object with the tree structure of $x$, and keeps each node of $x$ below which no leaf changes. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
+Two operations build an object from a tuple of leaves. `T.unflatten(leaves)` builds a new object with the tree structure $\mathcal{T}$. `replace_leaves(x, leaves)` builds an object with the tree structure of $x$, and keeps each node $x[p]$ for which no leaf at a path with the prefix $p$ changes. Throughout this section, let $x$ denote an object with $\mathsf{C} = \mathtt{node\_class}(x)$.
 
 ### Valid leaves
 
@@ -623,13 +621,13 @@ Then $\mathtt{replace\_leaves}(x, u) := \operatorname{replace}(())$. The operati
 Suppose that $z = \mathtt{replace\_leaves}(x, u)$ succeeds. Say that the leaf of $x$ at $q_j$ is *unchanged* if $u_j \mathrel{\mathtt{is}} x[q_j]$. Then:
 
 1. $\mathtt{structure}(z) = \mathtt{structure}(x)$, and $z[q_j] \mathrel{\mathtt{is}} u_j$ for each $j$.
-2. If every leaf of $x$ below an internal path $p$ is unchanged, then $z[p] \mathrel{\mathtt{is}} x[p]$.
+2. Let $p$ be an internal path of $x$. If the leaf of $x$ at each path with the prefix $p$ is unchanged, then $z[p] \mathrel{\mathtt{is}} x[p]$.
 3. If every leaf of $x$ is unchanged, then $z \mathrel{\mathtt{is}} x$.
 :::
 
 Part 1 follows as {prf:ref}`trees-unflatten-result` does. Parts 2 and 3 follow from step 2 of {prf:ref}`trees-replace-leaves`, by induction on the paths of $x$ from the leaves up.
 
-The result $z$ shares with $x$ each node below which no leaf changes. A change to a shared node is therefore a change to both $x$ and $z$. For a node class whose instances are immutable, the sharing is safe. Node classes are not required to be immutable, because no operation of `probpipe.tree` changes an object.
+The result $z$ shares with $x$ each node $x[p]$ for which the leaf at each path with the prefix $p$ is unchanged. A change to a shared node is therefore a change to both $x$ and $z$. For a node class whose instances are immutable, the sharing is safe. Node classes are not required to be immutable, because no operation of `probpipe.tree` changes an object.
 
 :::{prf:example} Replacing the leaves of `x`
 :label: trees-example-replace-leaves
@@ -641,7 +639,7 @@ old = leaves(x)                     # (1.0, None, Other(3), 2)
 z = replace_leaves(x, old[:3] + (7,))
 leaves(z)                           # (1.0, None, Other(3), 7)
 z is x                              # False: the leaf at ('w',) changed
-node_at_path(z, ('u',)) is inner    # True: no leaf below ('u',) changed
+node_at_path(z, ('u',)) is inner    # True: the leaves at ('u', 'a') and ('u', 'b') are unchanged
 replace_leaves(x, old) is x         # True: no leaf changed
 ```
 :::
