@@ -171,7 +171,7 @@ Checked by: the design reviewer.
 
 ## Import only from lower layers
 
-The packages form layers, from basic mathematical objects up (`docs/design/principles.md` § Layers, from mathematical foundations up). A module must import only from its own layer or the layers below it. A circular import must be fixed by moving code to the right layer, not by an import inside a function. An import inside a function hides a dependency: the imports at the top of the module do not show it.
+The packages form layers, from basic mathematical objects up (`docs/design/principles.md` § Carefully designed layers of abstraction). A module must import only from its own layer or the layers below it. A circular import must be fixed by moving code to the right layer, not by an import inside a function. An import inside a function hides a dependency: the imports at the top of the module do not show it.
 
 Before:
 
