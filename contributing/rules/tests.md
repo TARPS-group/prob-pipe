@@ -116,13 +116,13 @@ def test_map_leaves_with_identity_returns_x_itself():
 
 Checked by: the correctness reviewer.
 
-## See each new test fail
+## Check that each new test fails when the code is wrong
 
-Each new test must have been seen to fail: before the code it checks was written, or after that code was broken on purpose and before it was restored.
+Before committing a new test, run it on wrong code and confirm that it fails. Either write the test first and run it before the code it checks exists, or write it after the code, change the code on purpose so that it breaks the contract, run the test, and then undo the change.
 
-A test that passes on wrong code checks nothing, and a run on correct code alone cannot show this.
+A test that passes on wrong code checks nothing. Running it only on correct code cannot reveal this, because such a test passes there too.
 
-Before, a test that passes when `leaves` returns `()` for every input, because the loop body then never runs:
+Before, a test that still passes when `leaves` wrongly returns `()`, because the loop body then never runs:
 
 ```python
 def test_leaves_returns_no_internal_node():

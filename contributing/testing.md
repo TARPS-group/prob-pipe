@@ -63,6 +63,6 @@ pytest must run in its strict mode, in which an unknown marker or setting is an 
 
 Three methods find tests that pass on wrong code:
 
-- Each new test must be seen to fail (`contributing/rules/tests.md` § See each new test fail).
+- Each new test must be run on wrong code to confirm that it fails (`contributing/rules/tests.md` § Check that each new test fails when the code is wrong).
 - Branch coverage shows which branches of the code no test runs, so it shows where tests are missing. It does not show whether a test checks the result of the code it runs, so a high percentage is not a goal in itself.
 - A mutation tester, such as `mutmut`, changes the code in many small ways and reports each change that no test detects. One run takes far longer than a run of the suite, so a mutation tester should be run by hand on one module, not in CI.
