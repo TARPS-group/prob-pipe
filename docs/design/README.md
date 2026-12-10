@@ -27,7 +27,7 @@ If it is determined that an idea warrants inclusion in the design model, the fol
 - A section of the design should be added in its own pull request, before the code implementing the idea.
 - The section must be complete and reviewed when it is added.
 - The section must be placed in the correct position, so that it only depends on the sections that come before it.
-- The section must abide by `docs/design/principles.md`. 
+- The section must abide by [`docs/design/principles.md`](principles.md). 
 - The section must follow `contributing/rules/prose.md` and the additional rules laid out below.
 
 After a design section is added, a new pull request (or sequence of pull requests) can begin to implement the designed
@@ -61,7 +61,7 @@ Please follow the mathematical conventions:
     - In prose, use "let" or "define". For example, "Let $x$ denote an object with ..." or "Define $x$ such that ...".
     - In mathematical equations, use `:=`. For example, `$k := ...$`.
 
-See `notation.md` for the specific mathematical notation that should be followed.
+See [`notation.md`](notation.md) for the specific mathematical notation that should be followed.
 
 #### Definitions, propositions, and examples
 
@@ -89,7 +89,7 @@ The boxes within one page share one counter, meaning they are numbered like: Def
 ### Sections and order
 
 Each section must use only the sections that precede it. It should not rely on content in future sections or make forward
-references. Notation that is shared across the whole design should be added to `notation.md`. Before writing a new section,
+references. Notation that is shared across the whole design should be added to [`notation.md`](notation.md). Before writing a new section,
 look over the preceding sections to ensure that you follow the general style, avoid duplicating information or introducing
 redundant notation, etc. 
 
@@ -97,9 +97,9 @@ above it in this table, so the table also gives an order in which to read them.
 
 | File | What it describes |
 |---|---|
-| `principles.md` | General design principles. |
-| `notation.md` | Notation used across the design. |
-| `trees.md` | ProbPipe's tree abstraction. |
+| [`principles.md`](principles.md) | General design principles. |
+| [`notation.md`](notation.md) | Notation used across the design. |
+| [`trees.md`](trees.md) | ProbPipe's tree abstraction. |
 
 ```{toctree}
 :hidden:
