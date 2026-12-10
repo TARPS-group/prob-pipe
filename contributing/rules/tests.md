@@ -8,7 +8,7 @@ Each rule states the requirement and its justification, gives an example, and de
 
 Before writing a test, search the tests of the module that the change touches, the tests of the functions it calls and of the functions that call it, and `probpipe._testing`. Write a new test only when no existing test checks the contract and no new case of an existing test can check it.
 
-When a contract changes, every test of it must change too, and with two tests of one contract, one of them can be missed.
+When a contract changes, every test of it must change too. When two tests check one contract, a developer can update one and miss the other.
 
 Before, a new file `tests/tree/test_replace_leaves_validation.py` with a test of too few leaves, while `tests/tree/test_replace_leaves.py` already tests the leaves that `replace_leaves` refuses.
 
@@ -66,7 +66,7 @@ def test_replace_leaves_returns_x_when_no_leaf_changes():
     assert replace_leaves(x, leaves(x)) is x
 
 
-def test_replace_leaves_returns_the_new_leaves_in_canonical_order():
+def test_replace_leaves_puts_the_new_leaves_in_canonical_order():
     z = replace_leaves(x, (1, 2, 3, 4))
     assert leaves(z) == (1, 2, 3, 4)
 ```
@@ -133,8 +133,8 @@ def test_leaves_returns_no_internal_node():
 After, a test that fails on an empty result as well:
 
 ```python
-def test_leaves_returns_the_leaves_of_x_in_canonical_order():
-    assert [type(leaf) for leaf in leaves(x)] == [float, type(None), Other, int]
+def test_leaves_returns_no_internal_node():
+    assert [isinstance(leaf, Box) for leaf in leaves(x)] == [False, False, False, False]
 ```
 
 Checked by: the correctness reviewer, which looks for assertions that hold for any result.
@@ -177,7 +177,7 @@ Checked by: the correctness reviewer.
 
 ## Test a property with a property test
 
-A property, a statement that must hold for every input, must be tested by one Hypothesis property test. A proposition of `docs/design/` is a property, and so is a requirement of `docs/design/` on a class of ProbPipe or of its test code (`contributing/testing.md` § Contracts from the design). The test must cite the label of the proposition or the requirement in a comment. An edge case that the test must always check must be pinned with `@example`, as `Box('empty')` is pinned in the test below.
+A property, a statement that must hold for every input, must be tested by one Hypothesis property test. A proposition of `docs/design/` is a property, and so is a requirement of `docs/design/` on a class of ProbPipe or of its test code (`contributing/testing.md` § Contracts from the design). The test must cite the label of the proposition or the requirement in a comment. An edge case that the test must always check must be listed with `@example`, which Hypothesis runs on every run of the test, as `Box('empty')` is in the test below.
 
 A proposition may go without a property test only when such a test would be impractical, such as a test of every possible node class, or of little use, such as a test of a proposition that only restates a definition. The test file of its module must then cite its label in a comment that gives the reason.
 
@@ -207,7 +207,7 @@ Checked by: the correctness reviewer, and Hypothesis's health checks, which fail
 
 When a PR fixes a bug, it must add the input that showed the bug to the existing test of the contract that the bug broke: as a `pytest.param` case, or as an `@example` of a property test. The case's `id` or comment must describe the input, not the bug. A new test function must be added only when no existing test checks that contract.
 
-A bug shows that a test missed an input, so the input belongs in that test. A test named after a bug, such as `test_issue_412`, does not say what it checks.
+A bug shows that a test missed an input, so the input belongs in that test. A test named after a bug does not say what it checks.
 
 Before, a new test `test_issue_412` that checks `map_leaves` on `Box('empty')`.
 

@@ -53,8 +53,8 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Names, helpers, layers, type annotations, and string quotes | `contributing/rules/code.md` |
 | Docstrings | `contributing/rules/docstrings.md` |
 | Error and warning messages | `contributing/rules/error-messages.md` |
-| How ProbPipe is tested: the kinds of test, the layout, and the reasons | `contributing/testing.md` |
-| The rules that each test must follow | `contributing/rules/tests.md` |
+| How ProbPipe is tested, and why | `contributing/testing.md` |
+| Tests | `contributing/rules/tests.md` |
 | Issues, pull requests, and commit messages | `contributing/rules/issues-and-pull-requests.md` |
 | Any other prose | `contributing/rules/prose.md` |
 | The automatic checks | `contributing/checks.md` |

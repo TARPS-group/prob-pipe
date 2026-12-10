@@ -10,11 +10,13 @@ A test checks a *contract*: a statement about what the code does, made in a docs
 
 ### Contracts from the design
 
-A design section states two kinds of contract that are checked on many inputs.
+A statement that must hold for every input is called a *property* here, in the sense of property-based testing, and not in the sense of a Python `property`. A *property test* checks a property on many inputs that Hypothesis, a library for property-based testing, generates.
 
-A *proposition* is a claim in a numbered box with a label, such as `trees-unflatten-result`, that must hold for every input. A statement that must hold for every input is called a *property* here, in the sense of property-based testing, and not in the sense of a Python `property`. A property test checks a property on many inputs that Hypothesis generates (§ Kinds of test). `contributing/rules/tests.md` § Test a property with a property test says when a proposition may go without one.
+A design section states two kinds of contract that are checked with property tests: propositions and requirements.
 
-A *requirement* states what code outside ProbPipe must do to work with ProbPipe, such as the requirements on a node class in `trees-node-class-requirements`. ProbPipe cannot test that every class a user writes meets them: a conformance suite checks one user's class (§ Kinds of test). Each class of ProbPipe or of its test code that must meet a requirement must have a property test of it (`contributing/rules/tests.md` § Test a property with a property test). Where ProbPipe checks a requirement and fails when it is broken, the failure is a contract like any other.
+A *proposition* is a claim in a box titled Proposition, with a label such as `trees-unflatten-result`. It must hold for every input, so it is a property. `contributing/rules/tests.md` § Test a property with a property test says when a proposition may go without one.
+
+A *requirement* states what code outside ProbPipe must do to work with ProbPipe, such as the requirements on a node class in `trees-node-class-requirements`. ProbPipe cannot test that every class a user writes meets them: a conformance suite checks one user's class (§ Kinds of test). Each class of ProbPipe or of its test code that must meet a requirement must have a property test of it (`contributing/rules/tests.md` § Test a property with a property test). Where ProbPipe checks a requirement and raises an error when it is broken, that error is a contract like any other.
 
 ## Kinds of test
 
@@ -26,7 +28,7 @@ A *requirement* states what code outside ProbPipe must do to work with ProbPipe,
 | Statistical test | A contract of code that draws random numbers. Such a test can fail by chance when the code is correct. | None |
 | Transformation test | That a function gives the same result under a JAX transformation, such as `jax.jit` or `jax.vmap`, as without it, and that its gradient is correct where it has one. | None |
 | Integration test | That ProbPipe works with a tool it connects to, such as an inference backend that is an optional dependency. | None |
-| Conformance suite | That code outside ProbPipe, such as a user's node class, meets a requirement of the design. Its author runs the suite on that code. | None |
+| Conformance suite | That code outside ProbPipe meets a requirement of the design. Its author runs the suite on that code. | None |
 
 A doctest is written for a reader of the docstring. It shows a typical call and leaves out most edge cases and errors, so it does not replace a test in `tests/`.
 
@@ -35,7 +37,7 @@ A doctest is written for a reader of the docstring. It shows a typical call and 
 The layout follows the [Scientific Python Development Guide's recommendations for pytest](https://learn.scientific-python.org/development/guides/pytest/).
 
 - The tests must be in the directory `tests/`, beside `src/`. They then run against the installed package, and they are not installed with it.
-- The directories of `tests/` must match the public modules: the tests of `probpipe.tree` go in `tests/tree/`. Each file must hold the tests of one public class or of one group of related public functions, and its name must say which, as `test_walks.py` does.
+- The directories of `tests/` must match the public modules: the tests of `probpipe.tree` go in `tests/tree/`. Each file must hold the tests of one public class or of one group of related public functions, and its name must say which.
 - `tests/` must have no `__init__.py`. pytest must import the test files in its `importlib` mode, which lets two directories each hold a test file of the same name.
 
 ### Shared test code
@@ -47,11 +49,11 @@ Other code that more than one test file uses must be defined in the private pack
 - pytest can import it without settings that change the import path;
 - a part of it that users need, such as a conformance suite, can become a public module `probpipe.testing` that imports from it, without moving any code. pandas keeps its test code the same way: `pandas.testing` imports from `pandas._testing`.
 
-Every file in `src/probpipe/` is installed with ProbPipe, so `probpipe._testing` is installed on every user's machine. Its name is private, and it is not documented.
+Every file in `src/probpipe/` is installed with ProbPipe, so `probpipe._testing` is installed on every user's machine. Its name is private, and it must not be documented.
 
-Code that imports Hypothesis, such as a strategy, must be in the submodule `probpipe._testing.strategies`, which nothing else in `probpipe._testing` imports. Hypothesis is a development dependency, so a user may not have it, and the rest of `probpipe._testing`, with any public module that imports from it, then works without Hypothesis. xarray keeps its public strategies apart the same way, in `xarray.testing.strategies`.
+Code that imports Hypothesis, such as a strategy, must be in the submodule `probpipe._testing.strategies`, which nothing else in `probpipe._testing` imports. Hypothesis is a development dependency, so a user may not have it. The rest of `probpipe._testing`, and any public module that imports from it, then works without Hypothesis. xarray keeps its public strategies apart the same way, in `xarray.testing.strategies`.
 
-Only the tests, and a public module for testing such as `probpipe.testing`, may import `probpipe._testing`, and only the tests may import `probpipe._testing.strategies`. Test code is not held to the rules for public code, and it changes whenever the tests need it to. A module of the package that imported the strategies would fail to import for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
+Only the tests, and a public module for testing such as `probpipe.testing`, may import `probpipe._testing`, and only the tests may import `probpipe._testing.strategies`. Test code makes no promise of stability: any PR may change it when the tests need it to. A module of the package that imported the strategies would fail to import for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
 
 ## How the suite is configured
 
@@ -61,8 +63,8 @@ pytest must run in its strict mode, in which an unknown marker or setting is an 
 
 ## Finding weak tests
 
-Three methods find tests that pass on wrong code:
+Three methods find missing and weak tests:
 
 - Each new test must be run on wrong code to confirm that it fails (`contributing/rules/tests.md` § Check that each new test fails when the code is wrong).
 - Branch coverage shows which branches of the code no test runs, so it shows where tests are missing. It does not show whether a test checks the result of the code it runs, so a high percentage is not a goal in itself.
-- A mutation tester, such as `mutmut`, changes the code in many small ways and reports each change that no test detects. One run takes far longer than a run of the suite, so a mutation tester should be run by hand on one module, not in CI.
+- A mutation tester changes the code in many small ways and reports each change that no test detects. `mutmut` is a mutation tester for Python. One run takes far longer than a run of the suite, so a mutation tester should be run by hand on one module, not in CI.
