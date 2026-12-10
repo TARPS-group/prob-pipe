@@ -40,7 +40,7 @@ The report must keep to these limits:
 
 ## Questions for the maintainer
 
-A question is separate from a finding. A reviewer must ask one when the change cannot be settled without the maintainer: two rules or design documents conflict, the design leaves a choice open, a public name must be chosen, or a core concept may need a section in `design/`. Each question must state:
+A question is separate from a finding. A reviewer must ask one when the change cannot be settled without the maintainer: two rules or design documents conflict, the design leaves a choice open, a public name must be chosen, or a core concept may need a section in `docs/design/`. Each question must state:
 
 1. what must be decided, in one sentence;
 2. the options, each with what it means for the code;

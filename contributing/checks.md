@@ -63,7 +63,7 @@ An example must import each name it uses, as a user would.
 
 ## Documentation build
 
-Sphinx builds the documentation site from the Markdown files in `docs/` and `design/`. Its configuration is in `docs/conf.py`. CI runs this command, from the repository root:
+Sphinx builds the documentation site from the Markdown files in `docs/`. Its configuration is in `docs/conf.py`. CI runs this command, from the repository root:
 
 ```bash
 uv run sphinx-build -W --keep-going -E docs docs/_build/html
