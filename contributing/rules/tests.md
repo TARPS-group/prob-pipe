@@ -133,7 +133,7 @@ def test_leaves_returns_no_internal_node():
 After, a test that fails on an empty result as well:
 
 ```python
-def test_leaves_returns_no_internal_node():
+def test_leaves_returns_the_leaves_of_x_in_canonical_order():
     assert [type(leaf) for leaf in leaves(x)] == [float, type(None), Other, int]
 ```
 
