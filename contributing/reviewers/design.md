@@ -19,6 +19,7 @@ For each new function and class, search the package for existing code that does 
 - a name with two meanings;
 - an import from a higher layer;
 - a function or class in the diff that the PR description does not list;
+- a workaround in the diff that the "Decisions" section of the PR description does not record as the maintainer's choice (`contributing/workflow.md` § Report an obstacle instead of working around it);
 - an abstraction that disagrees with a section of `docs/design/` or with a principle in `docs/design/principles.md`.
 
 When the change adds a core concept that no section of `docs/design/` describes, ask the maintainer whether the concept needs a section. Report this as a question, not as a finding: `docs/design/README.md` describes what belongs in `docs/design/`, and the maintainer decides each case.
