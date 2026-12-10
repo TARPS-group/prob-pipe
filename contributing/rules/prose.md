@@ -40,6 +40,39 @@ The same overclaim can be written with any verb, so check what a sentence claims
 
 Checked by: the prose reviewer.
 
+## Give an example in a sentence only when the reader needs it
+
+An example inside a sentence, such as one introduced with "such as" or "for example", must help the reader understand that sentence. Before adding one, check two things:
+
+- The sentence needs it. Read the sentence without the example. If its meaning is clear, leave the example out. An example that the sentence does not need leaves the reader to work out why it is there.
+- The reader already knows it. The example must be something every reader knows, or something the text has already introduced (§ Introduce one idea at a time). An example that the reader has not met yet adds a second thing to understand.
+
+The `Examples` section of a docstring and the Before, After, and "Correct as it is" blocks of a rule file are not inside a sentence, so this rule does not apply to them.
+
+Before, in the opening of a page that has not yet introduced trees, where the sentence is clear without an example:
+
+```text
+The design states each concept as a mathematical object, such as a tree,
+and gives the name of the class or operation that implements it in the
+code.
+```
+
+After:
+
+```text
+The design states each concept as a mathematical object, and gives the
+name of the class or operation that implements it in the code.
+```
+
+Correct as it is, because without the example the reader may not know which part of the version number a patch release changes, and every reader knows version numbers:
+
+```text
+A patch release, such as 0.2.5 after 0.2.4, must not change the public
+API.
+```
+
+Checked by: the prose reviewer.
+
 ## Write out the claim, not a summary of it
 
 A sentence must make sense to a reader who does not already know the argument behind it. If the reader could not expand a sentence into the argument it summarizes, write the argument out: what determines the result, when it holds and when it does not, and an example of each.
