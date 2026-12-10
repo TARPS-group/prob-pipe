@@ -1,4 +1,4 @@
-# ProbPipe's mathematical design model
+# Design Model
 
 The design in this folder is a mathematical formalization of ProbPipe. It is used to ensure that ProbPipe is built up 
 in a way that is consistent with an overarching conceptual model. For most users, reading this is overkill; we instead
