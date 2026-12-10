@@ -5,8 +5,9 @@ Write the code that the plan describes, with its tests, its docstrings, and its 
 ## Read
 
 - the plan: the draft pull request (PR) description;
-- `contributing/rules/code.md`, `contributing/rules/docstrings.md`, `contributing/rules/error-messages.md`, `contributing/rules/prose.md`, `contributing/rules/issues-and-pull-requests.md`, and `docs/glossary.md`;
-- the modules that the plan changes or calls.
+- `contributing/rules/code.md`, `contributing/rules/docstrings.md`, `contributing/rules/error-messages.md`, `contributing/rules/prose.md`, `contributing/rules/issues-and-pull-requests.md`, `contributing/rules/tests.md`, and `docs/glossary.md`;
+- `contributing/testing.md`;
+- the modules that the plan changes or calls, and their tests.
 
 ## Steps
 

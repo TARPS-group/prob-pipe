@@ -30,7 +30,7 @@ Run each command from the repository root. A git worktree must be created inside
 uv sync                                    # create or update the environment
 uv run pre-commit install                  # install the hooks, from the main checkout only
 uv run pytest                              # the tests and the doctests
-uv run pytest tests/test_tree.py -x        # one file, stopping at the first failure
+uv run pytest tests/tree/test_walks.py -x  # one file, stopping at the first failure
 uv run ruff check .                        # lint
 uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check
@@ -53,6 +53,8 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Names, helpers, layers, type annotations, and string quotes | `contributing/rules/code.md` |
 | Docstrings | `contributing/rules/docstrings.md` |
 | Error and warning messages | `contributing/rules/error-messages.md` |
+| How ProbPipe is tested, and why | `contributing/testing.md` |
+| Tests | `contributing/rules/tests.md` |
 | Issues, pull requests, and commit messages | `contributing/rules/issues-and-pull-requests.md` |
 | Any other prose | `contributing/rules/prose.md` |
 | The automatic checks | `contributing/checks.md` |

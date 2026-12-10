@@ -6,7 +6,7 @@ Check that the change fits ProbPipe's design: that it uses existing code where i
 
 - the diff, and the pull request (PR) description, including its "Existing code used" and "New helpers" sections;
 - `docs/design/principles.md`, and the sections of `docs/design/` that the change concerns;
-- `contributing/rules/code.md` and `docs/glossary.md`;
+- `contributing/rules/code.md`, `contributing/testing.md` § Shared test code, and `docs/glossary.md`;
 - the modules near the change.
 
 For each new function and class, search the package for existing code that does the same job: search for the glossary term of the job and for likely names.
@@ -18,6 +18,7 @@ For each new function and class, search the package for existing code that does 
 - functions that differ only in a value, which one function with a parameter could replace;
 - a name with two meanings;
 - an import from a higher layer;
+- an import of `probpipe._testing` or of `probpipe._testing.strategies` that `contributing/testing.md` § Shared test code forbids;
 - a function or class in the diff that the PR description does not list;
 - a workaround in the diff that the "Decisions" section of the PR description does not record as the maintainer's choice (`contributing/workflow.md` § Report an obstacle instead of working around it);
 - an abstraction that disagrees with a section of `docs/design/` or with a principle in `docs/design/principles.md`.
