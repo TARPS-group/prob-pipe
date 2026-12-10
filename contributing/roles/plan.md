@@ -6,7 +6,7 @@ Write the plan of one pull request (PR): what it will change, and which existing
 
 - the task: the issue, or the maintainer's request;
 - `contributing/workflow.md` § Plan, which says when a plan needs the maintainer's approval;
-- `design/principles.md`, and the sections of `design/` that the task concerns;
+- `docs/design/principles.md`, and the sections of `docs/design/` that the task concerns;
 - `contributing/rules/code.md`, `contributing/rules/issues-and-pull-requests.md`, `contributing/rules/prose.md`, and `docs/glossary.md`;
 - the modules that the task will change or call.
 

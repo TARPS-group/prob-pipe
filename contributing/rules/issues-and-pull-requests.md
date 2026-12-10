@@ -251,7 +251,7 @@ A PR description must give a reviewer what they need to start reading the diff: 
 Before, in the "Change" section of a design PR:
 
 ```text
-`design/notation.md` holds the conventions that the tree section uses:
+`docs/design/notation.md` holds the conventions that the tree section uses:
 
 - $x = y$ means that `x == y` returns `True`, and $x \mathrel{\mathtt{is}} y$ means `x is y`;
 - $x = \mathtt{None}$ means `x is None`;
@@ -260,7 +260,7 @@ Before, in the "Change" section of a design PR:
 After:
 
 ```text
-It also adds `design/notation.md`, the notation that the tree section uses.
+It also adds `docs/design/notation.md`, the notation that the tree section uses.
 ```
 
 Checked by: the prose reviewer.

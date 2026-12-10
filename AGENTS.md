@@ -20,6 +20,7 @@ Every agent must read this file before starting a task. It gives the rules for e
    - `git rev-parse <branch>` gives the PR's head commit, which `gh pr view <number> --json headRefOid` shows, so every commit of the branch is in the PR. This check works after GitHub deletes the PR's branch.
 
    Do not pass `--force` to `git worktree remove` without the maintainer's approval, because it also deletes uncommitted changes.
+10. When the direct way to your goal fails and only a workaround would get past it, stop and find the cause. Report it to the maintainer with options instead of working around it (`contributing/workflow.md` § Report an obstacle instead of working around it).
 
 ## Commands
 
@@ -35,7 +36,7 @@ uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check
 uv run pre-commit run --all-files          # every pre-commit hook
 uv run sphinx-build -W --keep-going -E docs docs/_build/html  # build the documentation site
-uv run sphinx-autobuild docs docs/_build/html --watch design  # serve the site, and rebuild it on each change
+uv run sphinx-autobuild docs docs/_build/html  # serve the site, and rebuild it on each change
 git worktree add .worktrees/<name> -b <branch>  # a worktree for a new branch
 git worktree remove .worktrees/<name>      # remove a worktree; see rule 9 above
 git branch -D <branch>                     # delete the branch of a merged or closed PR; see rule 9 above
@@ -56,5 +57,5 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Any other prose | `contributing/rules/prose.md` |
 | The automatic checks | `contributing/checks.md` |
 | The name of a concept | `docs/glossary.md` |
-| The design of a core concept | `design/`, listed in `design/README.md` |
+| The design of a core concept | `docs/design/`, listed in `docs/design/README.md` |
 | The supported Python and JAX versions | `docs/version-support-policy.md` |

@@ -35,7 +35,7 @@ The maintainer must approve a plan before the build starts when the plan:
 
 - adds a public function, class, or module, or changes the signature or the documented behavior of one;
 - adds a dependency;
-- changes a file in `design/`.
+- changes a file in `docs/design/`.
 
 A plan that does none of these, such as a fix that makes code do what its docstring says, needs no approval.
 
@@ -56,7 +56,7 @@ Three reviewers must check the change. Each must start in a fresh context, witho
 | Reviewer | What it checks | Instructions |
 |---|---|---|
 | Correctness | The code does what the PR description, the docstrings, and the error messages say, and the tests check each contract. | `contributing/reviewers/correctness.md` |
-| Design | The change uses existing code where it can, and it agrees with `design/`. | `contributing/reviewers/design.md` |
+| Design | The change uses existing code where it can, and it agrees with `docs/design/`. | `contributing/reviewers/design.md` |
 | Prose | Every text a person reads: docstrings, comments, error and warning messages, names, the annotations of public attributes, the PR description, and the commit subjects. | `contributing/reviewers/prose.md` |
 
 The review must run after `uv run pre-commit run --all-files`, `uv run pyright`, and `uv run pytest` pass locally, and before the PR is marked ready for review. Each reviewer must read the branch's diff and the draft PR description, and the prose reviewer must also read the commit subjects. The three may run at the same time.
@@ -79,6 +79,24 @@ When the maintainer corrects an agent's work, the agent must propose where to re
 | It applies only to the change at hand. | Nowhere. |
 
 The maintainer decides where the correction goes, and the record must be added in its own PR.
+
+## Report an obstacle instead of working around it
+
+When the direct way to an agent's goal fails, and the agent could get past this obstacle only by working around it, the agent must stop and report the obstacle to the maintainer. Examples of a workaround are a patch of another library, a special case that only makes a failing check pass, and a check or warning turned off. A workaround usually avoids a more basic problem, such as a project layout that a tool does not support or a design that does not fit the task. It leaves that problem in place, and it adds code that depends on it. The fix for the basic problem often changes the project's layout or design, which only the maintainer may decide.
+
+Before it reports, the agent must look for the cause: why the direct way fails. The report must be a question in the form of `contributing/reviewers/reporting.md` § Questions for the maintainer:
+
+- what must be decided, in one sentence, followed by the goal, the obstacle, and its cause. A cause the agent could not confirm must be marked as a guess;
+- the options, each with what it changes and what it costs. The workaround may be one of them;
+- a recommendation, with its reason.
+
+In a conversation, the agent must ask the maintainer before it goes on. An agent that works alone must put the question in the report it gives the maintainer (`contributing/reviewers/reporting.md` § What the maintainer receives), and leave the blocked part of the work undone. When the maintainer chooses an option, the agent must record the obstacle, its cause, and the option chosen in the "Decisions" section of the PR description.
+
+Before: Markdown links between design pages failed the documentation build. The agent added a patch of a Sphinx method to `docs/conf.py`, so that the links worked.
+
+After: The agent stopped and reported the cause. The design folder was included in the site through a symbolic link, which Sphinx resolves to a folder outside `docs/`. The agent gave three options: move the design into `docs/`, build the site from the repository root, or use Sphinx's `{doc}` role. It recommended the move. The maintainer chose it, and the agent recorded the choice in the "Decisions" section.
+
+Checked by: the design reviewer, for a workaround in the diff.
 
 ## Working in a conversation
 

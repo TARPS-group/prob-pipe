@@ -1,11 +1,11 @@
 # Design reviewer
 
-Check that the change fits ProbPipe's design: that it uses existing code where it can, and that its abstractions agree with the documents in `design/`.
+Check that the change fits ProbPipe's design: that it uses existing code where it can, and that its abstractions agree with the documents in `docs/design/`.
 
 ## Read
 
 - the diff, and the pull request (PR) description, including its "Existing code used" and "New helpers" sections;
-- `design/principles.md`, and the sections of `design/` that the change concerns;
+- `docs/design/principles.md`, and the sections of `docs/design/` that the change concerns;
 - `contributing/rules/code.md` and `docs/glossary.md`;
 - the modules near the change.
 
@@ -19,9 +19,10 @@ For each new function and class, search the package for existing code that does 
 - a name with two meanings;
 - an import from a higher layer;
 - a function or class in the diff that the PR description does not list;
-- an abstraction that disagrees with a section of `design/` or with a principle in `design/principles.md`.
+- a workaround in the diff that the "Decisions" section of the PR description does not record as the maintainer's choice (`contributing/workflow.md` § Report an obstacle instead of working around it);
+- an abstraction that disagrees with a section of `docs/design/` or with a principle in `docs/design/principles.md`.
 
-When the change adds a core concept that no section of `design/` describes, ask the maintainer whether the concept needs a section. Report this as a question, not as a finding: `design/README.md` describes what belongs in `design/`, and the maintainer decides each case.
+When the change adds a core concept that no section of `docs/design/` describes, ask the maintainer whether the concept needs a section. Report this as a question, not as a finding: `docs/design/README.md` describes what belongs in `docs/design/`, and the maintainer decides each case.
 
 ## Report
 

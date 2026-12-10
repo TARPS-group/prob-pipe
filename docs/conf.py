@@ -10,10 +10,6 @@ project = 'ProbPipe'
 author = 'ProbPipe Development Team'
 copyright = 'ProbPipe Development Team'  # noqa: A001  # Sphinx reads this name
 
-# The pages are the Markdown files of docs/, and of design/ through the
-# symbolic link docs/design, so design/ keeps the path that AGENTS.md and the
-# contributing files cite.
-
 exclude_patterns = ['_build']  # the build output
 
 extensions = [
