@@ -57,7 +57,7 @@ Please follow the mathematical conventions:
 - When mathematical objects in the model have analogs in the code:
     - In running text, write names of these objects in code. For example, "Each path in `leaf_paths(x)` must ...".
     - In mathematical equations, write the operation with `\mathtt`. For example: `$\mathtt{leaf\_paths}(x) := ...$`.
-- Be clear when you defining something:
+- Be clear when you are defining something:
     - In prose, use "let" or "define". For example, "Let $x$ denote an object with ..." or "Define $x$ such that ...".
     - In mathematical equations, use `:=`. For example, `$k := ...$`.
 
