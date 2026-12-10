@@ -29,7 +29,7 @@ Run each command from the repository root. A git worktree must be created inside
 uv sync                                    # create or update the environment
 uv run pre-commit install                  # install the hooks, from the main checkout only
 uv run pytest                              # the tests and the doctests
-uv run pytest tests/test_tree.py -x        # one file, stopping at the first failure
+uv run pytest tests/tree/test_walks.py -x  # one file, stopping at the first failure
 uv run ruff check .                        # lint
 uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check
