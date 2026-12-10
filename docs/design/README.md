@@ -93,13 +93,11 @@ references. Notation that is shared across the whole design should be added to [
 look over the preceding sections to ensure that you follow the general style, avoid duplicating information or introducing
 redundant notation, etc. 
 
-above it in this table, so the table also gives an order in which to read them.
+The sections, in order:
 
-| File | What it describes |
-|---|---|
-| [`principles.md`](principles.md) | General design principles. |
-| [`notation.md`](notation.md) | Notation used across the design. |
-| [`trees.md`](trees.md) | ProbPipe's tree abstraction. |
+1. [Design principles](principles.md)
+2. [Notation](notation.md)
+3. [Trees](trees.md)
 
 ```{toctree}
 :hidden:
