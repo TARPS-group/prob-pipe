@@ -6,7 +6,7 @@ A test is read by a developer whose change made it fail. From the test alone, th
 
 ## What a test checks
 
-A test checks a *contract*: a statement about what the code does, made in a docstring, in an error message, or in `design/`. The design is not a full specification of the code, and most contracts are stated only in a docstring or an error message.
+A test checks a *contract*: a statement about what the code does, made in a docstring, in an error message, or in `docs/design/`. The design is not a full specification of the code, and most contracts are stated only in a docstring or an error message.
 
 ### Contracts from the design
 
@@ -23,7 +23,7 @@ A *requirement* states what code outside ProbPipe must do to work with ProbPipe,
 | Doctest | That the example in a docstring runs and prints what it shows. | `contributing/rules/docstrings.md` § Give each public function, class, and module a runnable example |
 | Example-based test | One contract, on inputs written in the test, often as the cases of one parametrized test. | `contributing/rules/tests.md` |
 | Property test | One property, on many inputs that Hypothesis generates. | `contributing/rules/tests.md` |
-| Statistical test | A contract of code that draws random numbers, such as a sampler. Such a test can fail by chance when the code is correct. | None |
+| Statistical test | A contract of code that draws random numbers. Such a test can fail by chance when the code is correct. | None |
 | Transformation test | That a function gives the same result under a JAX transformation, such as `jax.jit` or `jax.vmap`, as without it, and that its gradient is correct where it has one. | None |
 | Integration test | That ProbPipe works with a tool it connects to, such as an inference backend that is an optional dependency. | None |
 | Conformance suite | That code outside ProbPipe, such as a user's node class, meets a requirement of the design. Its author runs the suite on that code. | None |
@@ -42,7 +42,7 @@ The layout follows the [Scientific Python Development Guide's recommendations fo
 
 A fixture that more than one test file uses must be defined in the `conftest.py` of the closest directory that holds all those files.
 
-Other code that more than one test file uses must be defined in the private package `probpipe._testing`. Examples are a Hypothesis strategy, a node class written for the tests such as `Box`, and a function that builds inputs. It is inside ProbPipe, not in `tests/`, for two reasons:
+Other code that more than one test file uses must be defined in the private package `probpipe._testing`. Examples are a Hypothesis strategy, a node class written for the tests, and a function that builds inputs. It is inside ProbPipe, not in `tests/`, for two reasons:
 
 - pytest can import it without settings that change the import path;
 - a part of it that users need, such as a conformance suite, can become a public module `probpipe.testing` that imports from it, without moving any code. pandas keeps its test code the same way: `pandas.testing` imports from `pandas._testing`.

@@ -28,7 +28,7 @@ A finding is `blocking` when the pull request (PR) must not be merged until it i
 
 ## What the maintainer receives
 
-The build agent must merge the open findings and the questions of the three reviewers into one report, and give the verdict. When the maintainer and the agent work in a conversation, the report must go in the conversation. When the agent works alone, the report must go on the PR as one GitHub review of the "Comment" type, so that the maintainer gets one notification. The author of a PR cannot approve it on GitHub, so the verdict is stated in the summary.
+The build agent must merge the open findings and the questions of the three reviewers and of the build agent into one report, and give the verdict. When the maintainer and the agent work in a conversation, the report must go in the conversation. When the agent works alone, the report must go on the PR as one GitHub review of the "Comment" type, so that the maintainer gets one notification. The author of a PR cannot approve it on GitHub, so the verdict is stated in the summary.
 
 The report must keep to these limits:
 
@@ -40,7 +40,7 @@ The report must keep to these limits:
 
 ## Questions for the maintainer
 
-A question is separate from a finding. A reviewer must ask one when the change cannot be settled without the maintainer: two rules or design documents conflict, the design leaves a choice open, a public name must be chosen, or a core concept may need a section in `design/`. Each question must state:
+A question is separate from a finding. A reviewer must ask one when the change cannot be settled without the maintainer: two rules or design documents conflict, the design leaves a choice open, a public name must be chosen, or a core concept may need a section in `docs/design/`. Each question must state:
 
 1. what must be decided, in one sentence;
 2. the options, each with what it means for the code;
