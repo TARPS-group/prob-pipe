@@ -237,7 +237,8 @@ Related work that is left out, with its issue or tracking-issue item.
 
 ## Test plan
 
-The contract that each new test checks, and the commands that were run.
+The contract that each new test checks, the existing tests that the PR
+extends, and the commands that were run.
 ```
 
 The "Existing code used" and "New helpers" sections let a reviewer check that the PR reuses existing code before it adds a helper (`contributing/rules/code.md` § Use existing operations).
