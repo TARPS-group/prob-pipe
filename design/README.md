@@ -1,70 +1,102 @@
-# Design
+# ProbPipe's mathematical design model
 
-The design describes the core of ProbPipe: the concepts that the rest of ProbPipe builds on, the contracts between them, and the principles that every part of ProbPipe must follow. It is written for a reader who wants to understand how ProbPipe works, not only how to call it.
+The design in this folder is a mathematical formalization of ProbPipe. It is used to ensure that ProbPipe is built up 
+in a way that is consistent with an overarching conceptual model. For most users, reading this is overkill; we instead
+suggest the user guide and tutorials as learning resources. For contributors or users who really want to understand 
+ProbPipe's conceptual design, have at it! 
 
-The design states each concept as a mathematical object, such as a tree, and gives the name of the class or operation that implements it in the code.
-
-Each section uses only the sections before it, so the sections should be read in the order of the table in § Sections, which is also the order of the site's sidebar.
+In addition to helping us reason about ProbPipe's foundations, this design model serves a couple practical purposes:
+1. guiding implementation: before a core piece of ProbPipe is implemented, it must first be specified in this model.
+2. guiding testing: propositions and requirements in this model are typically turned into property tests in the codebase.
 
 ## Contributing
 
-The code must implement this design, and the design reviewer must check each change against it.
+This section provides guidance and rules for contributions to ProbPipe's core design model.
 
 ### What belongs here
 
-A design section describes a concept or a contract that other parts of ProbPipe depend on. Examples include tree and array primitives,
-and the randomness contract. A component that only uses these contracts, such as the connection to one particular inference backend, must be described in its docstrings and in the user guide instead.
-
-Whether a concept belongs here is a judgment that the maintainer makes. When a change adds a core concept that no section describes, the design reviewer must ask the maintainer whether the concept needs a section (`contributing/reviewers/design.md`).
+The design lays out the precise logic and requirements for core abstractions and logic. What "core" means is somewhat
+of a judgement call. If you have an idea and are uncertain if it warrants an entry in the design model, open an 
+issue and start a conversation with the core development team. Here's one example:
+- not core design: adding a new algorithm (e.g., a sampling or optimization method) to an existing registry.
+- core design: adding a new registry for a certain class of algorithm. 
 
 ### Adding a section
 
-- A section should be added in its own pull request, before the code that implements it. The plan of that code must then cite the section, and the design reviewer must check the code against it.
-- A section must be complete and reviewed when it is added.
-- A section must stand on its own. It may refer to other sections in this directory, and it must briefly describe any other concept it uses.
-- A section must follow `contributing/rules/prose.md` and the rules of § Writing a section.
+If it is determined that an idea warrants inclusion in the design model, the following steps must be followed:
+- A section of the design should be added in its own pull request, before the code implementing the idea.
+- The section must be complete and reviewed when it is added.
+- The section must be placed in the correct position, so that it only depends on the sections that come before it.
+- The section must follow `contributing/rules/prose.md` and the additional rules laid out below.
+
+After a design section is added, a new pull request (or sequence of pull requests) can begin to implement the designed
+idea. These pull requests will be reviewed against the design. Naturally, the implementation process may uncover
+new issues or errors in the design. The design may thus be modified throughout the implementation process. This should
+be done carefully, with proper justification for the design decisions being changed.
 
 ### Writing a section
 
-A section is a Markdown file that Sphinx builds into a page of the documentation site. It must be listed in the table of contents at the end of this file, in the order of § Sections.
+A section of the design is written in a Markdown file that Sphinx builds into a page of the documentation site. It must
+be listed in the table of contents at the end of this file in the proper order. Each separate Markdown file should 
+correspond to a well-scoped abstraction or idea in the design. In some cases, it may make sense to add a sub-section
+to an existing file, rather than start a new one. This is again a judgement call that can be discussed with the 
+core development team.
 
 #### Mathematics
 
+The design is written as a mathematical formalism of the Python package. Certain mathematical objects in this formalism may 
+not have analogs in the codebase. Oftentimes they do though, and we encourage the design to be written to parallel the code
+as much as possible. However, keep in mind that this is *not* an implementation spec. The design discusses programmatic concepts
+when they are important to the conceptual model, but many implementation details are suppressed and left as questions for the 
+implementation phase. 
+
+Please follow the mathematical conventions:
 - Mathematics must be written in LaTeX between `$` signs, or between `$$` signs for a displayed equation.
-- Mathematics must use only standard LaTeX commands. A section must not define its own commands, for example with `\newcommand`, so that a reader of the Markdown file needs no list of definitions.
-- A section must name each operation and class by its name in the code. In running text, the name must be written as code, as in `leaf_paths(x)`. In mathematics, it must be written with `\mathtt`, with each underscore escaped, as in `$\mathtt{leaf\_paths}(x)$`.
-- A sentence that introduces a symbol must mark it as new, for example with "let" or "define", as in "Let $x$ denote an object" or "Define $k := \mathtt{len}(p)$". A sentence such as "$x$ is an object" reads as a claim about an $x$ that the reader should already know, not as the introduction of a new symbol.
+- Mathematics must use only standard LaTeX commands. Do not define custom commands (e.g., with `\newcommand`).
+- When mathematical objects in the model have analogs in the code:
+    - In running text, write names of these objects in code. For example, "Each path in `leaf_paths(x)` must ...".
+    - In mathematical equations, write the operation with `\mathtt`. For example: `$\mathtt{leaf\_paths}(x) := ...$`.
+- Be clear when you defining something:
+    - In prose, use "let" or "define". For example, "Let $x$ denote an object with ..." or "Define $x$ such that ...".
+    - In mathematical equations, use `:=`. For example, `$k := ...$`.
 
 #### Definitions, propositions, and examples
 
-Each definition, proposition, and example must be written in a numbered box, with the `prf:definition`, `prf:proposition`, or `prf:example` directive of `sphinx-proof`, between `:::` fences:
+Each definition, proposition, and example must be written in a numbered box, with the `prf:definition`, `prf:proposition`, 
+or `prf:example` directive of `sphinx-proof`, between `:::` fences:
 
 ```markdown
-:::{prf:definition} Node class
-:label: trees-node-class
+:::{prf:definition} My class
+:label: filename-my-class
 
-A class is a *node class* when it is decorated with `@tree_node`.
+A class is defined to be *my class* if ...
 :::
 
-No class may be a subclass of two node classes.
+No other class is as good as my class, because it is mine.
 ```
 
-- The title of a box must name what the definition defines, what the proposition states, or what the example shows.
-- The label of a box must start with the name of its file, as `trees-node-class` does, because a label must be unique across the site.
-- Text must refer to a box with the `prf:ref` role, as in `` {prf:ref}`trees-node-class` ``, which the page shows as the box's number with a link to it. A plan or a review must cite a box by its file and its label, because the numbers change when a box is added.
-- A remark that explains a box must be a paragraph right after the box, as in the example above, not a box of its own.
+- Title: must name the thing the definition defines (or the proposition states, or what the example shows).
+- Label: must start with the name of the file (a label must be unique across the whole docs site).
+- Text must refer to a box with the `prf:ref` role. This is displayed on the page as the box's number with a link to it.
+    - References to the box should cite its file and its label (numbers are subject to change, so don't reference the number).
+- Remarks about the definition/proposition/example should be made in a paragraph right after the box. 
 
-The boxes of a page share one counter, so that Definition 3 comes before Example 4 on the page.
+The boxes within one page share one counter, meaning they are numbered like: Definition 1, Example 2, Definition 3, Example 4, etc.
 
-### Sections
+### Sections and order
 
-Each section must use only the sections above it in this table, so the table also gives an order in which to read them.
+Each section must use only the sections that precede it. It should not rely on content in future sections or make forward
+references. Notation that is shared across the whole design should be added to `notation.md`. Before writing a new section,
+look over the preceding sections to ensure that you follow the general style, avoid duplicating information or introducing
+redundant notation, etc. 
+
+above it in this table, so the table also gives an order in which to read them.
 
 | File | What it describes |
 |---|---|
-| `principles.md` | The principles that every part of ProbPipe must follow. |
-| `notation.md` | The notation that the other sections use. |
-| `trees.md` | ProbPipe's tree abstraction: node classes, tree structures, the operations that walk, compare, rebuild, and map over a tree, and how a tree relates to a JAX pytree. |
+| `principles.md` | General design principles. |
+| `notation.md` | Notation used across the design. |
+| `trees.md` | ProbPipe's tree abstraction. |
 
 ```{toctree}
 :hidden:
