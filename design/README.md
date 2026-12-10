@@ -60,6 +60,8 @@ Please follow the mathematical conventions:
     - In prose, use "let" or "define". For example, "Let $x$ denote an object with ..." or "Define $x$ such that ...".
     - In mathematical equations, use `:=`. For example, `$k := ...$`.
 
+See `notation.md` for the specific mathematical notation that should be followed.
+
 #### Definitions, propositions, and examples
 
 Each definition, proposition, and example must be written in a numbered box, with the `prf:definition`, `prf:proposition`, 
