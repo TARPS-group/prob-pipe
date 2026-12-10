@@ -177,7 +177,7 @@ Checked by: the correctness reviewer.
 
 ## Test a property with a property test
 
-A property, a statement that must hold for every input, must be tested by one Hypothesis property test. A proposition of `docs/design/` is a property, and so is a requirement of `docs/design/` on a class of ProbPipe or of its test code (`contributing/testing.md` § Contracts from the design). The test must cite the label of the proposition or the requirement in a comment. The inputs that the test must always check, such as an empty node, must be pinned with `@example`.
+A property, a statement that must hold for every input, must be tested by one Hypothesis property test. A proposition of `docs/design/` is a property, and so is a requirement of `docs/design/` on a class of ProbPipe or of its test code (`contributing/testing.md` § Contracts from the design). The test must cite the label of the proposition or the requirement in a comment. An edge case that the test must always check must be pinned with `@example`, as `Box('empty')` is pinned in the test below.
 
 A proposition may go without a property test only when such a test would be impractical, such as a test of every possible node class, or of little use, such as a test of a proposition that only restates a definition. The test file of its module must then cite its label in a comment that gives the reason.
 
