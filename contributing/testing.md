@@ -52,7 +52,7 @@ The module has two costs:
 - Every file in `src/probpipe/` is installed with ProbPipe, so `probpipe._testing` is installed on every user's machine. Its name is private, and it is not documented.
 - It imports Hypothesis, which is a development dependency, so a user may not have it.
 
-A module that `import probpipe` loads must therefore not import `probpipe._testing`. If one did, `import probpipe` would fail for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
+A module of the package must therefore not import `probpipe._testing`, other than a public module for testing such as `probpipe.testing`. If one did, importing that module would fail for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
 
 ## How the suite is configured
 
