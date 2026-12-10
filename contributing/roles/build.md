@@ -5,12 +5,12 @@ Write the code that the plan describes, with its tests, its docstrings, and its 
 ## Read
 
 - the plan: the draft pull request (PR) description;
-- `contributing/rules/code.md`, `contributing/rules/docstrings.md`, `contributing/rules/error-messages.md`, `contributing/rules/prose.md`, `contributing/rules/issues-and-pull-requests.md`, `contributing/rules/tests.md`, and `docs/glossary.md`;
-- the modules that the plan changes or calls, and their tests.
+- `contributing/rules/code.md`, `contributing/rules/docstrings.md`, `contributing/rules/error-messages.md`, `contributing/rules/prose.md`, `contributing/rules/issues-and-pull-requests.md`, and `docs/glossary.md`;
+- the modules that the plan changes or calls.
 
 ## Steps
 
-1. Before writing a test, search the existing tests for one that already checks its contract (`contributing/rules/tests.md` § Search the existing tests before writing one), including the contracts that the plan did not list. Then write the code and its tests. Each contract that the plan or a docstring states must have a test that checks it.
+1. Write the code and its tests. Each contract that the plan or a docstring states must have a test that checks it.
 2. Write the docstring of each new or changed function, class, and module, filling in the template of `contributing/rules/docstrings.md` § Fill in the docstring template.
 3. Write each error and warning message as `contributing/rules/error-messages.md` requires.
 4. When the code needs something the plan does not list, such as a new helper, add it to the plan with its reason before writing it. When the addition makes the plan need approval (`contributing/workflow.md` § Plan), stop, show the addition to the maintainer, and wait for approval.
