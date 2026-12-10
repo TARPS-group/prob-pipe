@@ -27,6 +27,7 @@ If it is determined that an idea warrants inclusion in the design model, the fol
 - A section of the design should be added in its own pull request, before the code implementing the idea.
 - The section must be complete and reviewed when it is added.
 - The section must be placed in the correct position, so that it only depends on the sections that come before it.
+- The section must abide by `design/principles.md`. 
 - The section must follow `contributing/rules/prose.md` and the additional rules laid out below.
 
 After a design section is added, a new pull request (or sequence of pull requests) can begin to implement the designed
