@@ -14,7 +14,7 @@ A design section states two kinds of contract that are checked on many inputs.
 
 A *proposition* is a claim in a numbered box with a label, such as `trees-unflatten-result`, that must hold for every input. A statement that must hold for every input is called a *property* here, in the sense of property-based testing, and not in the sense of a Python `property`. A property test checks a property on many inputs that Hypothesis generates (§ Kinds of test). `contributing/rules/tests.md` § Test a property with a property test says when a proposition may go without one.
 
-A *requirement* states what code outside ProbPipe must do to work with ProbPipe, such as the requirements on a node class in `trees-node-class-requirements`. ProbPipe cannot test that every class a user writes meets them: a conformance suite checks one user's class (§ Kinds of test). Within ProbPipe, a requirement is a property of each class of ProbPipe and of its test code that must meet it, and it is tested as one. Where ProbPipe checks a requirement and fails when it is broken, the failure is a contract like any other.
+A *requirement* states what code outside ProbPipe must do to work with ProbPipe, such as the requirements on a node class in `trees-node-class-requirements`. ProbPipe cannot test that every class a user writes meets them: a conformance suite checks one user's class (§ Kinds of test). Each class of ProbPipe or of its test code that must meet a requirement must have a property test of it (`contributing/rules/tests.md` § Test a property with a property test). Where ProbPipe checks a requirement and fails when it is broken, the failure is a contract like any other.
 
 ## Kinds of test
 
@@ -40,7 +40,7 @@ The layout follows the [Scientific Python Development Guide's recommendations fo
 
 ### Shared test code
 
-A fixture that more than one test file of a directory uses must be defined in the `conftest.py` of that directory.
+A fixture that more than one test file uses must be defined in the `conftest.py` of the closest directory that holds all those files.
 
 Other code that more than one test file uses must be defined in the private module `probpipe._testing`. Examples are a Hypothesis strategy, a node class written for the tests such as `Box`, and a function that builds inputs. The module is in the package, not in `tests/`, for two reasons:
 
@@ -56,7 +56,7 @@ A module of the package must therefore not import `probpipe._testing`, other tha
 
 ## How the suite is configured
 
-Every developer should run the whole suite on every change, so a slow test costs each developer on each run. The pytest settings must give each test a time limit. A test that needs longer is marked `slow`, and it runs only when selected (`contributing/rules/tests.md` § Keep each test fast). A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
+Every developer should run the whole suite on every change, so a slow test costs each developer on each run. The pytest settings must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
 
 pytest must run in its strict mode, in which an unknown marker or setting is an error, and a test marked as expected to fail fails when it passes. A warning raised during a test must fail the test, because a warning that only prints is lost among the output of the other tests.
 
