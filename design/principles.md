@@ -1,44 +1,41 @@
 # Design principles
 
-ProbPipe is a probabilistic workflow language for Python. It is designed to connect the tools an analyst already uses, such as JAX, samplers, and simulators, into one workflow that runs from data preparation through fitting, prediction, and decisions. Each step of a workflow is meant to be stated in terms of mathematical objects, such as arrays, functions, and probability distributions.
+ProbPipe's design must follow the following general principles. This page is a work in progress.
 
-This document states the principles that guide the design of every part of ProbPipe. Each principle gives a goal, and then what the goal requires of a change to the code. The design reviewer must check each change against these requirements.
+## Carefully designed layers of abstraction
 
-## One language for data-driven workflows
+The foundational layers define core mathematical objects (arrays, functions, probability distributions, etc.).
+Each layer building on this foundation must provide clearly defined abstractions with a public interface.
+This may mean that a cool idea for a high-level modeling interface might have to wait for the relevant 
+layers of abstraction to be built up in order to support the idea.
 
-ProbPipe's goal is one set of abstractions in which a data-driven workflow from any field can be written: data science and machine learning, classical statistics, Bayesian statistics, and uncertainty quantification. Workflows from these fields should use the same objects and the same operations.
+While this is more work, it has several benefits:
+1. A ProbPipe workflow can be viewed as a sequence of well-defined mathematical operations. It can be viewed at various levels of abstraction; the higher-level view defined in terms of the higher-level abstractions, all the way down to the core mathematical operations.
+2. We can properly serve a wide variety of users. Users can work at the level of abstraction they are comfortable with. Some may prefer to stick to high-level interfaces and not think about the details, while others like thinking about constructing a workflow as they would writing out the mathematics. Having well-defined abstractions and interfaces at each level means that users can choose to work at the level of abstraction that suits
+them, and nobody except for the developers needs to read internal code.
 
-A change must use the existing objects and operations wherever they apply. When a feature seems to need its own kind of object, or its own version of an existing operation, the author of the change should ask the maintainer about it, because the need may show that a general abstraction is missing.
+Each layer of ProbPipe should be implemented using the layers below it. Before implementing a new helper function
+or building a new interface, ask yourself: are there existing ProbPipe abstractions that can be used here? What 
+is the clean, idiomatic way to express this in ProbPipe? 
 
-## Connect existing tools instead of replacing them
+## Separating definition, representation, and computation
 
-ProbPipe should call the libraries that implement numerical algorithms, such as JAX for array computation, and samplers and optimizers from other packages. It should give the inputs and outputs of these libraries one consistent interface. ProbPipe seeks to leverage the extensive ecosystem of 
-tools for numerical computation, machine learning, and probabilistic inference. The goal is not to replace these tools, but rather to connect them
-within a unified framework.
+ProbPipe must draw a clear line between the mathematical meaning of an operation, versus its computational details and 
+representation. For example `mean(my_distribution)` mathematically signifies computing the expectation of a probability
+distribution. In practice, the expectation may be available exactly in closed-form (e.g., the mean of a normal distribution),
+but in other cases might have to be approximated (e.g., by taking samples of the distribution and computing the mean of
+the samples). These are computational details that do not change the fundamental mathematical meaning of this operation.
+Separating mathematical definition from computational details allows us to think about a workflow from different perspectives.
+For operations or abstractions more complicated than `mean`, drawing the line here may be trickier. One must think through 
+this carefully and justify their decisions. 
 
-A proposed change must consider if that change is already addressed by a dependable Python library, or if the change is something that ProbPipe
-should implement natively.
+A third category is how an operation is run on a computer. For example, if `mean(my_distribution)` is estimated from 
+samples, those samples could be computed locally, parallelized, distributed over a cluster, run on a GPU, etc. Neither 
+the mathematical definition nor the representation should change based on how a result is computed (up to floating
+point error). 
 
-## Layers, from mathematical foundations up
+## Verifiable workflows
 
-ProbPipe should be built in layers. The lowest layers define basic mathematical objects, such as nested structures of values and arrays with named axes, and each higher layer builds only on the layers beneath it. Each layer should have a public interface. A user who wants more control than a high-level interface gives can then work one layer down, without reading internal code.
-
-A module must import only from its own layer and the layers below it (`contributing/rules/code.md` § Import only from lower layers). A layer's public interface must be complete enough that a user of the layer does not need its private code.
-
-## What a result means is separate from how it is computed
-
-The design separates what a result represents from how its value is computed. A result can be computed from an exact formula, from samples, or by a compiled program, and on one machine or on many.
-
-A choice of how to compute a result must not change what the result represents. It may change only the result's accuracy, the time the computation takes, and the memory it uses.
-
-## Simple interfaces for non-experts, precise abstractions for experts
-
-ProbPipe should serve two kinds of users. A user who is not an expert in statistics or numerical computation should be able to run a standard analysis with a few high-level operations and their defaults. An expert should be able to build a model or a workflow from mathematical abstractions whose meaning is defined mathematically.
-
-A high-level interface must be built from the public abstractions of the layers below it, so that an expert can see what it does and rewrite it with lower-level operations.
-
-## Code that a person can check
-
-Code written with ProbPipe should be stated in terms of mathematical objects, so that a person can read a workflow, including one that an agent wrote, and check it against the mathematics it implements. A goal for the future is to connect formal verification tools to ProbPipe.
-
-Code that uses ProbPipe, including its tutorials and its own higher layers, should use ProbPipe's operations wherever they apply. It should not extract raw arrays to compute by hand what a ProbPipe operation can already compute.
+At this point, this idea is still somewhat vague. The general idea is to think about formal guarantees that we can derive
+from the fact that ProbPipe workflows can be stated in terms of mathematical objects. Eventually, our goal is to 
+connect ProbPipe to formal verification tools.
