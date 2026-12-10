@@ -52,6 +52,7 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Names, helpers, layers, type annotations, and string quotes | `contributing/rules/code.md` |
 | Docstrings | `contributing/rules/docstrings.md` |
 | Error and warning messages | `contributing/rules/error-messages.md` |
+| Tests | `contributing/rules/tests.md` |
 | Issues, pull requests, and commit messages | `contributing/rules/issues-and-pull-requests.md` |
 | Any other prose | `contributing/rules/prose.md` |
 | The automatic checks | `contributing/checks.md` |
