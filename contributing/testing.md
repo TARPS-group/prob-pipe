@@ -42,17 +42,16 @@ The layout follows the [Scientific Python Development Guide's recommendations fo
 
 A fixture that more than one test file uses must be defined in the `conftest.py` of the closest directory that holds all those files.
 
-Other code that more than one test file uses must be defined in the private module `probpipe._testing`. Examples are a Hypothesis strategy, a node class written for the tests such as `Box`, and a function that builds inputs. The module is in the package, not in `tests/`, for two reasons:
+Other code that more than one test file uses must be defined in the private package `probpipe._testing`. Examples are a Hypothesis strategy, a node class written for the tests such as `Box`, and a function that builds inputs. It is inside ProbPipe, not in `tests/`, for two reasons:
 
 - pytest can import it without settings that change the import path;
 - a part of it that users need, such as a conformance suite, can become a public module `probpipe.testing` that imports from it, without moving any code. pandas keeps its test code the same way: `pandas.testing` imports from `pandas._testing`.
 
-The module has two costs:
+Every file in `src/probpipe/` is installed with ProbPipe, so `probpipe._testing` is installed on every user's machine. Its name is private, and it is not documented.
 
-- Every file in `src/probpipe/` is installed with ProbPipe, so `probpipe._testing` is installed on every user's machine. Its name is private, and it is not documented.
-- It imports Hypothesis, which is a development dependency, so a user may not have it.
+Code that imports Hypothesis, such as a strategy, must be in the submodule `probpipe._testing.strategies`, which nothing else in `probpipe._testing` imports. Hypothesis is a development dependency, so a user may not have it, and the rest of `probpipe._testing`, with any public module that imports from it, then works without Hypothesis. xarray keeps its public strategies apart the same way, in `xarray.testing.strategies`.
 
-A module of the package must therefore not import `probpipe._testing`, other than a public module for testing such as `probpipe.testing`. If one did, importing that module would fail for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
+Only the tests, and a public module for testing such as `probpipe.testing`, may import `probpipe._testing`, and only the tests may import `probpipe._testing.strategies`. Test code is not held to the rules for public code, and it changes whenever the tests need it to. A module of the package that imported the strategies would fail to import for a user without Hypothesis, and continuous integration (CI) would not catch the failure, because the development environment has Hypothesis.
 
 ## How the suite is configured
 

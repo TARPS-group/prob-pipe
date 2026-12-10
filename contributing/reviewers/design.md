@@ -18,7 +18,7 @@ For each new function and class, search the package for existing code that does 
 - functions that differ only in a value, which one function with a parameter could replace;
 - a name with two meanings;
 - an import from a higher layer;
-- an import of `probpipe._testing` in a module of the package other than a public module for testing (`contributing/testing.md` § Shared test code);
+- an import of `probpipe._testing` or of `probpipe._testing.strategies` that `contributing/testing.md` § Shared test code forbids;
 - a function or class in the diff that the PR description does not list;
 - an abstraction that disagrees with a section of `design/` or with a principle in `design/principles.md`.
 
