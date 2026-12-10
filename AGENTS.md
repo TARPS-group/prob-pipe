@@ -20,6 +20,7 @@ Every agent must read this file before starting a task. It gives the rules for e
    - `git rev-parse <branch>` gives the PR's head commit, which `gh pr view <number> --json headRefOid` shows, so every commit of the branch is in the PR. This check works after GitHub deletes the PR's branch.
 
    Do not pass `--force` to `git worktree remove` without the maintainer's approval, because it also deletes uncommitted changes.
+10. When the direct way to your goal fails and only a workaround would get past it, stop and find the cause. Report it to the maintainer with options instead of working around it (`contributing/workflow.md` § Report an obstacle instead of working around it).
 
 ## Commands
 

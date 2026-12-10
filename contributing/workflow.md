@@ -80,6 +80,24 @@ When the maintainer corrects an agent's work, the agent must propose where to re
 
 The maintainer decides where the correction goes, and the record must be added in its own PR.
 
+## Report an obstacle instead of working around it
+
+When the direct way to an agent's goal fails, and the agent could get past this obstacle only by working around it, the agent must stop and report the obstacle to the maintainer. Examples of a workaround are a patch of another library, a special case that only makes a failing check pass, and a check or warning turned off. A workaround usually avoids a more basic problem, such as a project layout that a tool does not support or a design that does not fit the task. It leaves that problem in place, and it adds code that depends on it. The fix for the basic problem often changes the project's layout or design, which only the maintainer may decide.
+
+Before it reports, the agent must look for the cause: why the direct way fails. The report must be a question in the form of `contributing/reviewers/reporting.md` § Questions for the maintainer:
+
+- what must be decided, in one sentence, followed by the goal, the obstacle, and its cause. A cause the agent could not confirm must be marked as a guess;
+- the options, each with what it changes and what it costs. The workaround may be one of them;
+- a recommendation, with its reason.
+
+In a conversation, the agent must ask the maintainer before it goes on. An agent that works alone must put the question in the report it gives the maintainer (`contributing/reviewers/reporting.md` § What the maintainer receives), and leave the blocked part of the work undone. When the maintainer chooses an option, the agent must record the obstacle, its cause, and the option chosen in the "Decisions" section of the PR description.
+
+Before: Markdown links between design pages failed the documentation build. The agent added a patch of a Sphinx method to `docs/conf.py`, so that the links worked.
+
+After: The agent stopped and reported the cause. The design folder was included in the site through a symbolic link, which Sphinx resolves to a folder outside `docs/`. The agent gave three options: move the design into `docs/`, build the site from the repository root, or use Sphinx's `{doc}` role. It recommended the move. The maintainer chose it, and the agent recorded the choice in the "Decisions" section.
+
+Checked by: the design reviewer, for a workaround in the diff.
+
 ## Working in a conversation
 
 When the maintainer and an agent work together in a conversation, the same steps apply. The plan may be shown in the conversation instead of in a draft PR, and the maintainer approves it there. The review must still run before the PR is marked ready for review.
