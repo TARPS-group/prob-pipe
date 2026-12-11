@@ -121,6 +121,16 @@ def _base_of_a_class_equal_to_a_node_class() -> type:
     return Base
 
 
+def _base_of_an_unhashable_class() -> type:
+    class Base:
+        pass
+
+    class Derived(Base, metaclass=UnhashableClasses):
+        pass
+
+    return Base
+
+
 def _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> type:
     class Derived(EqualNode):
         pass
@@ -169,6 +179,10 @@ def _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
         pytest.param(
             _base_of_a_class_equal_to_a_node_class,
             id='subclass-whose-metaclass-makes-it-equal-to-a-node-class',
+        ),
+        pytest.param(
+            _base_of_an_unhashable_class,
+            id='base-of-a-class-whose-metaclass-makes-it-unhashable',
         ),
     ],
 )
