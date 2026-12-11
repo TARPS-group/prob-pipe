@@ -29,8 +29,10 @@ Run each command from the repository root. A git worktree must be created inside
 ```bash
 uv sync                                    # create or update the environment
 uv run pre-commit install                  # install the hooks, from the main checkout only
-uv run pytest                              # the tests and the doctests
+uv run pytest                              # the tests not marked slow, and the doctests
+uv run pytest -m slow                      # the tests marked slow
 uv run pytest tests/tree/test_walks.py -x  # one file, stopping at the first failure
+uv run coverage run -m pytest tests -m '' && uv run coverage report  # the branch coverage of the package by every test in tests/
 uv run ruff check .                        # lint
 uv run ruff format .                       # format; --check only reports
 uv run pyright                             # type check

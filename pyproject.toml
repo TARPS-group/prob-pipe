@@ -22,12 +22,14 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "coverage",
   "hypothesis",
   "numpydoc",
   "pre-commit",
   "pydoclint",
   "pyright",
-  "pytest",
+  "pytest>=9",  # pytest 9 adds the strict setting and the [tool.pytest] table
+  "pytest-fail-slow",
   "ruff",
 ]
 docs = [
@@ -45,8 +47,22 @@ default-groups = ["dev", "docs"]  # uv sync installs the docs group, so uv run s
 extend-select = [
     "ANN",  # every parameter and return type is annotated
     "A",    # no name shadows a builtin
+    "B",    # likely bugs, such as a comparison whose result is not used
+    "PT",   # the style of pytest tests
+    "TID251", # no use of the names in banned-api below
     "D301", # a docstring that contains a backslash is a raw string
 ]
+
+[tool.ruff.lint.flake8-pytest-style]
+raises-require-match-for = ["*"]  # every pytest.raises matches the message
+warns-require-match-for = ["*"]   # every pytest.warns matches the message
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"hypothesis.settings".msg = "set Hypothesis settings only in the profiles of tests/conftest.py"
+"pytest.mark.fail_slow".msg = "a test must not set its own time limit; mark a test that needs longer than its time limit as slow"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/conftest.py" = ["TID251"]  # registers the Hypothesis profiles
 
 [tool.ruff.format]
 quote-style = "single"  # strings in single quotes, or in double quotes when that needs fewer backslashes; docstrings, and other triple-quoted strings outside a docstring, stay in triple double quotes
@@ -74,6 +90,34 @@ skip-checking-raises = false           # each error raised on purpose is listed
 allow-init-docstring = false           # constructor arguments go in the class docstring
 check-class-attributes = false         # Attributes lists only what the constructor does not set
 
-[tool.pytest.ini_options]
-addopts = "--doctest-modules"
-doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
+[tool.pytest]
+minversion = "9.0"
+strict = true  # an unknown marker or setting is an error, and a test marked xfail fails when it passes
+testpaths = ["tests", "src"]  # the tests, and the doctests of the package
+addopts = [
+    "--import-mode=importlib",  # two test directories may each hold a test file of the same name
+    "--doctest-modules",
+    "-m", "not slow",  # the tests marked slow run only when selected, with -m slow
+]
+doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
+markers = [
+    "slow: a test that needs longer than the time limit of each test; run with -m slow",
+]
+filterwarnings = ["error"]  # a warning raised during a test fails the test
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["probpipe"]
+omit = [  # which branches of a strategy run depends on the inputs Hypothesis draws
+    "*/probpipe/_testing/strategies.py",    # the strategies as a module
+    "*/probpipe/_testing/strategies/*",     # or as a package
+]
+
+[tool.coverage.report]
+fail_under = 100  # every branch of the package, other than the Hypothesis strategies, runs in the tests of tests/
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",  # imports for the type checker only
+    "@overload",          # signatures for the type checker only
+]

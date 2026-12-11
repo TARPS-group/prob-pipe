@@ -30,7 +30,7 @@ Before, `leaf_paths` checked only by the doctest of its docstring, which shows t
 
 After, a test in `tests/tree/test_walks.py` as well, with cases for an object with no node class and for an internal node with no children.
 
-Checked by: the correctness reviewer.
+Checked by: the coverage check in CI for code that only a doctest runs, because the check counts only the tests in `tests/`, and the correctness reviewer.
 
 ## Write each test as a plain function in the file for its contract
 
@@ -137,7 +137,7 @@ def test_leaves_returns_no_internal_node():
     assert [isinstance(leaf, Box) for leaf in leaves(x)] == [False, False, False, False]
 ```
 
-Checked by: the correctness reviewer, which looks for assertions that hold for any result.
+Checked by: ruff's `B015` rule for a comparison written without `assert`, and the correctness reviewer for assertions that hold for any result.
 
 ## Write the cases of one contract as one parametrized test
 
@@ -244,7 +244,7 @@ with pytest.raises(ValueError, match='needs 4 leaves, got 3'):
     t.unflatten((0, 0, 0))
 ```
 
-Checked by: the correctness reviewer.
+Checked by: ruff's `PT011` and `PT030` rules for a missing `match=`, its `PT012` and `PT031` rules for a block of several statements, and the correctness reviewer for the exception's class.
 
 ## Define shared test code once
 
@@ -294,12 +294,26 @@ Checked by: the correctness reviewer.
 
 ## Keep each test fast
 
-A test's inputs should be the smallest that check its contract. A test that needs longer than the time limit in the pytest settings must be marked `slow` (`contributing/testing.md` § How the suite is configured). A property test must not set its own number of inputs.
+A test's inputs should be the smallest that check its contract. A test that needs longer than the time limit of each test in CI, 2 s, must be marked `slow` (`contributing/testing.md` § How the suite is configured). A comment beside the marker must say why the test cannot be made faster. A test must not set its own Hypothesis settings, such as its number of inputs, or its own time limit.
 
-A slow test costs every developer on every run of the suite.
+A slow test costs every developer on every run of the suite. A test marked `slow` without a reason gives the next developer no way to tell whether it could be made faster.
 
 Before, a property test decorated with `@settings(max_examples=2000)`, on trees of up to 10,000 leaves.
 
 After, the same test without `@settings`, on trees of the default size of the strategy.
 
-Checked by: the correctness reviewer.
+Before, a test marked `slow` with no reason:
+
+```python
+@pytest.mark.slow
+def test_nuts_draws_have_the_mean_of_the_target():
+```
+
+After:
+
+```python
+@pytest.mark.slow  # the check of convergence needs 4 chains of 10,000 steps each
+def test_nuts_draws_have_the_mean_of_the_target():
+```
+
+Checked by: the time limits in CI, ruff's `TID251` rule for Hypothesis settings or a time limit set in a test, and the correctness reviewer for the size of the inputs and the reason beside each `slow` marker.

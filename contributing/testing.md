@@ -57,7 +57,9 @@ Only the tests, and a public module for testing such as `probpipe.testing`, may 
 
 ## How the suite is configured
 
-Every developer should run the whole suite on every change, so a slow test costs each developer on each run. The pytest settings must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
+Every developer should run the whole suite on every change, so a slow test costs each developer on each run. CI must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A test marked `slow` must have a time limit too, a longer one. The limits must be checked only in CI, because the time a test takes depends on the machine, and CI runs every test on the same kind of machine.
+
+A Hypothesis profile must set the number of inputs that each property test generates. The number must be the same on a developer's machine and in CI, so that a test does the same work in both, and CI limits its time. On a developer's machine, Hypothesis must draw new random inputs on each run and save the inputs that fail. In CI, it must draw the same inputs on every run, so that a test gives the same result on every run. No profile may set a deadline on each input, because a JAX function compiles on its first call: the first input of a property test of a JAX function takes far longer than the rest.
 
 pytest must run in its strict mode, in which an unknown marker or setting is an error, and a test marked as expected to fail fails when it passes. A warning raised during a test must fail the test, because a warning that only prints is lost among the output of the other tests.
 
@@ -66,5 +68,5 @@ pytest must run in its strict mode, in which an unknown marker or setting is an 
 Three methods find missing and weak tests:
 
 - Each new test must be run on wrong code to confirm that it fails (`contributing/rules/tests.md` § Check that each new test fails when the code is wrong).
-- Branch coverage shows which branches of the code no test runs, so it shows where tests are missing. It does not show whether a test checks the result of the code it runs, so a high percentage is not a goal in itself.
+- Branch coverage shows which branches of the code no test runs, so it shows where tests are missing. CI must fail when a branch of the package does not run in the tests of `tests/`. The Hypothesis strategies must not count, because which of their branches run depends on the inputs that Hypothesis draws. The doctests must not count, because a doctest does not replace a test in `tests/`. Coverage does not show whether a test checks the result of the code it runs, so a test written only to cover a branch must still check a contract.
 - A mutation tester changes the code in many small ways and reports each change that no test detects. `mutmut` is a mutation tester for Python. One run takes far longer than a run of the suite, so a mutation tester should be run by hand on one module, not in CI.
