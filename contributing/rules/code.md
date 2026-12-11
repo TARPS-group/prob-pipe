@@ -1,6 +1,6 @@
 # Code rules
 
-These rules cover naming, helpers, imports, type annotations, and string quotes. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
+These rules cover naming, helpers, imports, the order of the code in a module, type annotations, and string quotes. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked.
 
@@ -185,6 +185,44 @@ def _is_empirical(obj):
 ```
 
 After: move the check into a module in the lowest layer that may import both types, and import them at the top of that module.
+
+Checked by: the design reviewer.
+
+## Put the public interface of a module before its helpers
+
+In a module of the package, the imports and the module-level values must come first, then the public functions and classes, and then the private functions and classes. A reader opens a module to learn what it offers, and this order shows that first.
+
+Python allows this order because the body of a function looks up each name when the function runs, not when the module is imported. A public function may therefore call a private function defined below it. A name that the module uses while it is imported must be defined above that use. A private function or class may therefore come before the public ones only when the module uses it while it is imported: in a decorator, a base class, a parameter's default value, an annotation, or the value of a module-level constant.
+
+Before:
+
+```python
+def _node_classes_in(cls: type) -> tuple[type, ...]: ...
+
+
+def _refuse_node_class_in_mro(cls: type) -> None: ...
+
+
+def tree_node[C: type](cls: C) -> C: ...
+
+
+def node_class(x: object) -> type | None: ...
+```
+
+After:
+
+```python
+def tree_node[C: type](cls: C) -> C: ...
+
+
+def node_class(x: object) -> type | None: ...
+
+
+def _node_classes_in(cls: type) -> tuple[type, ...]: ...
+
+
+def _refuse_node_class_in_mro(cls: type) -> None: ...
+```
 
 Checked by: the design reviewer.
 
