@@ -363,21 +363,33 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
 
 
 def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
-    """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order."""
+    """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order.
+
+    The walk keeps a stack of pending steps instead of calling itself, so the
+    depth of *x* is not limited by Python's recursion limit. A step
+    ``(path, node)`` enters a node and yields it. For an internal node, the walk
+    then pushes a step ``(None, node)``, which exits the node, and then a step
+    for each child that ``__tree_flatten__`` returns, in reverse order, so that
+    the first child is entered first. The exit step is taken only after every
+    node below the node is visited.
+
+    The internal nodes entered and not yet exited are the ancestors of the node
+    being visited. ``ancestors`` maps the id of each to the length of its path,
+    which is a prefix of the path being visited. A node that is already an
+    ancestor contains itself, so the walk raises ``ValueError``. The exit step of
+    each ancestor refers to it, so no other object can take its id while it is
+    in ``ancestors``.
+
+    Within one walk, whether a node is a leaf depends only on its type, so it is
+    decided once for each type. ``is_leaf_by_type_id`` holds the answer for each
+    type, keyed by the id of the type rather than the type, because a metaclass
+    can make two types equal. ``types_seen`` keeps each type alive, so that no
+    other type can take its id.
+    """
     root_class = node_class(x)
-    # The length of the path of each internal node above the node being visited,
-    # keyed by its id. Its path is the prefix of that length of the path being
-    # visited.
     ancestors: dict[int, int] = {}
-    # In one walk, whether a node is a leaf depends only on its type, so it is
-    # decided once for each type. The answer is keyed by the id of the type,
-    # because a metaclass can make two types equal. Each type is kept alive until
-    # the walk ends, so that no other type gets its id.
     is_leaf_by_type_id: dict[int, bool] = {}
     types_seen: list[type] = []
-    # Each pending step enters a node, as (path, node), or exits it once its
-    # descendants are visited, as (None, node). The last step added is taken
-    # first, so the children are added in reverse.
     pending_steps: list[tuple[tuple[Hashable, ...] | None, object]] = [((), x)]
     while pending_steps:
         path, node = pending_steps.pop()
