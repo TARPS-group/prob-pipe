@@ -76,6 +76,7 @@ check-class-attributes = false         # Attributes lists only what the construc
 
 [tool.pytest]
 minversion = "9.0"
+strict = true  # an unknown marker or setting is an error, and a test marked xfail fails when it passes
 testpaths = ["tests", "src"]  # the tests, and the doctests of the package
 addopts = [
     "--doctest-modules",
