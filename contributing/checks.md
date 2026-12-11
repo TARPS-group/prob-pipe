@@ -15,7 +15,7 @@ The rule files named below are in `contributing/rules/`.
 | ruff lint, `D301` rule | a docstring that contains a backslash is a raw string | `docstrings.md` § Define the mathematics an object implements | pre-commit, CI |
 | ruff lint, `B` rules | likely bugs in all code, among them a comparison in a test written without `assert` | `tests.md` § Check that each new test fails when the code is wrong | pre-commit, CI |
 | ruff lint, `PT` rules | the style of pytest tests, with a `match=` argument and a single statement in each `pytest.raises` and `pytest.warns` block | `tests.md` § Check an error by its type and its message | pre-commit, CI |
-| ruff lint, `TID251` rule | only `tests/conftest.py` sets Hypothesis settings or the time limit of a test | `tests.md` § Keep each test fast | pre-commit, CI |
+| ruff lint, `TID251` rule | no file other than `tests/conftest.py` sets Hypothesis settings or the time limit of a test | `tests.md` § Keep each test fast | pre-commit, CI |
 | `numpydoc lint` | the sections, their order, the form of the summary, and an `Examples` section in each public function and class | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
 | `pydoclint` | the parameters, the return value, and the errors, against the code | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
 | pyright | the annotations are correct | `code.md` § Annotate every function | CI |
