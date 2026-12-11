@@ -114,7 +114,7 @@ omit = [  # which branches of a strategy run depends on the inputs Hypothesis dr
 ]
 
 [tool.coverage.report]
-fail_under = 100  # every branch of the package runs in the tests of tests/
+fail_under = 100  # every branch of the package, other than the Hypothesis strategies, runs in the tests of tests/
 show_missing = true
 skip_covered = true
 exclude_also = [
