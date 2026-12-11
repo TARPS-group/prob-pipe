@@ -98,14 +98,14 @@ The sections, in order:
 
 1. [Design principles](principles.md)
 2. [Notation](notation.md)
-3. [Trees](trees.md)
-4. [Layers](layers.md)
+3. [Layers](layers.md)
+4. [Trees](trees.md)
 
 ```{toctree}
 :hidden:
 
 principles
 notation
-trees
 layers
+trees
 ```
