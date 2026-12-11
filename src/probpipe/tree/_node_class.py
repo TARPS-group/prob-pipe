@@ -2,12 +2,15 @@
 
 import weakref
 
-# Weak sets, so that recording a class does not keep it alive.
-_node_classes: weakref.WeakSet[type] = weakref.WeakSet()
+# The node classes, keyed by their ids, as _is_recorded describes. The values
+# are weak references, so that recording a class does not keep it alive, and
+# the entry of a class is removed when the class is garbage collected.
+_node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
 # The classes whose creation failed because each would be a subclass of two
-# node classes. Such a class stays among the subclasses of its bases until it
-# is garbage collected, for example while a traceback refers to it.
-_refused_classes: weakref.WeakSet[type] = weakref.WeakSet()
+# node classes, keyed in the same way. Such a class stays among the
+# subclasses of its bases until it is garbage collected, for example while a
+# traceback refers to it.
+_refused_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
 
 
 def tree_node[C: type](cls: C) -> C:
@@ -60,7 +63,7 @@ def tree_node[C: type](cls: C) -> C:
     _refuse_node_class_in_mro(cls)
     _refuse_node_class_in_subclasses(cls)
     _install_subclass_check(cls)
-    _node_classes.add(cls)
+    _node_classes[id(cls)] = cls
     return cls
 
 
@@ -122,7 +125,17 @@ def node_class(x: object) -> type | None:
 
 def _node_classes_in(cls: type) -> tuple[type, ...]:
     """Return the node classes in the method resolution order (MRO) of *cls*, in that order."""
-    return tuple(base for base in cls.__mro__ if base in _node_classes)
+    return tuple(base for base in cls.__mro__ if _is_recorded(base, _node_classes))
+
+
+def _is_recorded(cls: type, classes: weakref.WeakValueDictionary[int, type]) -> bool:
+    """Return whether *classes*, keyed by the id of each class, holds *cls*.
+
+    It finds *cls* itself, never a class that only compares equal to it, and
+    it works for a class that is not hashable, whatever ``==`` and hash the
+    metaclass of *cls* defines.
+    """
+    return classes.get(id(cls)) is cls
 
 
 def _refuse_node_class_in_mro(cls: type) -> None:
@@ -145,7 +158,7 @@ def _refuse_node_class_in_subclasses(cls: type) -> None:
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
-        if subclass in _refused_classes:
+        if _is_recorded(subclass, _refused_classes):
             continue
         node_classes = _node_classes_in(subclass)
         if node_classes and node_classes[0] is subclass:
@@ -175,7 +188,7 @@ def _install_subclass_check(cls: type) -> None:
     def _init_subclass(subclass: type, /, **kwargs: object) -> None:
         node_classes = _node_classes_in(subclass)
         if len(node_classes) > 1:
-            _refused_classes.add(subclass)
+            _refused_classes[id(subclass)] = subclass
             raise TypeError(
                 f'cannot create the class {subclass.__name__}: it would be a subclass '
                 f'of two node classes, {node_classes[0].__name__} and {node_classes[1].__name__}'
