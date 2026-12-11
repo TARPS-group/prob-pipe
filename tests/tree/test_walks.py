@@ -19,6 +19,11 @@ from probpipe.tree import (
 
 type Path = tuple[Hashable, ...]
 
+_WALKS = [
+    pytest.param(walk, id=walk.__name__)
+    for walk in (paths, nodes, items, leaf_paths, leaves, leaf_items)
+]
+
 # The object x of the running example of docs/design/trees.md.
 _INNER = Box('inner', a=1.0, b=None)
 _OTHER = Other(3)
@@ -91,6 +96,15 @@ class _Flattens:
 
     def __tree_flatten__(self) -> object:
         return self.result
+
+
+def _box_that_is_also_an_other() -> Box:
+    # Assigning __bases__ skips the check that refuses a class with two node classes.
+    class Both(Box):
+        pass
+
+    Both.__bases__ = (Box, Other)
+    return Both('both')
 
 
 # design: trees-example-walks, trees-example-canonical-order
@@ -186,13 +200,7 @@ def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
     assert leaf_paths(tree) == (('a',) * depth,)
 
 
-@pytest.mark.parametrize(
-    'walk',
-    [
-        pytest.param(walk, id=walk.__name__)
-        for walk in (paths, nodes, items, leaf_paths, leaves, leaf_items)
-    ],
-)
+@pytest.mark.parametrize('walk', _WALKS)
 @pytest.mark.parametrize(
     ('make_tree', 'message'),
     [
@@ -327,11 +335,11 @@ def test_node_at_path_rejects_a_path_that_is_not_a_tuple() -> None:
 @pytest.mark.parametrize(
     'operation',
     [
-        pytest.param(paths, id='paths'),
-        pytest.param(lambda node: node_at_path(node, ('a',)), id='node-at-path'),
+        *_WALKS,
+        pytest.param(lambda node: node_at_path(node, ('a',)), id='node_at_path'),
     ],
 )
-def test_paths_and_node_at_path_reject_a_node_whose_flattening_is_not_valid(
+def test_the_walks_and_node_at_path_reject_a_node_whose_flattening_is_not_valid(
     operation: Callable[[object], object],
     node: object,
     error: type[Exception],
@@ -339,6 +347,32 @@ def test_paths_and_node_at_path_reject_a_node_whose_flattening_is_not_valid(
 ) -> None:
     with pytest.raises(error, match=message):
         operation(node)
+
+
+@pytest.mark.parametrize(
+    'make_tree',
+    [
+        pytest.param(_box_that_is_also_an_other, id='root'),
+        pytest.param(lambda: Box('root', a=_box_that_is_also_an_other()), id='child'),
+    ],
+)
+@pytest.mark.parametrize(
+    'operation',
+    [
+        *_WALKS,
+        pytest.param(lambda node: node_at_path(node, ('a', 'a')), id='node_at_path'),
+    ],
+)
+def test_the_walks_and_node_at_path_reject_a_node_whose_type_has_two_node_classes(
+    operation: Callable[[object], object],
+    make_tree: Callable[[], Box],
+) -> None:
+    with pytest.raises(
+        TypeError,
+        match='cannot find the node class of an object of type Both: Both is a '
+        'subclass of two node classes, Box and Other',
+    ):
+        operation(make_tree())
 
 
 def test_node_at_path_compares_labels_with_equality() -> None:
