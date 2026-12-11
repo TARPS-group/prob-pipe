@@ -131,8 +131,9 @@ def _node_classes_in(cls: type) -> tuple[type, ...]:
 def _is_recorded(cls: type, classes: weakref.WeakValueDictionary[int, type]) -> bool:
     """Return whether *classes*, keyed by the id of each class, holds *cls*.
 
-    The lookup uses only ``id`` and ``is``, so it calls neither ``==`` nor
-    the hash of a class, which a metaclass can define.
+    It finds *cls* itself, never a class that only compares equal to it, and
+    it works for a class that is not hashable, whatever ``==`` and hash the
+    metaclass of *cls* defines.
     """
     return classes.get(id(cls)) is cls
 
