@@ -22,7 +22,7 @@ The following table is ordered starting from the lowest layer.
 |---|---|---|
 | `probpipe.tree` | Trees | [`trees.md`](trees.md) |
 
-A new layer must be added to this table at the proper level before the first code implementating that layer is merged.
+A new layer must be added to this table at the proper level before the first code implementing that layer is merged.
 
 ## Code outside the layers
 
