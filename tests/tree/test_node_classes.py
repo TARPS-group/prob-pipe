@@ -121,6 +121,16 @@ def _base_of_a_class_equal_to_a_node_class() -> type:
     return Base
 
 
+def _base_of_an_unhashable_class() -> type:
+    class Base:
+        pass
+
+    class Derived(Base, metaclass=UnhashableClasses):
+        pass
+
+    return Base
+
+
 def _already_a_node_class() -> type:
     @tree_node
     class Twice:
@@ -166,16 +176,6 @@ def _base_of_a_subclass_of_another_node_class() -> type:
         pass
 
     class Mixed(Base, Other):
-        pass
-
-    return Base
-
-
-def _base_of_an_unhashable_class() -> type:
-    class Base:
-        pass
-
-    class Derived(Base, metaclass=UnhashableClasses):
         pass
 
     return Base
