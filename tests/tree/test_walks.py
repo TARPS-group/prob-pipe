@@ -115,6 +115,27 @@ def _box_chain(depth: int) -> object:
     return tree
 
 
+class _AllEqualMeta(type):
+    # Makes the classes it creates equal to each other, with one hash.
+    def __eq__(cls, other: object) -> bool:
+        return isinstance(other, _AllEqualMeta)
+
+    def __hash__(cls) -> int:
+        return 0
+
+
+class _AllEqual(metaclass=_AllEqualMeta):
+    pass
+
+
+class _AllEqualBox(Box, _AllEqual):
+    pass
+
+
+class _AllEqualLeaf(_AllEqual):
+    pass
+
+
 # design: trees-example-walks, trees-example-canonical-order
 def test_items_of_the_running_example_are_its_nodes_in_canonical_order() -> None:
     _assert_same_items(items(_X), tuple((path, node) for path, node, _ in _X_ITEMS))
@@ -220,6 +241,32 @@ def test_nodes_of_a_tree_4000_levels_deep_peaks_below_8_mb() -> None:
         if not was_tracing:
             tracemalloc.stop()
     assert peak - before < 8_000_000
+
+
+# An instance of _AllEqualBox, a subclass of Box, is an internal node, and an
+# instance of _AllEqualLeaf is a leaf. Each order makes a different type the
+# first that the walk meets.
+@pytest.mark.parametrize(
+    ('make_children', 'expected'),
+    [
+        pytest.param(
+            lambda leaf: {'a': _AllEqualBox('inner', x=1), 'b': leaf},
+            lambda leaf: (1, leaf),
+            id='internal-first',
+        ),
+        pytest.param(
+            lambda leaf: {'a': leaf, 'b': _AllEqualBox('inner', x=1)},
+            lambda leaf: (leaf, 1),
+            id='leaf-first',
+        ),
+    ],
+)
+def test_leaves_tells_apart_types_that_a_metaclass_makes_equal(
+    make_children: Callable[[object], dict[str, object]],
+    expected: Callable[[object], tuple[object, ...]],
+) -> None:
+    leaf = _AllEqualLeaf()
+    assert leaves(Box('root', **make_children(leaf))) == expected(leaf)
 
 
 @pytest.mark.parametrize('walk', _WALKS)

@@ -369,6 +369,12 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     # keyed by its id. Its path is the prefix of that length of the path being
     # visited.
     ancestors: dict[int, int] = {}
+    # In one walk, whether a node is a leaf depends only on its type, so it is
+    # decided once for each type. The answer is keyed by the id of the type,
+    # because a metaclass can make two types equal. Each type is kept alive until
+    # the walk ends, so that no other type gets its id.
+    is_leaf_by_type_id: dict[int, bool] = {}
+    types_seen: list[type] = []
     # Each pending step enters a node, as (path, node), or exits it once its
     # descendants are visited, as (None, node). The last step added is taken
     # first, so the children are added in reverse.
@@ -378,7 +384,13 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
         if path is None:
             del ancestors[id(node)]
             continue
-        node_is_leaf = _is_leaf(node, root_class)
+        node_type = type(node)
+        node_is_leaf = is_leaf_by_type_id.get(id(node_type))
+        if node_is_leaf is None:
+            node_is_leaf = is_leaf_by_type_id[id(node_type)] = _is_leaf(
+                node, root_class
+            )
+            types_seen.append(node_type)
         if not node_is_leaf and id(node) in ancestors:
             raise ValueError(
                 f'cannot walk the tree: the node at {path[: ancestors[id(node)]]!r} '
