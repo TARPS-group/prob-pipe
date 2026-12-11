@@ -792,7 +792,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pydoclint" },
     { name = "pyright" },
-    { name = "pytest" },
+    { name = "pytest", specifier = ">=9" },
     { name = "ruff" },
 ]
 docs = [

@@ -27,7 +27,7 @@ dev = [
   "pre-commit",
   "pydoclint",
   "pyright",
-  "pytest",
+  "pytest>=9",  # pytest 9 adds the strict setting and the [tool.pytest] table
   "ruff",
 ]
 docs = [
@@ -74,6 +74,10 @@ skip-checking-raises = false           # each error raised on purpose is listed
 allow-init-docstring = false           # constructor arguments go in the class docstring
 check-class-attributes = false         # Attributes lists only what the constructor does not set
 
-[tool.pytest.ini_options]
-addopts = "--doctest-modules"
-doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
+[tool.pytest]
+minversion = "9.0"
+testpaths = ["tests", "src"]  # the tests, and the doctests of the package
+addopts = [
+    "--doctest-modules",
+]
+doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
