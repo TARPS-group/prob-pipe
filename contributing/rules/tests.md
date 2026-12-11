@@ -46,7 +46,7 @@ Checked by: the correctness reviewer.
 
 ## Put the values and helpers of a test file before its tests
 
-In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs.
+In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs. As in a module of the package, a definition may leave this order only as far as code that runs while the file is imported requires: a module-level value that uses a helper class, for example, must come after that class.
 
 This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers), for three reasons:
 

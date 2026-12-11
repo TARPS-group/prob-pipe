@@ -192,7 +192,7 @@ Checked by: the design reviewer.
 
 In a module of the package, the imports and the module-level values must come first, then the public functions and classes, and then the private functions and classes. A reader opens a module to learn what it offers, and this order shows that first.
 
-Python allows this order because the body of a function looks up each name when the function runs, not when the module is imported. A public function may therefore call a private function defined below it. A name that the module uses while it is imported must be defined above that use. A private function or class may therefore come before the public ones only when the module uses it while it is imported: in a decorator, a base class, a parameter's default value, an annotation, or the value of a module-level constant.
+Python allows this order for most code. The body of a function looks up each name when the function is called, which for most functions is after the module is imported, so a public function may call a private function defined below it. Code that runs while the module is imported must instead come after each name that it uses. Examples of such code are a decorator and the functions it calls, a base class, a parameter's default value, an annotation, the body of a class, and a module-level value or statement. A definition may leave the order above only as far as such code requires: a module-level value that uses a class of the module, for example, must come after that class.
 
 Before:
 
