@@ -81,6 +81,10 @@ testpaths = ["tests", "src"]  # the tests, and the doctests of the package
 addopts = [
     "--import-mode=importlib",  # two test directories may each hold a test file of the same name
     "--doctest-modules",
+    "-m", "not slow",  # the tests marked slow run only when selected, with -m slow
 ]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
+markers = [
+    "slow: a test that needs longer than the time limit of each test; run with -m slow",
+]
 filterwarnings = ["error"]  # a warning raised during a test fails the test
