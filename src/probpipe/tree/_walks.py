@@ -367,10 +367,12 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
 
     The internal nodes of *x* are the instances of the node class of *x*, and
     every other node is a leaf. Canonical order is depth-first: each internal
-    node comes before the nodes below it, and its children come in the order
-    that its ``__tree_flatten__`` returns them. A node at several paths of *x* is
-    yielded once for each path. ``paths``, ``nodes``, ``items``, ``leaf_paths``,
-    ``leaves`` and ``leaf_items`` build their results from this generator.
+    node, then each of its children with the nodes below it, in the order of its
+    ``__tree_flatten__``. The same object can be the node at several paths of
+    *x*, as when two children of a node are the same object. It is then yielded
+    once for each of those paths. ``paths``, ``nodes``, ``items``,
+    ``leaf_paths``, ``leaves`` and ``leaf_items`` build their results from this
+    generator.
 
     Parameters
     ----------
@@ -398,19 +400,26 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
 
     Notes
     -----
-    The walk does not call itself, so the depth of *x* is not limited by
-    Python's recursion limit. Instead, it keeps a stack of pending steps, and
-    takes the step added last first. A step ``(path, node)`` enters a node: the
-    walk yields the node and, for an internal node, adds a step ``(None, node)``
-    that exits the node, and then a step for each child, in reverse order. So
-    the first child is entered first, and the exit step is taken only after
-    every node below the node is visited.
+    Canonical order is a pre-order, and the walk is the iterative form of a
+    pre-order traversal [1]_. In place of recursion, it keeps a stack of pending
+    steps and takes the step added last first, so the depth of *x* is not
+    limited by Python's recursion limit. A step ``(path, node)`` enters a node
+    and yields it. For an internal node, the walk then adds a step for each
+    child, in reverse order, so that the first child is entered first. [1]_
+    gives the traversal for a binary tree, which pushes the right child before
+    the left.
 
-    Between its enter and exit steps, an internal node is an ancestor of each
-    node visited. The enter step adds the node to ``ancestors``, and the exit
-    step removes it. ``ancestors`` maps the id of each ancestor to the length of
-    its path, which is a prefix of the path of the node being visited. A node
-    of *x* contains itself exactly when the walk enters an internal node that is
+    Unlike the standard traversal, the walk also adds a step ``(None, node)``
+    that exits an internal node, before the steps of its children. The exit step
+    is under them on the stack, so it is taken only after every node below the
+    node is visited. Between its enter and exit steps, an internal node is an
+    ancestor of each node visited.
+
+    The walk uses the ancestors to find a node that contains itself. The enter
+    step of an internal node adds it to ``ancestors``, and its exit step removes
+    it. ``ancestors`` maps the id of each ancestor to the length of its path,
+    which is a prefix of the path of the node being visited. A node of *x*
+    contains itself exactly when the walk enters an internal node that is
     already an ancestor, and the walk then raises ``ValueError``. While a node
     is in ``ancestors``, its exit step refers to it, so no other object can take
     its id.
@@ -421,6 +430,12 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     type, keyed by the id of the type rather than the type, because a metaclass
     can make two types equal. ``types_seen`` keeps each type alive, so that no
     other type can take its id.
+
+    References
+    ----------
+    .. [1] "Tree traversal", section "Pre-order implementation", Wikipedia,
+       revision of 10 December 2026.
+       https://en.wikipedia.org/w/index.php?title=Tree_traversal&oldid=1390746799#Pre-order_implementation
     """
     root_class = node_class(x)
     ancestors: dict[int, int] = {}
