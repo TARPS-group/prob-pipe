@@ -79,6 +79,7 @@ minversion = "9.0"
 strict = true  # an unknown marker or setting is an error, and a test marked xfail fails when it passes
 testpaths = ["tests", "src"]  # the tests, and the doctests of the package
 addopts = [
+    "--import-mode=importlib",  # two test directories may each hold a test file of the same name
     "--doctest-modules",
 ]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
