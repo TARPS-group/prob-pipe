@@ -27,7 +27,7 @@ uv run pytest -m slow   # the tests marked slow
 - A warning raised during a test fails the test.
 - In continuous integration (CI), each test has a time limit. A test that needs longer must be marked `slow`. It then runs only when selected, with a longer limit. The limits are checked only in CI, because the time a test takes depends on the machine.
 - Hypothesis generates the same number of inputs for each property test on a developer's machine as in CI. On a developer's machine, the inputs are random on each run, and Hypothesis saves each input that fails and runs it first on the next run. In CI, the inputs are the same on every run.
-- ProbPipe's Hypothesis profiles set no deadline on each input. A JAX function compiles on its first call, so the first input of a property test of a JAX function takes far longer than the others, and a deadline would fail the test.
+- The Hypothesis settings that ProbPipe sets for the whole suite, in `tests/conftest.py`, put no deadline on each input. A JAX function compiles on its first call, so the first input of a property test of a JAX function takes far longer than the others, and a deadline would fail the test.
 - CI fails when a branch of the package does not run in the tests of `tests/`. The examples in the docstrings do not count.
 
 `contributing/checks.md` gives the value of each of these settings, the code that the coverage check leaves out, and the file that configures each setting.
