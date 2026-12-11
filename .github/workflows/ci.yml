@@ -36,7 +36,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
       - run: uv run --with "pyright==${PYRIGHT_VERSION}" pyright
-      - run: uv run pytest
+      # The time limit of each test is checked in CI only, because the time a
+      # test takes depends on the machine (contributing/testing.md § How the
+      # suite is configured).
+      - name: tests not marked slow, each within 2 s
+        run: uv run pytest tests --fail-slow=2s --durations=10
+        timeout-minutes: 10
+      # pytest exits with code 5 when it collects no test, as when no test
+      # is marked slow or no docstring has an example. The steps for the
+      # slow tests and for the doctests pass on that code.
+      - name: tests marked slow, each within 30 s
+        run: uv run pytest tests -m slow --fail-slow=30s --durations=10 || test $? -eq 5
+        timeout-minutes: 30
+      - name: doctests
+        run: uv run pytest src || test $? -eq 5
+        timeout-minutes: 10
 
   docs:
     name: documentation build

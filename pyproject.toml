@@ -28,6 +28,7 @@ dev = [
   "pydoclint",
   "pyright",
   "pytest>=9",  # pytest 9 adds the strict setting and the [tool.pytest] table
+  "pytest-fail-slow",
   "ruff",
 ]
 docs = [
