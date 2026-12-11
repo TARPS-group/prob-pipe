@@ -1,6 +1,6 @@
 # Test rules
 
-These rules cover what a test checks, where it goes, the order of the code in a test file, how it is named, and how long it may take. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
+These rules cover what a test checks, where it goes, how it is named, how long it may take, and the order of the code in a test file. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked. The examples use the node classes `Box` and `Other` and the object `x` of `docs/design/trees.md` § Running example. The names of tests and helpers, and the error messages, are illustrative.
 
