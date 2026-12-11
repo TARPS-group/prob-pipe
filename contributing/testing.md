@@ -57,7 +57,9 @@ Only the tests, and a public module for testing such as `probpipe.testing`, may 
 
 ## How the suite is configured
 
-Every developer should run the whole suite on every change, so a slow test costs each developer on each run. CI must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A test marked `slow` must have a time limit too, a longer one. The limits must be checked only in CI, because the time a test takes depends on the machine, and CI runs every test on the same kind of machine. A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
+Every developer should run the whole suite on every change, so a slow test costs each developer on each run. CI must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A test marked `slow` must have a time limit too, a longer one. The limits must be checked only in CI, because the time a test takes depends on the machine, and CI runs every test on the same kind of machine.
+
+A Hypothesis profile must set the number of inputs that each property test generates. The number must be the same on a developer's machine and in CI, so that a test does the same work in both, and CI limits its time. On a developer's machine, Hypothesis must draw new random inputs on each run and save the inputs that fail. In CI, it must draw the same inputs on every run, so that a test gives the same result on every run. No profile may set a deadline on each input, because a JAX function compiles on its first call: the first input of a property test of a JAX function takes far longer than the rest.
 
 pytest must run in its strict mode, in which an unknown marker or setting is an error, and a test marked as expected to fail fails when it passes. A warning raised during a test must fail the test, because a warning that only prints is lost among the output of the other tests.
 
