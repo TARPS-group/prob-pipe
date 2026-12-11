@@ -209,21 +209,15 @@ Checked by: the prose reviewer.
 
 ## List the errors a caller can rely on
 
-The `Raises` section must list each error that a caller can rely on, whether the function's own body raises it or a function it calls raises it. It must not list an error that is raised only because an argument is not of its annotated type, such as a string passed where the annotation is a tuple. An error that the function raises on purpose when it checks an input requirement that the docstring states, such as a "must" in the description of a parameter, must be listed.
+`Raises` must list each error a caller can rely on, whether the function raises it or a function that it calls does. It must not list an error raised because an argument is not of its annotated type, even when the function checks the type itself. This follows the [Google Python Style Guide, § 3.8.3](https://google.github.io/styleguide/pyguide.html#doc-function-raises), which also leaves out an error for a broken input requirement; ProbPipe's rule does not. `Raises` must list an error raised on purpose for a broken input requirement that the docstring states, such as a "must" under `Parameters`.
 
-The rule on an argument of the wrong type follows the [Google Python Style Guide, § 3.8.3 Functions and Methods](https://google.github.io/styleguide/pyguide.html#doc-function-raises), which leaves out of `Raises:` each error raised when the caller violates the documented interface. ProbPipe applies that rule only to the type of an argument. An error raised for a broken input requirement that the docstring states is part of the function's contract, and the tests check it (`contributing/testing.md` § What a test checks), so it is listed.
-
-A caller reads `Raises` to learn which errors to handle. Which function contains the `raise` statement is an implementation detail, so an error raised by a private helper belongs in `Raises` as much as one raised in the body. An argument of the wrong type is different: the annotation already states what the caller must pass, so the caller fixes the call instead of handling the error.
-
-Before, a function that raises through a private helper, with the error in its description, and a function that lists an error for an argument of the wrong type:
+Before, for a function whose `ValueError` is raised by a private helper and whose `TypeError` is raised for a *path* that is not a tuple:
 
 ```text
-Return the paths of a tree, in canonical order.
+Return the node of *x* at *path*.
 
-Raises ``ValueError`` when a node of *x* contains itself.
-```
+Raises ``ValueError`` when a node on *path* has two equal labels.
 
-```text
 Raises
 ------
 TypeError
@@ -235,24 +229,17 @@ LookupError
 After:
 
 ```text
-Return the paths of a tree, in canonical order.
-
-...
+Return the node of *x* at *path*.
 
 Raises
 ------
 ValueError
-    If a node of *x* contains itself.
-```
-
-```text
-Raises
-------
+    If a node on *path* has two equal labels.
 LookupError
     If *path* is not a path of *x*.
 ```
 
-Checked by: the correctness reviewer. `pydoclint` does not check `Raises`, because it compares the section with the `raise` statements of the function's own body (`contributing/checks.md` § pydoclint).
+Checked by: the correctness reviewer. `pydoclint` does not check `Raises` (`contributing/checks.md` § pydoclint).
 
 ## Refer only to what a user can read
 
