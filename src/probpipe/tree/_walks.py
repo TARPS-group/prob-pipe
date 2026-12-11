@@ -306,11 +306,9 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
 def _walk(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
     """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order."""
     root_class = node_class(x)
-    # The paths of the internal nodes on the path to the node being visited,
-    # by the id of the node, to find a node that contains itself.
+    # The path of each internal node above the node being visited, keyed by its id.
     ancestors: dict[int, tuple[Hashable, ...]] = {}
-    # An entry (path, node) visits a node. An entry (None, node) leaves an
-    # internal node, after all its descendants are visited.
+    # (path, node) enters a node; (None, node) exits it once its descendants are visited.
     to_visit: list[tuple[tuple[Hashable, ...] | None, object]] = [((), x)]
     while to_visit:
         path, node = to_visit.pop()
