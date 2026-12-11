@@ -27,11 +27,13 @@ def node_at_path(x: object, path: tuple[Hashable, ...]) -> object:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node on *path* is missing, or returns
-        a result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node that *path* continues
+        past is missing, or returns a result of the wrong form or a label that
+        is not hashable. If the type of *x*, or of a node that *path*
+        continues past, is a subclass of two node classes.
     ValueError
-        If the ``__tree_flatten__`` of a node on *path* returns two equal
-        labels.
+        If the ``__tree_flatten__`` of an internal node that *path* continues
+        past returns two equal labels.
     LookupError
         If *path* is not a path of *x*: when it continues past a leaf, or when
         a node on it has no child with the next label.
@@ -95,11 +97,12 @@ def paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
@@ -140,11 +143,12 @@ def nodes(x: object) -> tuple[object, ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
@@ -188,11 +192,12 @@ def items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
@@ -236,11 +241,12 @@ def leaf_paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
@@ -281,11 +287,12 @@ def leaves(x: object) -> tuple[object, ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
@@ -326,11 +333,12 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     Raises
     ------
     TypeError
-        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
-        result of the wrong form or a label that is not hashable.
+        If the ``__tree_flatten__`` of an internal node of *x* is missing, or
+        returns a result of the wrong form or a label that is not hashable. If
+        the type of a node of *x* is a subclass of two node classes.
     ValueError
-        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
-        node of *x* returns two equal labels.
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of an
+        internal node of *x* returns two equal labels.
 
     Examples
     --------
