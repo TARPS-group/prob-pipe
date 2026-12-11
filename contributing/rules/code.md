@@ -208,9 +208,7 @@ Checked by: ruff's `ANN` rules for missing annotations of parameters and return 
 
 ## Annotate with `Any` only when no other type can express the value
 
-An annotation must not use `Any` when another type can express the value. A value that can be any Python object must be annotated with `object`. When one type depends on another, as the return type of a function can depend on the type of its argument, the dependence must be written with a type parameter. Where only `Any` can express a value, the line that holds it must end with `# noqa: ANN401` and a comment that gives the reason.
-
-pyright does not check how a value annotated with `Any` is used, so a mistake such as reading an attribute that the value may not have goes unreported. `object` also accepts every value, but pyright then reports each use that not every object supports, until the code checks the value's type, for example with `isinstance`. A type parameter keeps the type of a result tied to the type of an argument, so pyright knows the type of each call's result.
+An annotation must not use `Any` when another type can express the value. A value that can be any Python object must be annotated with `object`. When one type depends on another, the dependence must be written with a type parameter. Where only `Any` can express a value, the line that holds it must end with `# noqa: ANN401` and a comment that gives the reason.
 
 Before:
 
