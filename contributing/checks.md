@@ -17,7 +17,7 @@ The rule files named below are in `contributing/rules/`.
 | ruff lint, `PT` rules | the style of pytest tests, with a `match=` argument and a single statement in each `pytest.raises` and `pytest.warns` block | `tests.md` § Check an error by its type and its message | pre-commit, CI |
 | ruff lint, `TID251` rule | no file other than `tests/conftest.py` sets Hypothesis settings or the time limit of a test | `tests.md` § Keep each test fast | pre-commit, CI |
 | `numpydoc lint` | the sections, their order, the form of the summary, and an `Examples` section in each public function and class | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
-| `pydoclint` | the parameters, the return value, and the errors, against the code | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
+| `pydoclint` | the parameters and the return value, against the code | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
 | pyright | the annotations are correct | `code.md` § Annotate every function | CI |
 | pytest | the tests pass, with no warning, in strict mode | | CI |
 | pytest, on the doctests | every example runs | `docstrings.md` § Give each public function, class, and module a runnable example | CI |
@@ -70,7 +70,7 @@ These are the checks that matter most for the docstring templates:
 
 ## pydoclint
 
-`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order, and every exception that the body raises must be listed under `Raises`. Its settings are in the `[tool.pydoclint]` table of `pyproject.toml`. They make it expect the types in the signature and not in the docstring's parameter list, and the constructor's arguments in the class docstring. It does not compare a `Returns` section with the return annotation, so the prose reviewer checks that the section gives no type (`code.md` § Annotate every function).
+`pydoclint` compares each docstring with the function's signature and body: every parameter must be documented, in order. It does not check `Raises`, because it compares that section only with the `raise` statements of the function's own body, and `Raises` also lists errors raised by a function it calls (`docstrings.md` § List each error a function raises). Its settings are in the `[tool.pydoclint]` table of `pyproject.toml`. They make it expect the types in the signature and not in the docstring's parameter list, and the constructor's arguments in the class docstring. It does not compare a `Returns` section with the return annotation, so the prose reviewer checks that the section gives no type (`code.md` § Annotate every function).
 
 `pydoclint` skips a docstring that has only a summary, so a private function whose docstring has only a summary passes.
 
