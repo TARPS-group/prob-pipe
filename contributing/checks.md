@@ -119,7 +119,7 @@ Hypothesis's own default deadline fails a test when one input takes longer than 
 
 `coverage` measures which branches of the package run in the tests of `tests/`. Its settings are in the `[tool.coverage.run]` and `[tool.coverage.report]` tables of `pyproject.toml`. `coverage report` fails when a branch does not run (`fail_under = 100`). In CI, the tests not marked `slow` and the tests marked `slow` add to one measurement.
 
-`omit` leaves out the Hypothesis strategies, in `probpipe._testing.strategies`. Which branches of a strategy run depends on the inputs that Hypothesis draws, and those inputs are random on a developer's machine, so the coverage of a strategy could change from one run to the next. The rest of `probpipe._testing`, such as the node classes written for the tests, is measured.
+`omit` leaves out the Hypothesis strategies, in `probpipe._testing.strategies`. Which branches of a strategy run depends on the inputs that Hypothesis draws, and those inputs are random on a developer's machine, so the coverage of a strategy could change from one run to the next. The rest of `probpipe._testing` is measured.
 
 The doctests run in a separate step, without coverage, so code that only a doctest runs is reported as not covered. `exclude_also` excludes the lines that only a type checker reads: the block of `if TYPE_CHECKING:` and each function decorated with `@overload`. A line that no test can run must end with `# pragma: no cover`, followed by the reason.
 
