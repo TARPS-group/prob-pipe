@@ -294,12 +294,26 @@ Checked by: the correctness reviewer.
 
 ## Keep each test fast
 
-A test's inputs should be the smallest that check its contract. A test that needs longer than the time limit in the pytest settings must be marked `slow` (`contributing/testing.md` § How the suite is configured). A property test must not set its own number of inputs.
+A test's inputs should be the smallest that check its contract. A test that needs longer than the time limit of each test in CI, 2 s, must be marked `slow` (`contributing/testing.md` § How the suite is configured). A comment beside the marker must say why the test cannot be made faster. A test must not set its own Hypothesis settings, such as its number of inputs, or its own time limit.
 
-A slow test costs every developer on every run of the suite.
+A slow test costs every developer on every run of the suite. A test marked `slow` without a reason gives the next developer no way to tell whether it could be made faster.
 
 Before, a property test decorated with `@settings(max_examples=2000)`, on trees of up to 10,000 leaves.
 
 After, the same test without `@settings`, on trees of the default size of the strategy.
 
-Checked by: the correctness reviewer.
+Before, a test marked `slow` with no reason:
+
+```python
+@pytest.mark.slow
+def test_nuts_draws_have_the_mean_of_the_target():
+```
+
+After:
+
+```python
+@pytest.mark.slow  # the check of convergence needs 4 chains of 10,000 steps each
+def test_nuts_draws_have_the_mean_of_the_target():
+```
+
+Checked by: the time limits in CI, ruff's `TID251` rule for Hypothesis settings or a time limit set in a test, and the correctness reviewer for the size of the inputs and the reason beside each `slow` marker.
