@@ -5,7 +5,7 @@ Check that the change fits ProbPipe's design: that it uses existing code where i
 ## Read
 
 - the diff, and the pull request (PR) description, including its "Existing code used" and "New helpers" sections;
-- `docs/design/principles.md`, and the sections of `docs/design/` that the change concerns;
+- `docs/design/principles.md`, `docs/design/layers.md`, and the sections of `docs/design/` that the change concerns;
 - `contributing/rules/code.md`, `contributing/testing.md` § Shared test code, and `docs/glossary.md`;
 - the modules near the change.
 
