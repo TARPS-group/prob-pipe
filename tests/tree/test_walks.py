@@ -204,6 +204,11 @@ def test_a_walk_rejects_a_tree_with_infinitely_many_paths(
         walk(tree)
 
 
+def test_node_at_path_returns_the_node_in_a_tree_with_infinitely_many_paths() -> None:
+    loop = _box_that_contains_itself()
+    assert node_at_path(loop, ('a', 'a', 'a')) is loop
+
+
 @pytest.mark.parametrize(
     ('path', 'expected'),
     [
