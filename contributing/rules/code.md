@@ -1,6 +1,6 @@
 # Code rules
 
-These rules cover naming, helpers, imports, type annotations, and string quotes. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
+These rules cover naming, helpers, imports, the order of the code in a module, type annotations, and string quotes. All code must follow them, private code included. Names must also follow `contributing/rules/prose.md` § Use the project's existing terms.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked.
 
@@ -185,6 +185,45 @@ def _is_empirical(obj):
 ```
 
 After: move the check into a module in the lowest layer that may import both types, and import them at the top of that module.
+
+Checked by: the design reviewer.
+
+## Put the public interface of a module before its helpers
+
+In a module of the package, the imports and the module-level values must come first, then the public functions and classes, and then the private functions and classes.
+
+The exception to this rule is code that runs while the module is imported. Examples of such code are a decorator and the functions it calls, a base class, a parameter's 
+default value, an annotation, the body of a class, and a module-level value or statement.
+
+Before:
+
+```python
+def _node_classes_in(cls: type) -> tuple[type, ...]: ...
+
+
+def _refuse_node_class_in_mro(cls: type) -> None: ...
+
+
+def tree_node[C: type](cls: C) -> C: ...
+
+
+def node_class(x: object) -> type | None: ...
+```
+
+After:
+
+```python
+def tree_node[C: type](cls: C) -> C: ...
+
+
+def node_class(x: object) -> type | None: ...
+
+
+def _node_classes_in(cls: type) -> tuple[type, ...]: ...
+
+
+def _refuse_node_class_in_mro(cls: type) -> None: ...
+```
 
 Checked by: the design reviewer.
 

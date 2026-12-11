@@ -9,15 +9,20 @@ from probpipe._testing import Box, Other
 from probpipe._testing.strategies import box_trees, other_trees, trees
 from probpipe.tree import node_class
 
-# design: trees-node-class-requirements. Each test marked with a requirement
-# below checks that Box and Other meet it.
+# Each test marked with a requirement of trees-node-class-requirements checks
+# that Box and Other meet it, on instances that the strategies draw.
 
 _INSTANCES = st.one_of(box_trees(), other_trees())
 
 
-def _labels(y: Box | Other) -> tuple[str, ...]:
+def _child_labels(y: Box | Other) -> tuple[str, ...]:
     children, _ = y.__tree_flatten__()
     return tuple(label for label, _ in children)
+
+
+def _auxiliary_data(y: Box | Other) -> object:
+    _, auxiliary_data = y.__tree_flatten__()
+    return auxiliary_data
 
 
 def _assert_equivalence_with_equal_hashes(values: Sequence[object]) -> None:
@@ -33,58 +38,65 @@ def _assert_equivalence_with_equal_hashes(values: Sequence[object]) -> None:
                     assert a == c
 
 
+class _ConstructorCalled(Exception):
+    pass
+
+
 # design: trees-node-class-requirements, requirement 1
 @given(_INSTANCES)
 @example(Box('empty'))  # an instance with no children
-def test_the_labels_of_an_instance_are_distinct(y: Box | Other) -> None:
-    labels = _labels(y)
+def test_the_child_labels_of_an_instance_are_distinct(y: Box | Other) -> None:
+    labels = _child_labels(y)
     assert len(set(labels)) == len(labels)
 
 
 # design: trees-node-class-requirements, requirement 2
 @given(st.lists(_INSTANCES, min_size=1, max_size=3))
-def test_equality_of_auxiliary_data_and_of_labels_is_an_equivalence_with_equal_hashes(
+def test_equality_of_auxiliary_data_and_of_child_labels_is_an_equivalence_with_equal_hashes(
     ys: list[Box | Other],
 ) -> None:
-    _assert_equivalence_with_equal_hashes([y.__tree_flatten__()[1] for y in ys])
-    _assert_equivalence_with_equal_hashes([label for y in ys for label in _labels(y)])
+    _assert_equivalence_with_equal_hashes([_auxiliary_data(y) for y in ys])
+    _assert_equivalence_with_equal_hashes(
+        [label for y in ys for label in _child_labels(y)]
+    )
 
 
 # design: trees-node-class-requirements, requirement 3
 @given(_INSTANCES)
+@example(Box('empty'))  # an instance with no children
 def test_two_flattenings_of_an_instance_agree(y: Box | Other) -> None:
     first_children, first_auxiliary_data = y.__tree_flatten__()
     second_children, second_auxiliary_data = y.__tree_flatten__()
-    assert [label for label, _ in first_children] == [
-        label for label, _ in second_children
-    ]
-    assert all(
-        first is second
-        for (_, first), (_, second) in zip(first_children, second_children, strict=True)
-    )
+    for (first_label, first_child), (second_label, second_child) in zip(
+        first_children, second_children, strict=True
+    ):
+        assert first_label == second_label
+        assert first_child is second_child
     assert first_auxiliary_data == second_auxiliary_data
 
 
 # design: trees-node-class-requirements, requirement 4
+# The test has no @example, because an @example cannot supply the argument
+# that st.data() gives. box_trees() often draws a Box with no children.
 @given(_INSTANCES, st.data())
-def test_unflattening_with_new_children_keeps_the_class_labels_and_auxiliary_data(
+def test_unflattening_with_new_children_keeps_the_type_the_labels_and_the_auxiliary_data(
     y: Box | Other, data: st.DataObject
 ) -> None:
-    _, auxiliary_data = y.__tree_flatten__()
-    labels = _labels(y)
+    auxiliary_data = _auxiliary_data(y)
+    labels = _child_labels(y)
     new_children = data.draw(
         st.lists(trees(), min_size=len(labels), max_size=len(labels))
     )
     rebuilt = type(y).__tree_unflatten__(
         auxiliary_data, tuple(zip(labels, new_children, strict=True))
     )
-    rebuilt_children, rebuilt_auxiliary_data = rebuilt.__tree_flatten__()
     assert type(rebuilt) is type(y)
-    assert tuple(label for label, _ in rebuilt_children) == labels
-    assert all(
-        child is new_child
-        for (_, child), new_child in zip(rebuilt_children, new_children, strict=True)
-    )
+    rebuilt_children, rebuilt_auxiliary_data = rebuilt.__tree_flatten__()
+    for (rebuilt_label, rebuilt_child), label, new_child in zip(
+        rebuilt_children, labels, new_children, strict=True
+    ):
+        assert rebuilt_label == label
+        assert rebuilt_child is new_child
     assert rebuilt_auxiliary_data == auxiliary_data
 
 
@@ -96,22 +108,19 @@ def test_unflattening_the_flattening_of_an_instance_succeeds(y: Box | Other) -> 
     type(y).__tree_unflatten__(auxiliary_data, children)
 
 
-class _ConstructorCalled(Exception):
-    pass
-
-
-def _raise_constructor_called(self: object, *args: object, **kwargs: object) -> None:
-    raise _ConstructorCalled('the constructor was called')
-
-
 # design: trees-node-class-requirements, requirement 6
 @given(_INSTANCES)
+@example(Box('empty'))  # an instance with no children
 def test_unflattening_builds_the_instance_through_the_constructor(
     y: Box | Other,
 ) -> None:
     children, auxiliary_data = y.__tree_flatten__()
     with (
-        mock.patch.object(type(y), '__init__', _raise_constructor_called),
+        mock.patch.object(
+            type(y),
+            '__init__',
+            side_effect=_ConstructorCalled('the constructor was called'),
+        ),
         pytest.raises(_ConstructorCalled, match='the constructor was called'),
     ):
         type(y).__tree_unflatten__(auxiliary_data, children)
