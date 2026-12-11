@@ -38,8 +38,8 @@ be done carefully, with proper justification for the design decisions being chan
 ### Writing a section
 
 A section of the design is written in a Markdown file that Sphinx builds into a page of the documentation site. It must
-be listed, in the proper order, in the numbered list under § Sections and order and in the table of contents at
-the end of this file. Each separate Markdown file should 
+be listed, in the proper order, in the numbered list under § Sections and order and in the table of contents in
+[`index.md`](index.md). Each separate Markdown file should 
 correspond to a well-scoped abstraction or idea in the design. In some cases, it may make sense to add a sub-section
 to an existing file, rather than start a new one. This is again a judgement call that can be discussed with the 
 core development team.
@@ -101,12 +101,3 @@ The sections, in order:
 2. [Notation](notation.md)
 3. [Package Layers](layers.md)
 4. [Trees](trees.md)
-
-```{toctree}
-:hidden:
-
-principles
-notation
-layers
-trees
-```
