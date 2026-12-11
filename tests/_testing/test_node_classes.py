@@ -12,7 +12,7 @@ from probpipe.tree import node_class
 # Each test marked with a requirement of trees-node-class-requirements checks
 # that Box and Other meet it, on instances that the strategies draw.
 
-_INSTANCES = st.one_of(box_trees(), other_trees())
+_INSTANCES_OF_BOX_OR_OTHER = st.one_of(box_trees(), other_trees())
 
 
 def _child_labels(y: Box | Other) -> tuple[str, ...]:
@@ -43,7 +43,7 @@ class _ConstructorCalled(Exception):
 
 
 # design: trees-node-class-requirements, requirement 1
-@given(_INSTANCES)
+@given(_INSTANCES_OF_BOX_OR_OTHER)
 @example(Box('empty'))  # an instance with no children
 def test_the_child_labels_of_an_instance_are_distinct(y: Box | Other) -> None:
     labels = _child_labels(y)
@@ -51,7 +51,7 @@ def test_the_child_labels_of_an_instance_are_distinct(y: Box | Other) -> None:
 
 
 # design: trees-node-class-requirements, requirement 2
-@given(st.lists(_INSTANCES, min_size=1, max_size=3))
+@given(st.lists(_INSTANCES_OF_BOX_OR_OTHER, min_size=1, max_size=3))
 def test_equality_of_auxiliary_data_and_of_child_labels_is_an_equivalence_with_equal_hashes(
     ys: list[Box | Other],
 ) -> None:
@@ -62,7 +62,7 @@ def test_equality_of_auxiliary_data_and_of_child_labels_is_an_equivalence_with_e
 
 
 # design: trees-node-class-requirements, requirement 3
-@given(_INSTANCES)
+@given(_INSTANCES_OF_BOX_OR_OTHER)
 @example(Box('empty'))  # an instance with no children
 def test_two_flattenings_of_an_instance_agree(y: Box | Other) -> None:
     first_children, first_auxiliary_data = y.__tree_flatten__()
@@ -78,7 +78,7 @@ def test_two_flattenings_of_an_instance_agree(y: Box | Other) -> None:
 # design: trees-node-class-requirements, requirement 4
 # The test has no @example, because an @example cannot supply the argument
 # that st.data() gives. box_trees() often draws a Box with no children.
-@given(_INSTANCES, st.data())
+@given(_INSTANCES_OF_BOX_OR_OTHER, st.data())
 def test_unflattening_with_new_children_keeps_the_type_the_labels_and_the_auxiliary_data(
     y: Box | Other, data: st.DataObject
 ) -> None:
@@ -101,7 +101,7 @@ def test_unflattening_with_new_children_keeps_the_type_the_labels_and_the_auxili
 
 
 # design: trees-node-class-requirements, requirement 5
-@given(_INSTANCES)
+@given(_INSTANCES_OF_BOX_OR_OTHER)
 @example(Box('empty'))  # an instance with no children
 def test_unflattening_the_flattening_of_an_instance_succeeds(y: Box | Other) -> None:
     children, auxiliary_data = y.__tree_flatten__()
@@ -109,7 +109,7 @@ def test_unflattening_the_flattening_of_an_instance_succeeds(y: Box | Other) -> 
 
 
 # design: trees-node-class-requirements, requirement 6
-@given(_INSTANCES)
+@given(_INSTANCES_OF_BOX_OR_OTHER)
 @example(Box('empty'))  # an instance with no children
 def test_unflattening_builds_the_instance_through_the_constructor(
     y: Box | Other,
@@ -126,7 +126,7 @@ def test_unflattening_builds_the_instance_through_the_constructor(
         type(y).__tree_unflatten__(auxiliary_data, children)
 
 
-@given(_INSTANCES)
+@given(_INSTANCES_OF_BOX_OR_OTHER)
 def test_the_node_class_of_an_instance_is_its_class(y: Box | Other) -> None:
     assert node_class(y) is type(y)
 
