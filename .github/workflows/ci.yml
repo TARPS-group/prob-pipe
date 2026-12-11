@@ -40,14 +40,19 @@ jobs:
       # test takes depends on the machine (contributing/testing.md § How the
       # suite is configured).
       - name: tests not marked slow, each within 2 s
-        run: uv run pytest tests --fail-slow=2s --durations=10
+        run: uv run coverage run -m pytest tests --fail-slow=2s --durations=10
         timeout-minutes: 10
       # pytest exits with code 5 when it collects no test, as when no test
       # is marked slow or no docstring has an example. The steps for the
       # slow tests and for the doctests pass on that code.
       - name: tests marked slow, each within 30 s
-        run: uv run pytest tests -m slow --fail-slow=30s --durations=10 || test $? -eq 5
+        run: uv run coverage run --append -m pytest tests -m slow --fail-slow=30s --durations=10 || test $? -eq 5
         timeout-minutes: 30
+      # The coverage of the doctests is not measured, because a doctest does
+      # not replace a test in tests/ (contributing/rules/tests.md § Test each
+      # contract in `tests/`, even when a doctest shows it).
+      - name: branch coverage of the package by the tests in tests/
+        run: uv run coverage report
       - name: doctests
         run: uv run pytest src || test $? -eq 5
         timeout-minutes: 10

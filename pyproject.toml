@@ -22,6 +22,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "coverage",
   "hypothesis",
   "numpydoc",
   "pre-commit",
@@ -89,3 +90,16 @@ markers = [
     "slow: a test that needs longer than the time limit of each test; run with -m slow",
 ]
 filterwarnings = ["error"]  # a warning raised during a test fails the test
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["probpipe"]
+
+[tool.coverage.report]
+fail_under = 100  # every branch of the package runs in the tests of tests/
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",  # imports for the type checker only
+    "@overload",          # signatures for the type checker only
+]
