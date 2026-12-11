@@ -1,0 +1,195 @@
+"""Node classes, and the node class of an object."""
+
+import weakref
+
+# Weak sets, so that recording a class does not keep it alive.
+_node_classes: weakref.WeakSet[type] = weakref.WeakSet()
+# The classes whose creation failed because each would be a subclass of two
+# node classes. Such a class stays among the subclasses of its bases until it
+# is garbage collected, for example while a traceback refers to it.
+_refused_classes: weakref.WeakSet[type] = weakref.WeakSet()
+
+
+def tree_node[C: type](cls: C) -> C:
+    """Make a class a node class.
+
+    The internal nodes of a tree are its nodes that are instances of the
+    node class of its root, and every other node is a leaf. An instance of a
+    subclass of a node class is also an instance of that node class. No class
+    may be a subclass of two node classes: after this call, creating such a
+    class raises an error.
+
+    Use ``tree_node`` as a class decorator.
+
+    Parameters
+    ----------
+    cls
+        The class to make a node class. It must not be a subclass of a node
+        class, and no existing subclass of it may be a subclass of a node
+        class.
+
+    Returns
+    -------
+    cls
+        The same class, now a node class.
+
+    Raises
+    ------
+    TypeError
+        If *cls* is not a class, if it is already a node class or a subclass
+        of one, if one of its existing subclasses is a subclass of a node
+        class, or if its attributes cannot be set, as for a built-in class
+        such as ``int``.
+
+    See Also
+    --------
+    node_class : The node class that an object is an instance of.
+
+    Examples
+    --------
+    >>> from probpipe.tree import node_class, tree_node
+    >>> @tree_node
+    ... class Box:
+    ...     pass
+    >>> class LabeledBox(Box):
+    ...     pass
+    >>> node_class(LabeledBox()) is Box
+    True
+    """
+    if not isinstance(cls, type):
+        raise TypeError(f'tree_node must decorate a class, got {type(cls).__name__}')
+    _refuse_node_class_in_mro(cls)
+    _refuse_node_class_in_subclasses(cls)
+    _install_subclass_check(cls)
+    _node_classes.add(cls)
+    return cls
+
+
+def node_class(x: object) -> type | None:
+    """Return the node class that an object is an instance of.
+
+    An object is an instance of a node class when its class is a subclass of
+    that node class. The result depends only on ``type(x)``, so it can differ
+    from ``isinstance``: a ``__class__`` attribute of the object, or a class
+    registered as a virtual subclass of an abstract base class, does not
+    change it.
+
+    Parameters
+    ----------
+    x
+        Any object.
+
+    Returns
+    -------
+    node class
+        The node class of which ``type(x)`` is a subclass, or ``None`` when
+        there is none.
+
+    Raises
+    ------
+    TypeError
+        If ``type(x)`` is a subclass of two node classes. Creating such a
+        class raises an error, so this error is raised only for a class
+        created without that check: when a base of ``type(x)`` that comes
+        before both node classes in the method resolution order of
+        ``type(x)`` defines ``__init_subclass__`` without calling
+        ``super().__init_subclass__``, or when ``__bases__`` of a class is
+        assigned.
+
+    See Also
+    --------
+    tree_node : Make a class a node class.
+
+    Examples
+    --------
+    >>> from probpipe.tree import node_class, tree_node
+    >>> @tree_node
+    ... class Box:
+    ...     pass
+    >>> node_class(Box()) is Box
+    True
+    >>> node_class(1.0) is None
+    True
+    """
+    node_classes = _node_classes_in(type(x))
+    if len(node_classes) > 1:
+        raise TypeError(
+            f'cannot find the node class of an object of type {type(x).__name__}: '
+            f'{type(x).__name__} is a subclass of two node classes, '
+            f'{node_classes[0].__name__} and {node_classes[1].__name__}'
+        )
+    return node_classes[0] if node_classes else None
+
+
+def _node_classes_in(cls: type) -> tuple[type, ...]:
+    """Return the node classes in the method resolution order (MRO) of *cls*, in that order."""
+    return tuple(base for base in cls.__mro__ if base in _node_classes)
+
+
+def _refuse_node_class_in_mro(cls: type) -> None:
+    """Raise when *cls* is already a node class or a subclass of one."""
+    node_classes = _node_classes_in(cls)
+    if not node_classes:
+        return
+    if node_classes[0] is cls:
+        raise TypeError(
+            f'cannot make {cls.__name__} a node class: it is already a node class'
+        )
+    raise TypeError(
+        f'cannot make {cls.__name__} a node class: it is a subclass of the '
+        f'node class {node_classes[0].__name__}'
+    )
+
+
+def _refuse_node_class_in_subclasses(cls: type) -> None:
+    """Raise when an existing subclass of *cls* is a subclass of a node class."""
+    subclasses = type.__subclasses__(cls)
+    while subclasses:
+        subclass = subclasses.pop()
+        if subclass in _refused_classes:
+            continue
+        node_classes = _node_classes_in(subclass)
+        if node_classes and node_classes[0] is subclass:
+            raise TypeError(
+                f'cannot make {cls.__name__} a node class: its subclass '
+                f'{subclass.__name__} is already a node class'
+            )
+        if node_classes:
+            raise TypeError(
+                f'cannot make {cls.__name__} a node class: its subclass '
+                f'{subclass.__name__} is a subclass of the node class {node_classes[0].__name__}'
+            )
+        subclasses.extend(type.__subclasses__(subclass))
+
+
+def _install_subclass_check(cls: type) -> None:
+    """Make creating a subclass of *cls* raise when it would have two node classes.
+
+    The check runs in the ``__init_subclass__`` hook of *cls*, before the
+    hook that *cls* defines, or before the hook of the next class in the MRO
+    when *cls* defines none.
+    """
+    own_hook: classmethod[type, ..., None] | None = cls.__dict__.get(
+        '__init_subclass__'
+    )
+
+    def _init_subclass(subclass: type, /, **kwargs: object) -> None:
+        node_classes = _node_classes_in(subclass)
+        if len(node_classes) > 1:
+            _refused_classes.add(subclass)
+            raise TypeError(
+                f'cannot create the class {subclass.__name__}: it would be a subclass '
+                f'of two node classes, {node_classes[0].__name__} and {node_classes[1].__name__}'
+            )
+        if own_hook is not None:
+            own_hook.__func__(subclass, **kwargs)
+        else:
+            super(cls, subclass).__init_subclass__(**kwargs)
+
+    try:
+        type.__setattr__(cls, '__init_subclass__', classmethod(_init_subclass))
+    except TypeError:
+        raise TypeError(
+            f'cannot make {cls.__name__} a node class: the attributes of '
+            f'{cls.__name__} cannot be set. Decorate a subclass of {cls.__name__} instead'
+        ) from None
