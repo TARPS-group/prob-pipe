@@ -1,6 +1,6 @@
 # Test rules
 
-These rules cover what a test checks, where it goes, how it is named, and how long it may take. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
+These rules cover what a test checks, where it goes, how it is named, how long it may take, and the order of the code in a test file. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked. The examples use the node classes `Box` and `Other` and the object `x` of `docs/design/trees.md` § Running example. The names of tests and helpers, and the error messages, are illustrative.
 
@@ -43,6 +43,48 @@ Before, every test of `probpipe.tree` in one file, `tests/test_tree.py`, as meth
 After, plain functions in `tests/tree/test_node_classes.py`, `tests/tree/test_walks.py`, and `tests/tree/test_structure.py`.
 
 Checked by: the correctness reviewer.
+
+## Put the values and helpers of a test file before its tests
+
+In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs. A definition may leave this order only as far as code that runs while the file is imported requires. For example, a module-level value that uses a helper class must come after that class.
+
+This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers).
+
+Before, an order that fails when pytest imports the file, because `_INSTANCES` is not yet defined when `@given` runs:
+
+```python
+@given(_INSTANCES)
+def test_tree_flatten_returns_distinct_child_labels(y):
+    labels = _child_labels(y)
+    assert len(set(labels)) == len(labels)
+
+
+def _child_labels(y):
+    children, _ = y.__tree_flatten__()
+    return tuple(label for label, _ in children)
+
+
+_INSTANCES = st.one_of(box_trees(), other_trees())
+```
+
+After:
+
+```python
+_INSTANCES = st.one_of(box_trees(), other_trees())
+
+
+def _child_labels(y):
+    children, _ = y.__tree_flatten__()
+    return tuple(label for label, _ in children)
+
+
+@given(_INSTANCES)
+def test_tree_flatten_returns_distinct_child_labels(y):
+    labels = _child_labels(y)
+    assert len(set(labels)) == len(labels)
+```
+
+Checked by: the design reviewer.
 
 ## Test one contract in each test, and name the test for it
 

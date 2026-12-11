@@ -52,7 +52,7 @@ git branch -D <branch>                     # delete the branch of a merged or cl
 | Planning a pull request | `contributing/roles/plan.md` |
 | Writing code, tests, docstrings, and error messages | `contributing/roles/build.md` |
 | Reviewing a change | `contributing/reviewers/` |
-| Names, helpers, layers, type annotations, and string quotes | `contributing/rules/code.md` |
+| Names, helpers, layers, the order of the code in a module, type annotations, and string quotes | `contributing/rules/code.md` |
 | Docstrings | `contributing/rules/docstrings.md` |
 | Error and warning messages | `contributing/rules/error-messages.md` |
 | How ProbPipe is tested, and why | `contributing/testing.md` |
