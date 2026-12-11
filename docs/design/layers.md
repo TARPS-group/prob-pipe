@@ -18,9 +18,9 @@ subpackages in the same way.
 
 The following table is ordered starting from the lowest layer.
 
-| Layer | Contains | Design |
-|---|---|---|
-| `probpipe.tree` | Trees | [Trees](trees.md) |
+| Package | Design |
+|---|---|
+| `probpipe.tree` | [Trees](trees.md) |
 
 A new layer must be added to this table at the proper level before the first code implementing that layer is merged.
 
