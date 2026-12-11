@@ -99,6 +99,7 @@ The sections, in order:
 1. [Design principles](principles.md)
 2. [Notation](notation.md)
 3. [Trees](trees.md)
+4. [Layers](layers.md)
 
 ```{toctree}
 :hidden:
@@ -106,4 +107,5 @@ The sections, in order:
 principles
 notation
 trees
+layers
 ```
