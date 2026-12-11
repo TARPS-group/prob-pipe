@@ -206,6 +206,26 @@ def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
 
 Checked by: ruff's `ANN` rules for missing annotations of parameters and return types, pyright for whether the annotations are correct, and the prose reviewer for attribute annotations and for types repeated in a docstring.
 
+## Annotate with `Any` only when no other type can express the value
+
+An annotation must not use `Any` when another type can express the value. A value that can be any Python object must be annotated with `object`. When one type depends on another, the dependence must be written with a type parameter. Where only `Any` can express a value, the line that holds it must end with `# noqa: ANN401` and a comment that gives the reason.
+
+Before:
+
+```python
+def node_at_path(x: Any, path: tuple[Any, ...]) -> Any: ...
+def first(values: Sequence[Any]) -> Any: ...
+```
+
+After:
+
+```python
+def node_at_path(x: object, path: tuple[Hashable, ...]) -> object: ...
+def first[T](values: Sequence[T]) -> T: ...
+```
+
+Checked by: ruff's `ANN401` rule, which reports each `Any` in an annotation, and the design reviewer for whether `object` or a type parameter could replace an `Any` that a `noqa` comment allows.
+
 ## Quote strings with single quotes
 
 A Python string must be written in single quotes, or in double quotes when that needs fewer backslashes than single quotes would. A docstring, and any other triple-quoted string outside a docstring, must be written in triple double quotes. A triple-quoted string in a docstring's code example must be written in triple single quotes, because triple double quotes would end the docstring. Python code examples in docstrings and in Markdown files must follow the same rule. Python writes the repr of a string, which a doctest shows as its output, in single quotes when the string contains none, so a doctest's input then matches its output.
