@@ -365,26 +365,38 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
 def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
     """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order.
 
-    The walk keeps a stack of pending steps instead of calling itself, so the
-    depth of *x* is not limited by Python's recursion limit. A step
-    ``(path, node)`` enters a node and yields it. For an internal node, the walk
-    then pushes a step ``(None, node)``, which exits the node, and then a step
-    for each child that ``__tree_flatten__`` returns, in reverse order, so that
-    the first child is entered first. The exit step is taken only after every
-    node below the node is visited.
+    Canonical order is depth-first: each internal node comes before the nodes
+    below it, and its children come in the order that its ``__tree_flatten__``
+    returns them. A node at several paths of *x* is yielded once for each path.
+    The internal nodes of *x* are the instances of the node class of *x*, and
+    every other node is a leaf. The six walks build their results from this
+    generator, and raise the errors it raises: ``ValueError`` when a node of *x*
+    contains itself, and the errors of ``node_class`` and ``_flatten_node``.
 
-    The internal nodes entered and not yet exited are the ancestors of the node
-    being visited. ``ancestors`` maps the id of each to the length of its path,
-    which is a prefix of the path being visited. A node that is already an
-    ancestor contains itself, so the walk raises ``ValueError``. The exit step of
-    each ancestor refers to it, so no other object can take its id while it is
-    in ``ancestors``.
+    Notes
+    -----
+    The walk does not call itself, so the depth of *x* is not limited by
+    Python's recursion limit. Instead, it keeps a stack of pending steps, and
+    takes the step added last first. A step ``(path, node)`` enters a node: the
+    walk yields the node and, for an internal node, adds a step ``(None, node)``
+    that exits the node, and then a step for each child, in reverse order. So
+    the first child is entered first, and the exit step is taken only after
+    every node below the node is visited.
 
-    Within one walk, whether a node is a leaf depends only on its type, so it is
-    decided once for each type. ``is_leaf_by_type_id`` holds the answer for each
-    type, keyed by the id of the type rather than the type, because a metaclass
-    can make two types equal. ``types_seen`` keeps each type alive, so that no
-    other type can take its id.
+    Between its enter and exit steps, an internal node is an ancestor of each
+    node visited. ``ancestors`` maps the id of each ancestor to the length of its
+    path; its path is the prefix of that length of the path being visited. A
+    node of *x* contains itself exactly when the walk enters an internal node
+    that is already an ancestor, and the walk then raises ``ValueError``. While
+    a node is in ``ancestors``, its exit step refers to it, so no other object
+    can take its id.
+
+    Within one walk, the node class of *x* is fixed, so whether a node is a leaf
+    depends only on its type. The walk therefore calls ``node_class`` once for
+    each type, not once for each node. ``is_leaf_by_type_id`` holds the answer
+    for each type, keyed by the id of the type rather than the type, because a
+    metaclass can make two types equal. ``types_seen`` keeps each type alive, so
+    that no other type can take its id.
     """
     root_class = node_class(x)
     ancestors: dict[int, int] = {}
