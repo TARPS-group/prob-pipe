@@ -81,6 +81,9 @@ exclude = [
     '\._[^_]\w*$',   # private functions, classes, and methods
     '\.__init__$',   # constructors, documented in the class docstring
 ]
+exclude_files = [
+    '^src/probpipe/_testing/',  # the test code, which is not documented
+]
 
 [tool.pydoclint]
 style = "numpy"
