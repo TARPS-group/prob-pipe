@@ -48,11 +48,135 @@ class ClaimsToBeABox:
         return Box
 
 
-def test_tree_node_returns_the_class_it_decorates() -> None:
+class AllClassesEqual(type):
+    """A metaclass whose classes all compare equal and have one hash."""
+
+    def __eq__(cls, other: object) -> bool:
+        return isinstance(other, AllClassesEqual)
+
+    def __hash__(cls) -> int:
+        return 0
+
+
+class UnhashableClasses(type):
+    """A metaclass whose classes are not hashable."""
+
+    __hash__ = None  # pyright: ignore[reportAssignmentType]  # makes hash() of a class raise
+
+
+@tree_node
+class EqualNode(metaclass=AllClassesEqual):
+    pass
+
+
+class EqualNodeChild(EqualNode):
+    pass
+
+
+class EqualPlain(metaclass=AllClassesEqual):
+    pass
+
+
+@tree_node
+class UnhashableNode(metaclass=UnhashableClasses):
+    pass
+
+
+class UnhashableNodeChild(UnhashableNode):
+    pass
+
+
+class UnhashablePlain(metaclass=UnhashableClasses):
+    pass
+
+
+def _plain_class() -> type:
     class Plain:
         pass
 
-    assert tree_node(Plain) is Plain
+    return Plain
+
+
+def _class_equal_to_a_node_class() -> type:
+    class Plain(metaclass=AllClassesEqual):
+        pass
+
+    return Plain
+
+
+def _unhashable_class() -> type:
+    class Plain(metaclass=UnhashableClasses):
+        pass
+
+    return Plain
+
+
+def _base_of_a_class_equal_to_a_node_class() -> type:
+    class Base:
+        pass
+
+    class Derived(Base, metaclass=AllClassesEqual):
+        pass
+
+    return Base
+
+
+def _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> type:
+    class Derived(EqualNode):
+        pass
+
+    return Derived
+
+
+def _subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
+    class Derived(UnhashableNode):
+        pass
+
+    return Derived
+
+
+def _base_of_a_subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> (
+    type
+):
+    class Base:
+        pass
+
+    class Mixed(Base, EqualNode):
+        pass
+
+    return Base
+
+
+def _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
+    class Base:
+        pass
+
+    class Mixed(Base, UnhashableNode):
+        pass
+
+    return Base
+
+
+@pytest.mark.parametrize(
+    'make_class',
+    [
+        pytest.param(_plain_class, id='plain-class'),
+        pytest.param(
+            _class_equal_to_a_node_class,
+            id='metaclass-makes-it-equal-to-a-node-class',
+        ),
+        pytest.param(_unhashable_class, id='metaclass-makes-it-unhashable'),
+        pytest.param(
+            _base_of_a_class_equal_to_a_node_class,
+            id='subclass-whose-metaclass-makes-it-equal-to-a-node-class',
+        ),
+    ],
+)
+def test_tree_node_returns_the_class_it_decorates(
+    make_class: Callable[[], type],
+) -> None:
+    cls = make_class()
+    assert tree_node(cls) is cls
 
 
 @pytest.mark.parametrize(
@@ -64,6 +188,26 @@ def test_tree_node_returns_the_class_it_decorates() -> None:
             LabeledBoxWithTag(), Box, id='instance-of-a-subclass-of-a-subclass'
         ),
         pytest.param(Other(), Other, id='instance-of-another-node-class'),
+        pytest.param(
+            EqualNode(),
+            EqualNode,
+            id='metaclass-makes-all-classes-equal-instance-of-the-node-class',
+        ),
+        pytest.param(
+            EqualNodeChild(),
+            EqualNode,
+            id='metaclass-makes-all-classes-equal-instance-of-a-subclass',
+        ),
+        pytest.param(
+            UnhashableNode(),
+            UnhashableNode,
+            id='unhashable-metaclass-instance-of-the-node-class',
+        ),
+        pytest.param(
+            UnhashableNodeChild(),
+            UnhashableNode,
+            id='unhashable-metaclass-instance-of-a-subclass',
+        ),
     ],
 )
 def test_node_class_returns_the_node_class_of_the_type_of_an_object(
@@ -83,6 +227,10 @@ def test_node_class_returns_the_node_class_of_the_type_of_an_object(
         pytest.param(
             ClaimsToBeABox(), id='dunder-class-property-that-names-a-node-class'
         ),
+        pytest.param(
+            EqualPlain(), id='metaclass-makes-its-class-equal-to-a-node-class'
+        ),
+        pytest.param(UnhashablePlain(), id='unhashable-metaclass'),
     ],
 )
 def test_node_class_returns_none_when_the_type_of_an_object_has_no_node_class(
@@ -182,6 +330,26 @@ def _base_of_a_subclass_of_another_node_class() -> type:
             'cannot make Base a node class: its subclass Mixed is a subclass of the node class Other',
             id='base-of-a-subclass-of-another-node-class',
         ),
+        pytest.param(
+            _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal,
+            'cannot make Derived a node class: it is a subclass of the node class EqualNode',
+            id='subclass-of-a-node-class-whose-metaclass-makes-all-classes-equal',
+        ),
+        pytest.param(
+            _subclass_of_a_node_class_with_an_unhashable_metaclass,
+            'cannot make Derived a node class: it is a subclass of the node class UnhashableNode',
+            id='subclass-of-a-node-class-with-an-unhashable-metaclass',
+        ),
+        pytest.param(
+            _base_of_a_subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal,
+            'cannot make Base a node class: its subclass Mixed is a subclass of the node class EqualNode',
+            id='base-of-a-subclass-of-a-node-class-whose-metaclass-makes-all-classes-equal',
+        ),
+        pytest.param(
+            _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass,
+            'cannot make Base a node class: its subclass Mixed is a subclass of the node class UnhashableNode',
+            id='base-of-a-subclass-of-a-node-class-with-an-unhashable-metaclass',
+        ),
     ],
 )
 def test_tree_node_rejects_a_class_that_is_or_has_a_subclass_of_a_node_class(
@@ -203,6 +371,26 @@ def test_tree_node_ignores_a_subclass_whose_creation_failed() -> None:
     assert tree_node(Base) is Base
 
 
+def test_tree_node_ignores_only_the_subclasses_whose_creation_failed() -> None:
+    class Base:
+        pass
+
+    refusal = pytest.raises(TypeError, match='would be a subclass of two node classes')
+    with refusal:
+        type('Both', (EqualNode, Other), {})
+
+    # Mixed compares equal to the failed class, which refusal keeps alive.
+    class Mixed(Base, EqualNode):
+        pass
+
+    with pytest.raises(
+        TypeError,
+        match='cannot make Base a node class: its subclass Mixed is a subclass of '
+        'the node class EqualNode',
+    ):
+        tree_node(Base)
+
+
 def test_tree_node_rejects_an_object_that_is_not_a_class() -> None:
     def function() -> None:
         pass
@@ -222,19 +410,34 @@ def test_tree_node_rejects_a_class_whose_attributes_cannot_be_set() -> None:
 
 
 @pytest.mark.parametrize(
-    'bases',
+    ('bases', 'node_classes'),
     [
-        pytest.param((Box, Other), id='two-node-classes'),
-        pytest.param((LabeledBox, Other), id='a-subclass-and-a-node-class'),
-        pytest.param((Other, LabeledBox), id='a-node-class-and-a-subclass'),
+        pytest.param((Box, Other), 'Box and Other', id='two-node-classes'),
+        pytest.param(
+            (LabeledBox, Other), 'Box and Other', id='a-subclass-and-a-node-class'
+        ),
+        pytest.param(
+            (Other, LabeledBox), 'Other and Box', id='a-node-class-and-a-subclass'
+        ),
+        pytest.param(
+            (EqualNode, Other),
+            'EqualNode and Other',
+            id='a-node-class-whose-metaclass-makes-all-classes-equal',
+        ),
+        pytest.param(
+            (UnhashableNode, Other),
+            'UnhashableNode and Other',
+            id='a-node-class-with-an-unhashable-metaclass',
+        ),
     ],
 )
 def test_tree_node_makes_creating_a_subclass_of_two_node_classes_fail(
-    bases: tuple[type, ...],
+    bases: tuple[type, ...], node_classes: str
 ) -> None:
     with pytest.raises(
         TypeError,
-        match='cannot create the class Both: it would be a subclass of two node classes',
+        match='cannot create the class Both: it would be a subclass of two node '
+        f'classes, {node_classes}',
     ):
         type('Both', bases, {})
 
