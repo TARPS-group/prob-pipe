@@ -1,6 +1,6 @@
 # Test rules
 
-These rules cover what a test checks, where it goes, how it is named, and how long it may take. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
+These rules cover what a test checks, where it goes, the order of the code in a test file, how it is named, and how long it may take. `contributing/testing.md` explains what the tests are for and how they are organized. Test code must also follow `contributing/rules/code.md`.
 
 Each rule states the requirement and its justification, gives an example, and describes how it is checked. The examples use the node classes `Box` and `Other` and the object `x` of `docs/design/trees.md` § Running example. The names of tests and helpers, and the error messages, are illustrative.
 
@@ -50,15 +50,15 @@ In a test file, the imports must come first, then the module-level values, then 
 
 This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers), for three reasons:
 
-- pytest runs the decorators of a test, and the arguments of `pytest.mark.parametrize`, when it imports the file. Every value that they use, such as the strategy in `@given(_INSTANCES)` or a helper passed in a `pytest.param`, must therefore be defined above the test. When everything that a test uses is defined above it, every test meets this requirement.
-- A test file has no public interface. A developer opens it from the name of a failing test, or to check whether a contract is tested, and then reads the tests, which this order keeps together at the end of the file.
-- pytest suites commonly put the fixtures and strategies of a file at its top, and the shared ones in `conftest.py`.
+- Python runs the decorators of a test, and the arguments of `pytest.mark.parametrize`, when pytest imports the file. Every value that they use, such as the strategy in `@given(_INSTANCES)` or a helper passed in a `pytest.param`, must therefore be defined above the test. With every value and helper above the tests, every test meets this requirement, and nobody has to check which names each decorator uses.
+- A test file has no public interface, so nothing needs to come before its tests. A developer opens the file from the name of a failing test, or to check whether a contract is tested, and finds the tests together after the helpers.
+- pytest suites commonly put the fixtures and strategies of a file at its top.
 
 Before, an order that fails when pytest imports the file, because `_INSTANCES` is not yet defined when `@given` runs:
 
 ```python
 @given(_INSTANCES)
-def test_the_child_labels_of_an_instance_are_distinct(y):
+def test_tree_flatten_returns_distinct_child_labels(y):
     labels = _child_labels(y)
     assert len(set(labels)) == len(labels)
 
@@ -83,7 +83,7 @@ def _child_labels(y):
 
 
 @given(_INSTANCES)
-def test_the_child_labels_of_an_instance_are_distinct(y):
+def test_tree_flatten_returns_distinct_child_labels(y):
     labels = _child_labels(y)
     assert len(set(labels)) == len(labels)
 ```
