@@ -89,11 +89,8 @@ The boxes within one page share one counter, meaning they are numbered like: Def
 
 ### Sections and order
 
-Three sections introduce the design and come before every other section: the design principles, the notation, and the
-package layers. The rule on order below applies to the sections after them. The package layers section may link to later
-sections, because it only lists them.
-
-Each section must use only the sections that precede it. It should not rely on content in future sections or make forward
+The first few pages (principles, notation, package layers) are introductory content. The core sections begin with the tree
+design. Each core section must use only the sections that precede it. It should not rely on content in future sections or make forward
 references. Notation that is shared across the whole design should be added to [`notation.md`](notation.md). Before writing a new section,
 look over the preceding sections to ensure that you follow the general style, avoid duplicating information or introducing
 redundant notation, etc. 
