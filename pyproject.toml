@@ -47,8 +47,14 @@ default-groups = ["dev", "docs"]  # uv sync installs the docs group, so uv run s
 extend-select = [
     "ANN",  # every parameter and return type is annotated
     "A",    # no name shadows a builtin
+    "B",    # likely bugs, such as a comparison whose result is not used
+    "PT",   # the style of pytest tests
     "D301", # a docstring that contains a backslash is a raw string
 ]
+
+[tool.ruff.lint.flake8-pytest-style]
+raises-require-match-for = ["*"]  # every pytest.raises matches the message
+warns-require-match-for = ["*"]   # every pytest.warns matches the message
 
 [tool.ruff.format]
 quote-style = "single"  # strings in single quotes, or in double quotes when that needs fewer backslashes; docstrings, and other triple-quoted strings outside a docstring, stay in triple double quotes
