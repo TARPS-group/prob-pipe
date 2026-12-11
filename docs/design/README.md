@@ -27,7 +27,7 @@ If it is determined that an idea warrants inclusion in the design model, the fol
 - A section of the design should be added in its own pull request, before the code implementing the idea.
 - The section must be complete and reviewed when it is added.
 - The section must be placed in the correct position, so that it only depends on the sections that come before it.
-- The section must abide by [`docs/design/principles.md`](principles.md). 
+- The section must abide by [Design principles](principles.md). 
 - The section must follow `contributing/rules/prose.md` and the additional rules laid out below.
 
 After a design section is added, a new pull request (or sequence of pull requests) can begin to implement the designed
@@ -38,8 +38,8 @@ be done carefully, with proper justification for the design decisions being chan
 ### Writing a section
 
 A section of the design is written in a Markdown file that Sphinx builds into a page of the documentation site. It must
-be listed, in the proper order, in the numbered list under § Sections and order and in the table of contents at
-the end of this file. Each separate Markdown file should 
+be listed, in the proper order, in the numbered list under § Sections and order and in the table of contents in
+`docs/design/index.md`. Each separate Markdown file should 
 correspond to a well-scoped abstraction or idea in the design. In some cases, it may make sense to add a sub-section
 to an existing file, rather than start a new one. This is again a judgement call that can be discussed with the 
 core development team.
@@ -62,7 +62,7 @@ Please follow the mathematical conventions:
     - In prose, use "let" or "define". For example, "Let $x$ denote an object with ..." or "Define $x$ such that ...".
     - In mathematical equations, use `:=`. For example, `$k := ...$`.
 
-See [`notation.md`](notation.md) for the specific mathematical notation that should be followed.
+See [Notation](notation.md) for the specific mathematical notation that should be followed.
 
 #### Definitions, propositions, and examples
 
@@ -89,8 +89,9 @@ The boxes within one page share one counter, meaning they are numbered like: Def
 
 ### Sections and order
 
-Each section must use only the sections that precede it. It should not rely on content in future sections or make forward
-references. Notation that is shared across the whole design should be added to [`notation.md`](notation.md). Before writing a new section,
+The first few pages (principles, notation, package layers) are introductory content. The core sections begin with the tree
+design. Each core section must use only the sections that precede it. It should not rely on content in future sections or make forward
+references. Notation that is shared across the whole design should be added to [Notation](notation.md). Before writing a new section,
 look over the preceding sections to ensure that you follow the general style, avoid duplicating information or introducing
 redundant notation, etc. 
 
@@ -98,12 +99,5 @@ The sections, in order:
 
 1. [Design principles](principles.md)
 2. [Notation](notation.md)
-3. [Trees](trees.md)
-
-```{toctree}
-:hidden:
-
-principles
-notation
-trees
-```
+3. [Package Layers](layers.md)
+4. [Trees](trees.md)
