@@ -18,7 +18,7 @@ For each new function and class, search the package for existing code that does 
 - functions that differ only in a value, which one function with a parameter could replace;
 - a name with two meanings;
 - an import from a higher layer;
-- a module of the package, or a test file, whose code is not in the order that `contributing/rules/code.md` § Put the public interface of a module before its helpers, or `contributing/rules/tests.md` § Put the values and helpers of a test file before its tests, requires;
+- code that the diff adds or moves to a place that the order of its file does not allow (`contributing/rules/code.md` § Put the public interface of a module before its helpers, and `contributing/rules/tests.md` § Put the values and helpers of a test file before its tests);
 - an annotation with `Any` that `object` or a type parameter could replace (`contributing/rules/code.md` § Annotate with `Any` only when no other type can express the value);
 - an import of `probpipe._testing` or of `probpipe._testing.strategies` that `contributing/testing.md` § Shared test code forbids;
 - a function or class in the diff that the PR description does not list;
