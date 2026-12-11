@@ -14,6 +14,7 @@ exclude_patterns = [
     '_build',  # the build output
     'design/README.md',  # shown through design/index.md, which includes it
     'developer-guide/README.md',  # shown through developer-guide/index.md
+    'developer-guide/testing/README.md',  # shown through developer-guide/testing/index.md
 ]
 
 extensions = [
