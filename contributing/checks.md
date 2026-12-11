@@ -100,7 +100,7 @@ CI runs the tests in four steps, whose commands are in `.github/workflows/ci.yml
 
 The timeouts of the steps, their `timeout-minutes` in `ci.yml`, bound the time of the whole suite. A suite that grows slowly passes until it reaches a step's timeout, and raising the timeout needs a change to `ci.yml`.
 
-pytest exits with code 5 when it collects no test, as when no test is marked `slow` or no docstring has an example. The steps for the slow tests and for the doctests pass on that code.
+pytest exits with code 5 when it collects no test, as when no test is marked `slow`. The step for the slow tests passes on that code, because a suite may have no slow test. The step for the doctests fails on it, because every public module must have an example.
 
 ## Hypothesis
 

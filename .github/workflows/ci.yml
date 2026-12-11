@@ -43,8 +43,7 @@ jobs:
         run: uv run coverage run -m pytest tests --fail-slow=2s --durations=10
         timeout-minutes: 10
       # pytest exits with code 5 when it collects no test, as when no test
-      # is marked slow or no docstring has an example. The steps for the
-      # slow tests and for the doctests pass on that code.
+      # is marked slow. This step passes on that code.
       - name: tests marked slow, each within 30 s
         run: uv run coverage run --append -m pytest tests -m slow --fail-slow=30s --durations=10 || test $? -eq 5
         timeout-minutes: 30
@@ -54,7 +53,7 @@ jobs:
       - name: branch coverage of the package by the tests in tests/
         run: uv run coverage report
       - name: doctests
-        run: uv run pytest src || test $? -eq 5
+        run: uv run pytest src
         timeout-minutes: 10
 
   docs:
