@@ -18,6 +18,7 @@ For each new function and class, search the package for existing code that does 
 - functions that differ only in a value, which one function with a parameter could replace;
 - a name with two meanings;
 - an import from a higher layer;
+- an annotation with `Any` that `object` or a type parameter could replace (`contributing/rules/code.md` § Annotate with `Any` only when no other type can express the value);
 - an import of `probpipe._testing` or of `probpipe._testing.strategies` that `contributing/testing.md` § Shared test code forbids;
 - a function or class in the diff that the PR description does not list;
 - a workaround in the diff that the "Decisions" section of the PR description does not record as the maintainer's choice (`contributing/workflow.md` § Report an obstacle instead of working around it);
