@@ -60,10 +60,10 @@ def node_at_path(x: object, path: tuple[Hashable, ...]) -> object:
     root_class = node_class(x)
     node = x
     for depth, label in enumerate(path):
-        prefix = path[:depth]
+        path_prefix = path[:depth]
         if _is_leaf(node, root_class):
             raise LookupError(
-                f'{path!r} is not a path of the tree: it continues past the leaf at {prefix!r}'
+                f'{path!r} is not a path of the tree: it continues past the leaf at {path_prefix!r}'
             )
         children = _flatten_node(node)[0]
         for child_label, child in children:
@@ -72,7 +72,7 @@ def node_at_path(x: object, path: tuple[Hashable, ...]) -> object:
                 break
         else:
             raise LookupError(
-                f'{path!r} is not a path of the tree: the node at {prefix!r} has no '
+                f'{path!r} is not a path of the tree: the node at {path_prefix!r} has no '
                 f'child with the label {label!r}; its labels are {tuple(child_label for child_label, _ in children)!r}'
             )
     return node
@@ -121,7 +121,7 @@ def paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     >>> paths(Pair(Pair(1, 2), 3))
     ((), ('left',), ('left', 'left'), ('left', 'right'), ('right',))
     """
-    return tuple(path for path, _, _ in _walk(x))
+    return tuple(path for path, _, _ in _walk_tree(x))
 
 
 def nodes(x: object) -> tuple[object, ...]:
@@ -170,7 +170,7 @@ def nodes(x: object) -> tuple[object, ...]:
     >>> nodes(Pair(Pair(1, 2), 3))
     (Pair(Pair(1, 2), 3), Pair(1, 2), 1, 2, 3)
     """
-    return tuple(node for _, node, _ in _walk(x))
+    return tuple(node for _, node, _ in _walk_tree(x))
 
 
 def items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
@@ -219,7 +219,7 @@ def items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     >>> items(Pair(Pair(1, 2), 3))
     (((), Pair(Pair(1, 2), 3)), (('left',), Pair(1, 2)), (('left', 'left'), 1), (('left', 'right'), 2), (('right',), 3))
     """
-    return tuple((path, node) for path, node, _ in _walk(x))
+    return tuple((path, node) for path, node, _ in _walk_tree(x))
 
 
 def leaf_paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
@@ -265,7 +265,7 @@ def leaf_paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     >>> leaf_paths(Pair(Pair(1, 2), 3))
     (('left', 'left'), ('left', 'right'), ('right',))
     """
-    return tuple(path for path, _, is_leaf in _walk(x) if is_leaf)
+    return tuple(path for path, _, node_is_leaf in _walk_tree(x) if node_is_leaf)
 
 
 def leaves(x: object) -> tuple[object, ...]:
@@ -311,7 +311,7 @@ def leaves(x: object) -> tuple[object, ...]:
     >>> leaves(Pair(1, Pair(2, 3)))
     (1, 2, 3)
     """
-    return tuple(node for _, node, is_leaf in _walk(x) if is_leaf)
+    return tuple(node for _, node, node_is_leaf in _walk_tree(x) if node_is_leaf)
 
 
 def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
@@ -357,34 +357,40 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     >>> leaf_items(Pair(Pair(1, 2), 3))
     ((('left', 'left'), 1), (('left', 'right'), 2), (('right',), 3))
     """
-    return tuple((path, node) for path, node, is_leaf in _walk(x) if is_leaf)
+    return tuple(
+        (path, node) for path, node, node_is_leaf in _walk_tree(x) if node_is_leaf
+    )
 
 
-def _walk(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
+def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
     """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order."""
     root_class = node_class(x)
     # The path of each internal node above the node being visited, keyed by its id.
     ancestors: dict[int, tuple[Hashable, ...]] = {}
-    # (path, node) enters a node; (None, node) exits it once its descendants are visited.
-    to_visit: list[tuple[tuple[Hashable, ...] | None, object]] = [((), x)]
-    while to_visit:
-        path, node = to_visit.pop()
+    # Each pending step enters a node, as (path, node), or exits it once its
+    # descendants are visited, as (None, node). The last step added is taken
+    # first, so the children are added in reverse.
+    pending_steps: list[tuple[tuple[Hashable, ...] | None, object]] = [((), x)]
+    while pending_steps:
+        path, node = pending_steps.pop()
         if path is None:
             del ancestors[id(node)]
             continue
-        is_leaf = _is_leaf(node, root_class)
-        if not is_leaf and id(node) in ancestors:
+        node_is_leaf = _is_leaf(node, root_class)
+        if not node_is_leaf and id(node) in ancestors:
             raise ValueError(
                 f'cannot walk the tree: the node at {ancestors[id(node)]!r} '
                 f'contains itself at {path!r}'
             )
-        yield path, node, is_leaf
-        if is_leaf:
+        yield path, node, node_is_leaf
+        if node_is_leaf:
             continue
         ancestors[id(node)] = path
-        to_visit.append((None, node))
+        pending_steps.append((None, node))
         children, _ = _flatten_node(node)
-        to_visit.extend((path + (label,), child) for label, child in reversed(children))
+        pending_steps.extend(
+            (path + (label,), child) for label, child in reversed(children)
+        )
 
 
 def _is_leaf(node: object, root_class: type | None) -> bool:
