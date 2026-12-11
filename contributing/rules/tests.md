@@ -44,6 +44,52 @@ After, plain functions in `tests/tree/test_node_classes.py`, `tests/tree/test_wa
 
 Checked by: the correctness reviewer.
 
+## Put the values and helpers of a test file before its tests
+
+In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs.
+
+This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers), for three reasons:
+
+- pytest runs the decorators of a test, and the arguments of `pytest.mark.parametrize`, when it imports the file. Every value that they use, such as the strategy in `@given(_INSTANCES)` or a helper passed in a `pytest.param`, must therefore be defined above the test. When everything that a test uses is defined above it, every test meets this requirement.
+- A test file has no public interface. A developer opens it from the name of a failing test, or to check whether a contract is tested, and then reads the tests, which this order keeps together at the end of the file.
+- pytest suites commonly put the fixtures and strategies of a file at its top, and the shared ones in `conftest.py`.
+
+Before, an order that fails when pytest imports the file, because `_INSTANCES` is not yet defined when `@given` runs:
+
+```python
+@given(_INSTANCES)
+def test_the_child_labels_of_an_instance_are_distinct(y):
+    labels = _child_labels(y)
+    assert len(set(labels)) == len(labels)
+
+
+def _child_labels(y):
+    children, _ = y.__tree_flatten__()
+    return tuple(label for label, _ in children)
+
+
+_INSTANCES = st.one_of(box_trees(), other_trees())
+```
+
+After:
+
+```python
+_INSTANCES = st.one_of(box_trees(), other_trees())
+
+
+def _child_labels(y):
+    children, _ = y.__tree_flatten__()
+    return tuple(label for label, _ in children)
+
+
+@given(_INSTANCES)
+def test_the_child_labels_of_an_instance_are_distinct(y):
+    labels = _child_labels(y)
+    assert len(set(labels)) == len(labels)
+```
+
+Checked by: the design reviewer.
+
 ## Test one contract in each test, and name the test for it
 
 A test must check one contract. Its name must state that contract as a fact about the function, in the form `test_<function>_<what it does>`. A name such as `test_basic`, `test_flatten2`, or `test_issue_412` must not be used.
