@@ -190,9 +190,10 @@ Checked by: the design reviewer.
 
 ## Put the public interface of a module before its helpers
 
-In a module of the package, the imports and the module-level values must come first, then the public functions and classes, and then the private functions and classes. A reader opens a module to learn what it offers, and this order shows that first.
+In a module of the package, the imports and the module-level values must come first, then the public functions and classes, and then the private functions and classes.
 
-Python allows this order for most code. The body of a function looks up each name when the function is called, which for most functions is after the module is imported, so a public function may call a private function defined below it. Code that runs while the module is imported must instead come after each name that it uses. Examples of such code are a decorator and the functions it calls, a base class, a parameter's default value, an annotation, the body of a class, and a module-level value or statement. A definition may leave the order above only as far as such code requires: a module-level value that uses a class of the module, for example, must come after that class.
+The exception to this rule is code that runs while the module is imported. Examples of such code are a decorator and the functions it calls, a base class, a parameter's 
+default value, an annotation, the body of a class, and a module-level value or statement.
 
 Before:
 
