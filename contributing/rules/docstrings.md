@@ -290,8 +290,11 @@ yet. Select its input name to retain that entire record.
 After:
 
 ```text
-Raises NotImplementedError for a path into a record input. Select the
-whole input by its name instead.
+Raises
+------
+NotImplementedError
+    If a path leads into a record input. Select the whole input by its
+    name instead.
 ```
 
 Checked by: the prose reviewer.
