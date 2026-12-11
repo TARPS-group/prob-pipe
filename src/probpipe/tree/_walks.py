@@ -11,8 +11,6 @@ def node_at_path(x: object, path: tuple[Hashable, ...]) -> object:
     A path is the tuple of labels from the root *x* to a node. The node at
     the path ``()`` is *x* itself. The node at ``path + (label,)`` is the child
     with that label of the node at *path*, when that node is an internal node.
-    Raises ``ValueError`` when the ``__tree_flatten__`` of a node on *path*
-    returns two equal labels.
 
     Parameters
     ----------
@@ -29,8 +27,11 @@ def node_at_path(x: object, path: tuple[Hashable, ...]) -> object:
     Raises
     ------
     TypeError
-        If *path* is not a tuple, or if the ``__tree_flatten__`` of a node on
-        *path* is missing or returns a result of the wrong form.
+        If the ``__tree_flatten__`` of a node on *path* is missing, or returns
+        a result of the wrong form or a label that is not hashable.
+    ValueError
+        If the ``__tree_flatten__`` of a node on *path* returns two equal
+        labels.
     LookupError
         If *path* is not a path of *x*: when it continues past a leaf, or when
         a node on it has no child with the next label.
@@ -79,8 +80,7 @@ def paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     """Return the paths of a tree, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -91,6 +91,15 @@ def paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     -------
     paths
         The path of each node of *x*.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
@@ -116,8 +125,7 @@ def nodes(x: object) -> tuple[object, ...]:
     """Return the nodes of a tree, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -128,6 +136,15 @@ def nodes(x: object) -> tuple[object, ...]:
     -------
     nodes
         Each node of *x*, internal nodes and leaves.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
@@ -156,8 +173,7 @@ def items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     """Return each node of a tree with its path, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -168,6 +184,15 @@ def items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     -------
     items
         A pair ``(path, node)`` for each node of *x*.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
@@ -196,8 +221,7 @@ def leaf_paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     """Return the paths of the leaves of a tree, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -208,6 +232,15 @@ def leaf_paths(x: object) -> tuple[tuple[Hashable, ...], ...]:
     -------
     leaf paths
         The path of each leaf of *x*.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
@@ -233,8 +266,7 @@ def leaves(x: object) -> tuple[object, ...]:
     """Return the leaves of a tree, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -245,6 +277,15 @@ def leaves(x: object) -> tuple[object, ...]:
     -------
     leaves
         Each node of *x* that is not an instance of the node class of *x*.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
@@ -270,8 +311,7 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     """Return each leaf of a tree with its path, in canonical order.
 
     Canonical order is depth-first: each internal node, then each of its children
-    with the nodes below it, in the order of its ``__tree_flatten__``. Raises
-    ``ValueError`` when a node of *x* contains itself.
+    with the nodes below it, in the order of its ``__tree_flatten__``.
 
     Parameters
     ----------
@@ -282,6 +322,15 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
     -------
     leaf items
         A pair ``(path, leaf)`` for each leaf of *x*.
+
+    Raises
+    ------
+    TypeError
+        If the ``__tree_flatten__`` of a node of *x* is missing, or returns a
+        result of the wrong form or a label that is not hashable.
+    ValueError
+        If a node of *x* contains itself, or if the ``__tree_flatten__`` of a
+        node of *x* returns two equal labels.
 
     Examples
     --------
