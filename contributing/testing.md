@@ -57,7 +57,7 @@ Only the tests, and a public module for testing such as `probpipe.testing`, may 
 
 ## How the suite is configured
 
-Every developer should run the whole suite on every change, so a slow test costs each developer on each run. The pytest settings must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
+Every developer should run the whole suite on every change, so a slow test costs each developer on each run. CI must give each test a time limit. A test that needs longer must be marked `slow` (`contributing/rules/tests.md` § Keep each test fast), and the pytest settings must run it only when selected. A test marked `slow` must have a time limit too, a longer one. The limits must be checked only in CI, because the time a test takes depends on the machine, and CI runs every test on the same kind of machine. A Hypothesis profile must set the number of inputs that each property test generates, with fewer inputs on a developer's machine than in CI.
 
 pytest must run in its strict mode, in which an unknown marker or setting is an error, and a test marked as expected to fail fails when it passes. A warning raised during a test must fail the test, because a warning that only prints is lost among the output of the other tests.
 
