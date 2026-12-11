@@ -68,6 +68,7 @@ warns-require-match-for = ["*"]   # every pytest.warns matches the message
 [tool.ruff.format]
 quote-style = "single"  # strings in single quotes, or in double quotes when that needs fewer backslashes; docstrings, and other triple-quoted strings outside a docstring, stay in triple double quotes
 docstring-code-format = true  # the code examples in docstrings follow the same format, quote style included
+exclude = ["*.md"]  # the Python examples in Markdown files keep their layout, such as comments aligned in a column
 
 [tool.numpydoc_validation]
 checks = [
