@@ -1,6 +1,6 @@
 # Package Layers
 
-ProbPipe is designed carefully in terms of layers of abstraction, as described in [`principles.md`](principles.md). This document describes how 
+ProbPipe is designed carefully in terms of layers of abstraction, as described in [Design principles](principles.md). This document describes how 
 these layers are translated into layers of the Python package.
 
 ## Layers and subpackages
@@ -20,7 +20,7 @@ The following table is ordered starting from the lowest layer.
 
 | Layer | Contains | Design |
 |---|---|---|
-| `probpipe.tree` | Trees | [`trees.md`](trees.md) |
+| `probpipe.tree` | Trees | [Trees](trees.md) |
 
 A new layer must be added to this table at the proper level before the first code implementing that layer is merged.
 
