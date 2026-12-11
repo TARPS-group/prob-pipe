@@ -83,3 +83,4 @@ addopts = [
     "--doctest-modules",
 ]
 doctest_optionflags = ["NORMALIZE_WHITESPACE", "ELLIPSIS"]
+filterwarnings = ["error"]  # a warning raised during a test fails the test
