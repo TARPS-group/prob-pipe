@@ -24,18 +24,18 @@ When $x$ is viewed as a tree, $x$ is its root, and the node class of $x$ decides
 :::{prf:definition} Node class
 :label: trees-node-class
 
-A *node class* is a class decorated with `@tree_node` of `probpipe.tree`. An instance of a subclass of a node class is also an instance of the node class. A class cannot be a subclass of two different node classes.
+A *node class* is a class decorated with `@tree_node` of `probpipe.tree`. An instance of a subclass of a node class is also an instance of the node class. A class must not be a subclass of two different node classes.
 :::
 
-`@tree_node` fails when the class it decorates is already a subclass of a node class, or already has a subclass that is a node class. Creating a class fails when the class would be a subclass of two different node classes. These checks keep the rule of {prf:ref}`trees-node-class`, so no class is a subclass of two node classes.
+`@tree_node` fails when the class it decorates is already a subclass of a node class, or already has a subclass that is a subclass of a node class. Creating a class fails when the class would be a subclass of two different node classes. This check does not run in two cases: when a base that comes before both node classes in the method resolution order of the new class defines `__init_subclass__` without calling `super().__init_subclass__`, and when the bases of an existing class are assigned.
 
 :::{prf:definition} The node class of an object
 :label: trees-node-class-of-object
 
-For an object $y$, $\mathtt{node\_class}(y)$ is the node class $\mathsf{C}$ with $y \in \mathsf{C}$, if one exists, and $\mathtt{None}$ otherwise.
+For an object $y$, $\mathtt{node\_class}(y)$ is the node class $\mathsf{C}$ with $y \in \mathsf{C}$, if one exists, and $\mathtt{None}$ otherwise. It fails when $\mathtt{type}(y)$ is a subclass of two different node classes.
 :::
 
-At most one node class $\mathsf{C}$ has $y \in \mathsf{C}$. If $y \in \mathsf{C}_1$ and $y \in \mathsf{C}_2$, then $\mathtt{type}(y)$ is a subclass of both, so $\mathsf{C}_1 = \mathsf{C}_2$ by {prf:ref}`trees-node-class`.
+If $\mathtt{type}(y)$ meets the requirement of {prf:ref}`trees-node-class`, at most one node class $\mathsf{C}$ has $y \in \mathsf{C}$. If $y \in \mathsf{C}_1$ and $y \in \mathsf{C}_2$, then $\mathtt{type}(y)$ is a subclass of both, so $\mathsf{C}_1 = \mathsf{C}_2$ by {prf:ref}`trees-node-class`. `node_class(y)` therefore fails only when $\mathtt{type}(y)$ breaks that requirement, in one of the two cases where the check at class creation does not run.
 
 `node_class(y)` depends only on $\mathtt{type}(y)$, just as Python looks up a special method on the type of an object. An attribute set on the instance $y$ therefore cannot change it.
 

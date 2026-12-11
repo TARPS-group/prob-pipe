@@ -18,6 +18,8 @@ exclude_patterns = [
 extensions = [
     'myst_parser',  # Markdown pages
     'sphinx_proof',  # numbered boxes, such as definitions, remarks, and examples
+    'sphinx.ext.autodoc',  # the API reference, from the docstrings
+    'numpydoc',  # docstrings in the NumPy format
 ]
 myst_enable_extensions = [
     'dollarmath',  # $...$ and $$...$$ for mathematics

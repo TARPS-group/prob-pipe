@@ -35,6 +35,7 @@ dev = [
 docs = [
   "furo",
   "myst-parser",
+  "numpydoc",  # the Sphinx extension that renders docstrings in the NumPy format
   "sphinx",
   "sphinx-autobuild",
   "sphinx-proof",

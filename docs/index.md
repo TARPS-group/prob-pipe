@@ -11,6 +11,7 @@ The design describes the concepts that the rest of ProbPipe builds on, and the c
 :maxdepth: 1
 
 user-guide/index
+api/index
 design/index
 ```
 
