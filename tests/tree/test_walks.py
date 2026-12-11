@@ -1,3 +1,4 @@
+import tracemalloc
 from collections.abc import Callable, Hashable
 
 import pytest
@@ -107,6 +108,13 @@ def _box_that_is_also_an_other() -> Box:
     return Both('both')
 
 
+def _box_chain(depth: int) -> object:
+    tree: object = 0
+    for _ in range(depth):
+        tree = Box('level', a=tree)
+    return tree
+
+
 # design: trees-example-walks, trees-example-canonical-order
 def test_items_of_the_running_example_are_its_nodes_in_canonical_order() -> None:
     _assert_same_items(items(_X), tuple((path, node) for path, node, _ in _X_ITEMS))
@@ -193,11 +201,25 @@ def test_paths_lists_a_shared_node_at_each_of_its_paths() -> None:
 
 
 def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
-    depth = 5000
-    tree: object = 0
-    for _ in range(depth):
-        tree = Box('level', a=tree)
-    assert leaf_paths(tree) == (('a',) * depth,)
+    assert leaf_paths(_box_chain(5000)) == (('a',) * 5000,)
+
+
+def test_nodes_of_a_tree_4000_levels_deep_peaks_below_8_mb() -> None:
+    # Memory quadratic in the depth, such as a copy of the path of each node
+    # above the one being visited, would peak at about 64 MB here.
+    tree = _box_chain(4000)
+    was_tracing = tracemalloc.is_tracing()
+    if not was_tracing:
+        tracemalloc.start()
+    try:
+        before, _ = tracemalloc.get_traced_memory()
+        tracemalloc.reset_peak()
+        nodes(tree)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        if not was_tracing:
+            tracemalloc.stop()
+    assert peak - before < 8_000_000
 
 
 @pytest.mark.parametrize('walk', _WALKS)

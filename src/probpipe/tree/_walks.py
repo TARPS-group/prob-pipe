@@ -365,8 +365,10 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
 def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
     """Yield the path, the node, and whether it is a leaf, for each node of *x* in canonical order."""
     root_class = node_class(x)
-    # The path of each internal node above the node being visited, keyed by its id.
-    ancestors: dict[int, tuple[Hashable, ...]] = {}
+    # The length of the path of each internal node above the node being visited,
+    # keyed by its id. Its path is the prefix of that length of the path being
+    # visited.
+    ancestors: dict[int, int] = {}
     # Each pending step enters a node, as (path, node), or exits it once its
     # descendants are visited, as (None, node). The last step added is taken
     # first, so the children are added in reverse.
@@ -379,13 +381,13 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
         node_is_leaf = _is_leaf(node, root_class)
         if not node_is_leaf and id(node) in ancestors:
             raise ValueError(
-                f'cannot walk the tree: the node at {ancestors[id(node)]!r} '
+                f'cannot walk the tree: the node at {path[: ancestors[id(node)]]!r} '
                 f'contains itself at {path!r}'
             )
         yield path, node, node_is_leaf
         if node_is_leaf:
             continue
-        ancestors[id(node)] = path
+        ancestors[id(node)] = len(path)
         pending_steps.append((None, node))
         children, _ = _flatten_node(node)
         pending_steps.extend(
