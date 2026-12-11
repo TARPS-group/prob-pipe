@@ -4,7 +4,7 @@ ProbPipe is a probabilistic workflow language for Python. It is designed to conn
 
 ProbPipe is in early development, and its interface may change in any release.
 
-The design describes the concepts that the rest of ProbPipe builds on, and the contracts between them. The pages under Resources define ProbPipe's terms and the Python and JAX versions it supports.
+The design describes the concepts that the rest of ProbPipe builds on, and the contracts between them. The pages under Resources define ProbPipe's terms, state the Python and JAX versions it supports, and describe how ProbPipe is tested.
 
 ```{toctree}
 :caption: Documentation
@@ -20,4 +20,5 @@ design/index
 
 glossary
 version-support-policy
+developer-guide/index
 ```
