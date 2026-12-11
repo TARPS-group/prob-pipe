@@ -25,12 +25,12 @@ uv run pytest -m slow   # the tests marked slow
 
 - pytest runs in its strict mode. An unknown marker or setting is an error, and a test marked as expected to fail fails when it passes.
 - A warning raised during a test fails the test.
-- In continuous integration (CI), the function of each test, without its fixtures, must finish within 2 seconds. A test that needs longer must be marked `slow`. It then runs only when selected, and its function must finish within 30 seconds. The time limits are checked only in CI, because the time a test takes depends on the machine.
-- Hypothesis generates up to 100 inputs for each property test, both on a developer's machine and in CI. On a developer's machine, the inputs are random on each run, and Hypothesis saves each input that fails and runs it first on the next run. In CI, the inputs are the same on every run.
-- Neither Hypothesis profile of ProbPipe sets a deadline on each input. Hypothesis's own default deadline fails a test when one input takes longer than 200 ms. A JAX function compiles on its first call, so the first input of a property test of a JAX function can take far longer than that.
-- CI fails when a branch of the package does not run in the tests of `tests/`. The examples in the docstrings do not count. The Hypothesis strategies, in `probpipe._testing.strategies`, are not measured, and neither are the lines that only a type checker reads or the lines marked `# pragma: no cover`.
+- In continuous integration (CI), each test has a time limit. A test that needs longer must be marked `slow`. It then runs only when selected, with a longer limit. The limits are checked only in CI, because the time a test takes depends on the machine.
+- Hypothesis generates the same number of inputs for each property test on a developer's machine as in CI. On a developer's machine, the inputs are random on each run, and Hypothesis saves each input that fails and runs it first on the next run. In CI, the inputs are the same on every run.
+- ProbPipe's Hypothesis profiles set no deadline on each input. A JAX function compiles on its first call, so the first input of a property test of a JAX function takes far longer than the others, and a deadline would fail the test.
+- CI fails when a branch of the package does not run in the tests of `tests/`. The examples in the docstrings do not count.
 
-`contributing/checks.md` lists each of these settings and the file that configures it.
+`contributing/checks.md` gives the value of each of these settings, the code that the coverage check leaves out, and the file that configures each setting.
 
 ## Resources
 
