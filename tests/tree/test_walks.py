@@ -67,6 +67,32 @@ class _SubBox(Box):
     """A subclass of Box, whose node class is Box."""
 
 
+def _box_that_contains_itself() -> Box:
+    loop = Box('loop')
+    loop.children['a'] = loop
+    return loop
+
+
+def _box_that_contains_itself_through_a_child() -> Box:
+    outer = Box('outer')
+    outer.children['a'] = Box('inner', b=outer)
+    return Box('root', c=outer)
+
+
+@tree_node
+class _NoFlatten:
+    pass
+
+
+@tree_node
+class _Flattens:
+    def __init__(self, result: object) -> None:
+        self.result = result
+
+    def __tree_flatten__(self) -> object:
+        return self.result
+
+
 # design: trees-example-walks, trees-example-canonical-order
 def test_items_of_the_running_example_are_its_nodes_in_canonical_order() -> None:
     _assert_same_items(items(_X), tuple((path, node) for path, node, _ in _X_ITEMS))
@@ -160,18 +186,6 @@ def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
     assert leaf_paths(tree) == (('a',) * depth,)
 
 
-def _box_that_contains_itself() -> Box:
-    loop = Box('loop')
-    loop.children['a'] = loop
-    return loop
-
-
-def _box_that_contains_itself_through_a_child() -> Box:
-    outer = Box('outer')
-    outer.children['a'] = Box('inner', b=outer)
-    return Box('root', c=outer)
-
-
 @pytest.mark.parametrize(
     'walk',
     [
@@ -259,20 +273,6 @@ def test_node_at_path_rejects_a_path_that_is_not_a_path_of_the_tree(
 def test_node_at_path_rejects_a_path_that_is_not_a_tuple() -> None:
     with pytest.raises(TypeError, match='the path must be a tuple, got str'):
         node_at_path(_X, 'ua')  # pyright: ignore[reportArgumentType]  # an untyped caller can pass a string
-
-
-@tree_node
-class _NoFlatten:
-    pass
-
-
-@tree_node
-class _Flattens:
-    def __init__(self, result: object) -> None:
-        self.result = result
-
-    def __tree_flatten__(self) -> object:
-        return self.result
 
 
 @pytest.mark.parametrize(
