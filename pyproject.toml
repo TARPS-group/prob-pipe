@@ -108,6 +108,7 @@ filterwarnings = ["error"]  # a warning raised during a test fails the test
 [tool.coverage.run]
 branch = true
 source_pkgs = ["probpipe"]
+omit = ["*/probpipe/_testing/strategies*"]  # which branches of a strategy run depends on the inputs Hypothesis draws
 
 [tool.coverage.report]
 fail_under = 100  # every branch of the package runs in the tests of tests/
