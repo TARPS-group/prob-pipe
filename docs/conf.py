@@ -13,6 +13,7 @@ copyright = 'ProbPipe Development Team'  # noqa: A001  # Sphinx reads this name
 exclude_patterns = [
     '_build',  # the build output
     'design/README.md',  # shown through design/index.md, which includes it
+    'developer-guide/README.md',  # shown through developer-guide/index.md
 ]
 
 extensions = [
