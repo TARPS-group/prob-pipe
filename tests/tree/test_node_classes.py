@@ -131,6 +131,56 @@ def _base_of_an_unhashable_class() -> type:
     return Base
 
 
+def _already_a_node_class() -> type:
+    @tree_node
+    class Twice:
+        pass
+
+    return Twice
+
+
+def _subclass_of_a_node_class() -> type:
+    class Derived(Box):
+        pass
+
+    return Derived
+
+
+def _base_of_a_node_class() -> type:
+    class Base:
+        pass
+
+    @tree_node
+    class Derived(Base):
+        pass
+
+    return Base
+
+
+def _base_of_a_node_class_two_levels_down() -> type:
+    class Base:
+        pass
+
+    class Middle(Base):
+        pass
+
+    @tree_node
+    class Derived(Middle):
+        pass
+
+    return Base
+
+
+def _base_of_a_subclass_of_another_node_class() -> type:
+    class Base:
+        pass
+
+    class Mixed(Base, Other):
+        pass
+
+    return Base
+
+
 def _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> type:
     class Derived(EqualNode):
         pass
@@ -264,56 +314,6 @@ def test_tree_node_makes_instances_of_an_existing_subclass_instances_of_the_new_
 
     tree_node(Base)
     assert node_class(Derived()) is Base
-
-
-def _already_a_node_class() -> type:
-    @tree_node
-    class Twice:
-        pass
-
-    return Twice
-
-
-def _subclass_of_a_node_class() -> type:
-    class Derived(Box):
-        pass
-
-    return Derived
-
-
-def _base_of_a_node_class() -> type:
-    class Base:
-        pass
-
-    @tree_node
-    class Derived(Base):
-        pass
-
-    return Base
-
-
-def _base_of_a_node_class_two_levels_down() -> type:
-    class Base:
-        pass
-
-    class Middle(Base):
-        pass
-
-    @tree_node
-    class Derived(Middle):
-        pass
-
-    return Base
-
-
-def _base_of_a_subclass_of_another_node_class() -> type:
-    class Base:
-        pass
-
-    class Mixed(Base, Other):
-        pass
-
-    return Base
 
 
 @pytest.mark.parametrize(
