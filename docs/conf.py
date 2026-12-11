@@ -10,7 +10,10 @@ project = 'ProbPipe'
 author = 'ProbPipe Development Team'
 copyright = 'ProbPipe Development Team'  # noqa: A001  # Sphinx reads this name
 
-exclude_patterns = ['_build']  # the build output
+exclude_patterns = [
+    '_build',  # the build output
+    'design/README.md',  # shown through design/index.md, which includes it
+]
 
 extensions = [
     'myst_parser',  # Markdown pages
