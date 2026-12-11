@@ -91,7 +91,7 @@ arg-type-hints-in-signature = true     # the signature has the types
 arg-type-hints-in-docstring = false    # the docstring does not repeat them
 check-return-types = false             # Returns names the result, not its type, so it is not compared with the annotation
 check-yield-types = false
-skip-checking-raises = false           # each error raised on purpose is listed
+skip-checking-raises = true            # Raises lists what a caller can rely on, not the raise statements of the body
 allow-init-docstring = false           # constructor arguments go in the class docstring
 check-class-attributes = false         # Attributes lists only what the constructor does not set
 

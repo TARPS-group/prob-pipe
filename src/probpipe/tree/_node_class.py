@@ -36,10 +36,9 @@ def tree_node[C: type](cls: C) -> C:
     Raises
     ------
     TypeError
-        If *cls* is not a class, if it is already a node class or a subclass
-        of one, if one of its existing subclasses is a subclass of a node
-        class, or if its attributes cannot be set, as for a built-in class
-        such as ``int``.
+        If *cls* is already a node class or a subclass of one, if one of its
+        existing subclasses is a subclass of a node class, or if its
+        attributes cannot be set, as for a built-in class such as ``int``.
 
     See Also
     --------

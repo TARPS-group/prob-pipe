@@ -60,7 +60,7 @@ def name(first, second=None):
 | Description | If the summary and the parameters leave something the caller must know. |
 | Parameters | If the function takes arguments. |
 | Returns | If the function returns a value. A generator must use `Yields` instead. |
-| Raises | For each error the function raises on purpose. |
+| Raises | For each error the function raises, except one for an argument of the wrong type (§ List each error a function raises). |
 | See Also | If a related public function could be confused with this one. |
 | Notes | If the function implements a mathematical concept. |
 | Examples | Always, for a public function. |
@@ -180,7 +180,7 @@ def quantile(d: Distribution, q: float | Sequence[float]) -> Array:
     """
 ```
 
-Checked by: `numpydoc lint` for the required sections, their order, and the form of the summary, `pydoclint` for the documented parameters, return value, and errors against the signature and the body, and the prose reviewer for whether a description is present where the template requires one. `contributing/checks.md` describes the configuration of both tools.
+Checked by: `numpydoc lint` for the required sections, their order, and the form of the summary, `pydoclint` for the documented parameters and return value against the signature and the body, the correctness reviewer for the `Raises` section (§ List each error a function raises), and the prose reviewer for whether a description is present where the template requires one. `contributing/checks.md` describes the configuration of both tools.
 
 ## Describe behavior, not implementation
 
@@ -206,6 +206,40 @@ an inference method. Pass ``using(exact_only=True)`` to instead raise an error i
 ```
 
 Checked by: the prose reviewer.
+
+## List each error a function raises
+
+`Raises` must list each error the function raises, in its own body or in a function that it calls. It must not list an error raised because an argument is not of its annotated type, even when the function checks the type itself. This follows the [Google Python Style Guide, § 3.8.3](https://google.github.io/styleguide/pyguide.html#doc-function-raises), which also leaves out an error for a broken input requirement; ProbPipe's rule does not. `Raises` must list an error raised on purpose for a broken input requirement that the docstring states, such as a "must" under `Parameters`.
+
+Before, for a function whose `ValueError` is raised by a private helper and whose `TypeError` is raised for a *path* that is not a tuple:
+
+```text
+Return the node of *x* at *path*.
+
+Raises ``ValueError`` when a node on *path* has two equal labels.
+
+Raises
+------
+TypeError
+    If *path* is not a tuple.
+LookupError
+    If *path* is not a path of *x*.
+```
+
+After:
+
+```text
+Return the node of *x* at *path*.
+
+Raises
+------
+ValueError
+    If a node on *path* has two equal labels.
+LookupError
+    If *path* is not a path of *x*.
+```
+
+Checked by: the correctness reviewer. `pydoclint` does not check `Raises` (`contributing/checks.md` § pydoclint).
 
 ## Refer only to what a user can read
 
@@ -243,8 +277,11 @@ yet. Select its input name to retain that entire record.
 After:
 
 ```text
-Raises NotImplementedError for a path into a record input. Select the
-whole input by its name instead.
+Raises
+------
+NotImplementedError
+    If a path leads into a record input. Select the whole input by its
+    name instead.
 ```
 
 Checked by: the prose reviewer.
