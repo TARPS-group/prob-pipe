@@ -30,7 +30,7 @@ Before, `leaf_paths` checked only by the doctest of its docstring, which shows t
 
 After, a test in `tests/tree/test_walks.py` as well, with cases for an object with no node class and for an internal node with no children.
 
-Checked by: the correctness reviewer.
+Checked by: the coverage check in CI for code that only a doctest runs, because the check counts only the tests in `tests/`, and the correctness reviewer.
 
 ## Write each test as a plain function in the file for its contract
 
@@ -137,7 +137,7 @@ def test_leaves_returns_no_internal_node():
     assert [isinstance(leaf, Box) for leaf in leaves(x)] == [False, False, False, False]
 ```
 
-Checked by: the correctness reviewer, which looks for assertions that hold for any result.
+Checked by: ruff's `B015` rule for a comparison written without `assert`, and the correctness reviewer for assertions that hold for any result.
 
 ## Write the cases of one contract as one parametrized test
 
@@ -244,7 +244,7 @@ with pytest.raises(ValueError, match='needs 4 leaves, got 3'):
     t.unflatten((0, 0, 0))
 ```
 
-Checked by: the correctness reviewer.
+Checked by: ruff's `PT011` and `PT030` rules for a missing `match=`, its `PT012` and `PT031` rules for a block of several statements, and the correctness reviewer for the exception's class.
 
 ## Define shared test code once
 
