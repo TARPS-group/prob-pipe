@@ -10,7 +10,7 @@ The rule files named below are in `contributing/rules/`.
 |---|---|---|---|
 | ruff format | the code format, in the code and in the examples of docstrings, with strings in single quotes | `code.md` § Quote strings with single quotes | pre-commit, CI |
 | ruff lint, default rules | common errors | | pre-commit, CI |
-| ruff lint, `ANN` rules | every parameter and return type is annotated | `code.md` § Annotate every function | pre-commit, CI |
+| ruff lint, `ANN` rules | every parameter and return type is annotated, and no annotation uses `Any` without a `noqa` comment | `code.md` § Annotate every function, and § Annotate with `Any` only when no other type can express the value | pre-commit, CI |
 | ruff lint, `A` rules | no name shadows a builtin | `code.md` § Name a function by what it does | pre-commit, CI |
 | ruff lint, `D301` rule | a docstring that contains a backslash is a raw string | `docstrings.md` § Define the mathematics an object implements | pre-commit, CI |
 | `numpydoc lint` | the sections, their order, the form of the summary, and an `Examples` section in each public function and class | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
@@ -24,7 +24,7 @@ CI runs pyright and the tests on Python 3.13 and on the newest Python release th
 
 ## ruff
 
-ruff formats and lints the code. Its formatter writes a string in single quotes, or in double quotes when that needs fewer backslashes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. It writes docstrings, and other triple-quoted strings outside a docstring, in triple double quotes. `docstring-code-format`, in the same table, makes it format the code examples in docstrings too. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+ruff formats and lints the code. Its formatter writes a string in single quotes, or in double quotes when that needs fewer backslashes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. It writes docstrings, and other triple-quoted strings outside a docstring, in triple double quotes. `docstring-code-format`, in the same table, makes it format the code examples in docstrings too. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which reports each `Any` in an annotation. A line that must use `Any` ends with `# noqa: ANN401` and a comment that gives the reason.
 
 ## numpydoc lint
 
