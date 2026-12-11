@@ -46,13 +46,9 @@ Checked by: the correctness reviewer.
 
 ## Put the values and helpers of a test file before its tests
 
-In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs. As in a module of the package, a definition may leave this order only as far as code that runs while the file is imported requires: a module-level value that uses a helper class, for example, must come after that class.
+In a test file, the imports must come first, then the module-level values, then the fixtures and the helper functions and classes, and then the tests. Examples of module-level values are constants, Hypothesis strategies, and objects that tests use as inputs. A definition may leave this order only as far as code that runs while the file is imported requires. For example, a module-level value that uses a helper class must come after that class.
 
-This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers), for three reasons:
-
-- Python runs the decorators of a test, and the arguments of `pytest.mark.parametrize`, when pytest imports the file. Every value that they use, such as the strategy in `@given(_INSTANCES)` or a helper passed in a `pytest.param`, must therefore be defined above the test. With every value and helper above the tests, every test meets this requirement, and nobody has to check which names each decorator uses.
-- A test file has no public interface, so nothing needs to come before its tests. A developer opens the file from the name of a failing test, or to check whether a contract is tested, and finds the tests together after the helpers.
-- pytest suites commonly put the fixtures and strategies of a file at its top.
+This order differs from the order of a module of the package (`contributing/rules/code.md` § Put the public interface of a module before its helpers).
 
 Before, an order that fails when pytest imports the file, because `_INSTANCES` is not yet defined when `@given` runs:
 
