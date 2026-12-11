@@ -13,10 +13,16 @@ The rule files named below are in `contributing/rules/`.
 | ruff lint, `ANN` rules | every parameter and return type is annotated | `code.md` § Annotate every function | pre-commit, CI |
 | ruff lint, `A` rules | no name shadows a builtin | `code.md` § Name a function by what it does | pre-commit, CI |
 | ruff lint, `D301` rule | a docstring that contains a backslash is a raw string | `docstrings.md` § Define the mathematics an object implements | pre-commit, CI |
+| ruff lint, `B` rules | likely bugs in all code, among them a comparison in a test written without `assert` | `tests.md` § Check that each new test fails when the code is wrong | pre-commit, CI |
+| ruff lint, `PT` rules | the style of pytest tests, with a `match=` argument and a single statement in each `pytest.raises` and `pytest.warns` block | `tests.md` § Check an error by its type and its message | pre-commit, CI |
+| ruff lint, `TID251` rule | only `tests/conftest.py` sets Hypothesis settings or the time limit of a test | `tests.md` § Keep each test fast | pre-commit, CI |
 | `numpydoc lint` | the sections, their order, the form of the summary, and an `Examples` section in each public function and class | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
 | `pydoclint` | the parameters, the return value, and the errors, against the code | `docstrings.md` § Fill in the docstring template | pre-commit, CI |
 | pyright | the annotations are correct | `code.md` § Annotate every function | CI |
-| pytest, with doctests | the tests pass, and every example runs | `docstrings.md` § Give each public function, class, and module a runnable example | CI |
+| pytest | the tests pass, with no warning, in strict mode | | CI |
+| pytest, on the doctests | every example runs | `docstrings.md` § Give each public function, class, and module a runnable example | CI |
+| `pytest-fail-slow` | each test takes at most 2 s, or 30 s when it is marked `slow` | `tests.md` § Keep each test fast | CI |
+| coverage | every branch of the package runs in the tests of `tests/` | `tests.md` § Test each contract in `tests/`, even when a doctest shows it | CI |
 | `conventional-pre-commit` | the form of each commit subject | `issues-and-pull-requests.md` § Make one change per commit | pre-commit, as a `commit-msg` hook |
 | `sphinx-build -W` | the documentation site builds without a warning | | CI, Read the Docs |
 
@@ -24,7 +30,22 @@ CI runs pyright and the tests on Python 3.13 and on the newest Python release th
 
 ## ruff
 
-ruff formats and lints the code. Its formatter writes a string in single quotes, or in double quotes when that needs fewer backslashes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. It writes docstrings, and other triple-quoted strings outside a docstring, in triple double quotes. `docstring-code-format`, in the same table, makes it format the code examples in docstrings too. Besides its default rules, it selects the `ANN`, `A`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+ruff formats and lints the code. Its formatter writes a string in single quotes, or in double quotes when that needs fewer backslashes, as set by `quote-style` in the `[tool.ruff.format]` table of `pyproject.toml`. It writes docstrings, and other triple-quoted strings outside a docstring, in triple double quotes. `docstring-code-format`, in the same table, makes it format the code examples in docstrings too. Besides its default rules, it selects the `ANN`, `A`, `B`, `PT`, `TID251`, and `D301` rules, in the `[tool.ruff.lint]` table of `pyproject.toml`. The `ANN` rules include `ANN401`, which forbids `Any` as an annotation.
+
+The `B` rules apply to all code. For example, `B905` requires `strict=` in each call of `zip`, and `B028` requires `stacklevel=` in each call of `warnings.warn`.
+
+The rules below check the tests:
+
+| Code | Fails when |
+|---|---|
+| `B015` | a comparison is written as a statement, so its result is not used, as when `assert` is left out |
+| `PT011` | a `pytest.raises` has no `match=` argument |
+| `PT012` | a `pytest.raises` block holds more than one statement |
+| `PT030` | a `pytest.warns` has no `match=` argument |
+| `PT031` | a `pytest.warns` block holds more than one statement |
+| `TID251` | a file other than `tests/conftest.py` uses `hypothesis.settings` or `pytest.mark.fail_slow` |
+
+By default, `PT011` and `PT030` require `match=` only for a few broad classes, such as `ValueError`. The `[tool.ruff.lint.flake8-pytest-style]` table sets them to require it for every class. The names that `TID251` forbids are listed, each with its message, in the `[tool.ruff.lint.flake8-tidy-imports.banned-api]` table. `tests/conftest.py` may use both names, because it registers the Hypothesis profiles. ruff cannot allow one banned name in a file and forbid the other.
 
 ## numpydoc lint
 
@@ -55,9 +76,54 @@ These are the checks that matter most for the docstring templates:
 
 pyright checks that the annotations are correct. It runs in CI in `standard` mode, and a failure blocks the merge. CI pins its version.
 
+## pytest
+
+pytest runs the tests in `tests/` and the examples in the docstrings of `src/`. Its settings are in the `[tool.pytest]` table of `pyproject.toml`, which needs pytest 9 or later:
+
+| Setting | Effect |
+|---|---|
+| `strict = true` | An unregistered marker or an unknown setting is an error, two cases of one parametrized test with the same `id` are an error, and a test marked `xfail` fails when it passes. |
+| `filterwarnings = ["error"]` | A warning raised during a test, or during a doctest, fails it. A test of a warning must catch it with `pytest.warns`. |
+| `--import-mode=importlib` | pytest imports each test file without adding its directory to the import path, so two directories of `tests/` may each hold a test file of the same name. A test file cannot import another test file. |
+| `-m "not slow"` | The tests marked `slow` run only when selected, with `-m slow`. |
+
+CI runs the tests in four steps, whose commands are in `.github/workflows/ci.yml`:
+
+| Step | Timeout of the step |
+|---|---|
+| The tests not marked `slow`, each within a time limit of 2 s | 10 minutes |
+| The tests marked `slow`, each within a time limit of 30 s | 30 minutes |
+| The report of branch coverage | |
+| The doctests | 10 minutes |
+
+`--fail-slow`, an option of the `pytest-fail-slow` plugin, fails a test whose function took longer than its time limit. It measures the test function only, without its fixtures, and it lets the test finish. The time limits of the tests are checked only in CI, because the time a test takes depends on the machine. `--durations=10` lists the ten slowest tests.
+
+The timeouts of the steps, their `timeout-minutes` in `ci.yml`, bound the time of the whole suite. A suite that grows slowly passes until it reaches a step's timeout, and raising the timeout needs a change to `ci.yml`.
+
+pytest exits with code 5 when it collects no test, as when no test is marked `slow` or no docstring has an example. The steps for the slow tests and for the doctests pass on that code.
+
+## Hypothesis
+
+`tests/conftest.py` registers two profiles of Hypothesis settings. Hypothesis loads `default` on a developer's machine, and `ci` when the environment variable `CI` is set, as it is in CI. Each extends Hypothesis's built-in profile of the same name, and both set 100 inputs for each property test.
+
+| Setting | `default` | `ci` |
+|---|---|---|
+| Inputs | random on each run | the same on every run |
+| Failing inputs | saved in `.hypothesis/` and run first on the next run | not saved; the failure report prints a decorator, `@reproduce_failure`, that runs the failing input again |
+| Deadline on each input | none | none |
+| Health check for slow input generation | on | off |
+
+Hypothesis's own default deadline fails a test when one input takes longer than 200 ms, and reports the test as flaky when that input then runs faster. A JAX function compiles on its first call, so the first input of a property test of a JAX function takes far longer than the rest. The time limits of the tests in CI bound each test instead.
+
+## Coverage
+
+`coverage` measures which branches of the package run in the tests of `tests/`. Its settings are in the `[tool.coverage.run]` and `[tool.coverage.report]` tables of `pyproject.toml`. `coverage report` fails when a branch does not run (`fail_under = 100`). In CI, the tests not marked `slow` and the tests marked `slow` add to one measurement.
+
+The doctests run in a separate step, without coverage, so code that only a doctest runs is reported as not covered. `exclude_also` excludes the lines that only a type checker reads: the block of `if TYPE_CHECKING:` and each function decorated with `@overload`. A line that no test can run must end with `# pragma: no cover`, followed by the reason.
+
 ## Doctests
 
-pytest runs every `>>>` example in the package. The `[tool.pytest.ini_options]` table of `pyproject.toml` turns on `--doctest-modules` and the doctest flags `NORMALIZE_WHITESPACE` and `ELLIPSIS`.
+pytest runs every `>>>` example in the package, with `--doctest-modules` and the doctest flags `NORMALIZE_WHITESPACE` and `ELLIPSIS`, set in the `[tool.pytest]` table of `pyproject.toml`.
 
 An example must import each name it uses, as a user would.
 
