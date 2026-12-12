@@ -1,11 +1,13 @@
+import sys
 import tracemalloc
 from collections.abc import Callable, Hashable
 
 import pytest
 from hypothesis import example, given
+from hypothesis import strategies as st
 
 from probpipe._testing import Box, Other
-from probpipe._testing.strategies import trees
+from probpipe._testing.strategies import box_trees, other_trees, trees
 from probpipe.tree import (
     items,
     leaf_items,
@@ -29,20 +31,15 @@ _WALKS = [
 _INNER = Box('inner', a=1.0, b=None)
 _OTHER = Other(3)
 _X = Box('outer', u=_INNER, v=_OTHER, w=2)
-# Each node of _X, in canonical order, with whether it is a leaf.
-_X_ITEMS: tuple[tuple[Path, object, bool], ...] = (
-    ((), _X, False),
-    (('u',), _INNER, False),
-    (('u', 'a'), 1.0, True),
-    (('u', 'b'), None, True),
-    (('v',), _OTHER, True),
-    (('w',), 2, True),
-)
+
+_EMPTY = Box('empty')
+_SHARED = Box('shared', a=1.0)
 
 
 def _assert_same_items(
     actual: tuple[tuple[Path, object], ...], expected: tuple[tuple[Path, object], ...]
 ) -> None:
+    """Assert that two tuples of items have equal paths and the same nodes."""
     assert [path for path, _ in actual] == [path for path, _ in expected]
     assert all(a is b for (_, a), (_, b) in zip(actual, expected, strict=True)), (
         'a node differs'
@@ -58,7 +55,6 @@ def _assert_same_values(
     if walk in (paths, leaf_paths):
         assert actual == expected
     elif walk in (nodes, leaves):
-        assert len(actual) == len(expected)
         assert all(a is b for a, b in zip(actual, expected, strict=True))
     else:
         _assert_same_items(actual, expected)  # pyright: ignore[reportArgumentType]  # a walk of items
@@ -92,17 +88,17 @@ def _box_that_contains_itself_after_a_deep_child() -> Box:
 
 
 @tree_node
-class _NoFlatten:
-    pass
-
-
-@tree_node
 class _Flattens:
     def __init__(self, result: object) -> None:
         self.result = result
 
     def __tree_flatten__(self) -> object:
         return self.result
+
+
+class _NoFlatten(_Flattens):
+    # An instance is an internal node of a tree of _Flattens with no __tree_flatten__.
+    __tree_flatten__ = None  # pyright: ignore[reportAssignmentType, reportIncompatibleMethodOverride]  # the method is missing on purpose
 
 
 def _box_that_is_also_an_other() -> Box:
@@ -150,25 +146,51 @@ class _AllEqualLeaf(_AllEqual):
 
 
 # design: trees-example-walks, trees-example-canonical-order
-def test_items_of_the_running_example_are_its_nodes_in_canonical_order() -> None:
-    _assert_same_items(items(_X), tuple((path, node) for path, node, _ in _X_ITEMS))
-
-
-# design: trees-example-walks
-def test_leaf_items_of_the_running_example_are_its_leaves_in_canonical_order() -> None:
-    expected = tuple((path, node) for path, node, is_leaf in _X_ITEMS if is_leaf)
-    _assert_same_items(leaf_items(_X), expected)
+@pytest.mark.parametrize(
+    ('walk', 'expected'),
+    [
+        pytest.param(
+            paths, ((), ('u',), ('u', 'a'), ('u', 'b'), ('v',), ('w',)), id='paths'
+        ),
+        pytest.param(nodes, (_X, _INNER, 1.0, None, _OTHER, 2), id='nodes'),
+        pytest.param(
+            items,
+            (
+                ((), _X),
+                (('u',), _INNER),
+                (('u', 'a'), 1.0),
+                (('u', 'b'), None),
+                (('v',), _OTHER),
+                (('w',), 2),
+            ),
+            id='items',
+        ),
+        pytest.param(
+            leaf_paths, (('u', 'a'), ('u', 'b'), ('v',), ('w',)), id='leaf_paths'
+        ),
+        pytest.param(leaves, (1.0, None, _OTHER, 2), id='leaves'),
+        pytest.param(
+            leaf_items,
+            ((('u', 'a'), 1.0), (('u', 'b'), None), (('v',), _OTHER), (('w',), 2)),
+            id='leaf_items',
+        ),
+    ],
+)
+def test_a_walk_of_the_running_example_gives_its_values_in_canonical_order(
+    walk: Callable[[object], tuple[object, ...]], expected: tuple[object, ...]
+) -> None:
+    _assert_same_values(walk, walk(_X), expected)
 
 
 @pytest.mark.parametrize(
     ('walk', 'expected'),
     [
         pytest.param(paths, lambda x: ((),), id='paths'),
-        pytest.param(leaf_paths, lambda x: ((),), id='leaf-paths'),
         pytest.param(nodes, lambda x: (x,), id='nodes'),
-        pytest.param(leaves, lambda x: (x,), id='leaves'),
         pytest.param(items, lambda x: (((), x),), id='items'),
-        pytest.param(leaf_items, lambda x: (((), x),), id='leaf-items'),
+        pytest.param(leaf_paths, lambda x: ((),), id='leaf_paths'),
+        pytest.param(leaves, lambda x: (x,), id='leaves'),
+        pytest.param(leaf_items, lambda x: (((), x),), id='leaf_items'),
     ],
 )
 def test_a_walk_of_an_object_with_no_node_class_gives_the_object_as_one_leaf(
@@ -180,21 +202,20 @@ def test_a_walk_of_an_object_with_no_node_class_gives_the_object_as_one_leaf(
 
 
 @pytest.mark.parametrize(
-    'walk',
+    ('walk', 'expected'),
     [
-        pytest.param(leaf_paths, id='leaf-paths'),
-        pytest.param(leaves, id='leaves'),
-        pytest.param(leaf_items, id='leaf-items'),
+        pytest.param(paths, ((),), id='paths'),
+        pytest.param(nodes, (_EMPTY,), id='nodes'),
+        pytest.param(items, (((), _EMPTY),), id='items'),
+        pytest.param(leaf_paths, (), id='leaf_paths'),
+        pytest.param(leaves, (), id='leaves'),
+        pytest.param(leaf_items, (), id='leaf_items'),
     ],
 )
-def test_a_leaf_walk_of_an_internal_node_with_no_children_gives_no_leaves(
-    walk: Callable[[object], tuple[object, ...]],
+def test_a_walk_of_an_internal_node_with_no_children_gives_one_internal_node(
+    walk: Callable[[object], tuple[object, ...]], expected: tuple[object, ...]
 ) -> None:
-    assert walk(Box('empty')) == ()
-
-
-def test_paths_of_an_internal_node_with_no_children_is_only_the_root_path() -> None:
-    assert paths(Box('empty')) == ((),)
+    _assert_same_values(walk, walk(_EMPTY), expected)
 
 
 @pytest.mark.parametrize(
@@ -229,8 +250,7 @@ def test_node_at_path_treats_an_instance_of_a_subclass_of_the_node_class_as_inte
 
 
 def test_paths_lists_a_shared_node_at_each_of_its_paths() -> None:
-    shared = Box('shared', a=1.0)
-    y = Box('y', s=shared, t=shared)
+    y = Box('y', s=_SHARED, t=_SHARED)
     assert paths(y) == ((), ('s',), ('s', 'a'), ('t',), ('t', 'a'))
 
 
@@ -256,7 +276,8 @@ def test_paths_does_not_enter_a_leaf_that_holds_an_ancestor() -> None:
 
 
 def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
-    assert leaf_paths(_box_chain(5000)) == (('a',) * 5000,)
+    depth = sys.getrecursionlimit() + 1000
+    assert leaf_paths(_box_chain(depth)) == (('a',) * depth,)
 
 
 # In the comb, each level has two leaves after the next level, so the walk
@@ -288,7 +309,9 @@ def test_nodes_of_a_tree_4000_levels_deep_peaks_below_8_mb(
 
 # An instance of _AllEqualBox, a subclass of Box, is an internal node, and an
 # instance of _AllEqualLeaf is a leaf. Each order makes a different type the
-# first that the walk meets.
+# first that the walk meets. The walk also keeps each type it has seen alive, so
+# that no other type can take its id; no test checks this, because a type would
+# have to be freed by garbage collection in the middle of a walk.
 @pytest.mark.parametrize(
     ('make_children', 'expected'),
     [
@@ -404,7 +427,7 @@ def test_node_at_path_rejects_a_path_that_is_not_a_tuple() -> None:
     ('node', 'error', 'message'),
     [
         pytest.param(
-            _NoFlatten(),
+            _NoFlatten(None),
             TypeError,
             '_NoFlatten is a node class but has no method __tree_flatten__',
             id='no-flatten-method',
@@ -450,20 +473,37 @@ def test_node_at_path_rejects_a_path_that_is_not_a_tuple() -> None:
     ],
 )
 @pytest.mark.parametrize(
+    ('make_tree', 'path'),
+    [
+        pytest.param(lambda node: node, ('a',), id='root'),
+        pytest.param(
+            lambda node: _Flattens(((('b', node),), None)),
+            ('b', 'a'),
+            id='below-the-root',
+        ),
+    ],
+)
+@pytest.mark.parametrize(
     'operation',
     [
-        *_WALKS,
-        pytest.param(lambda node: node_at_path(node, ('a',)), id='node_at_path'),
+        *(
+            pytest.param(lambda x, path, walk=walk: walk(x), id=walk.__name__)
+            for walk in (paths, nodes, items, leaf_paths, leaves, leaf_items)
+        ),
+        pytest.param(node_at_path, id='node_at_path'),
     ],
 )
 def test_the_walks_and_node_at_path_reject_a_node_whose_flattening_is_not_valid(
-    operation: Callable[[object], object],
+    operation: Callable[[object, Path], object],
+    make_tree: Callable[[object], object],
+    path: Path,
     node: object,
     error: type[Exception],
     message: str,
 ) -> None:
+    tree = make_tree(node)
     with pytest.raises(error, match=message):
-        operation(node)
+        operation(tree, path)
 
 
 @pytest.mark.parametrize(
@@ -492,6 +532,47 @@ def test_the_walks_and_node_at_path_reject_a_node_whose_type_has_two_node_classe
         operation(make_tree())
 
 
+def test_node_at_path_rejects_a_root_whose_type_has_two_node_classes_at_the_empty_path() -> (
+    None
+):
+    with pytest.raises(
+        TypeError, match='Both is a subclass of two node classes, Box and Other'
+    ):
+        node_at_path(_box_that_is_also_an_other(), ())
+
+
+@pytest.mark.parametrize(
+    ('make_node', 'make_root', 'path'),
+    [
+        pytest.param(
+            lambda: _NoFlatten(None),
+            lambda node: _Flattens(((('a', node),), None)),
+            ('a',),
+            id='no-flatten-method',
+        ),
+        pytest.param(
+            lambda: _Flattens(((('x', 1), ('x', 2)), None)),
+            lambda node: _Flattens(((('a', node),), None)),
+            ('a',),
+            id='repeated-label',
+        ),
+        pytest.param(
+            _box_that_is_also_an_other,
+            Other,
+            ('value',),
+            id='two-node-classes',
+        ),
+    ],
+)
+def test_node_at_path_does_not_check_the_node_it_returns(
+    make_node: Callable[[], object],
+    make_root: Callable[[object], object],
+    path: Path,
+) -> None:
+    node = make_node()
+    assert node_at_path(make_root(node), path) is node
+
+
 def test_node_at_path_compares_labels_with_equality() -> None:
     # Two large integers built apart are equal, and are different objects.
     label, equal_label = int('1' * 30), int('1' * 30)
@@ -502,12 +583,13 @@ def test_node_at_path_compares_labels_with_equality() -> None:
 
 @given(trees())
 @example(_X)
-@example(Box('empty'))  # an internal node with no children
+@example(_EMPTY)  # an internal node with no children
 def test_items_pairs_each_path_with_the_node_at_it(x: object) -> None:
     for path, node in items(x):
         assert node_at_path(x, path) is node
 
 
+# design: trees-walks
 @pytest.mark.parametrize(
     ('walk', 'select'),
     [
@@ -516,7 +598,7 @@ def test_items_pairs_each_path_with_the_node_at_it(x: object) -> None:
         pytest.param(
             leaf_paths,
             lambda x, path, node: (_is_leaf_of(x, node), path),
-            id='leaf-paths',
+            id='leaf_paths',
         ),
         pytest.param(
             leaves, lambda x, path, node: (_is_leaf_of(x, node), node), id='leaves'
@@ -524,33 +606,32 @@ def test_items_pairs_each_path_with_the_node_at_it(x: object) -> None:
         pytest.param(
             leaf_items,
             lambda x, path, node: (_is_leaf_of(x, node), (path, node)),
-            id='leaf-items',
+            id='leaf_items',
         ),
     ],
 )
 @given(x=trees())
+@example(x=_X)
+@example(x=_EMPTY)
+@example(x=Box('y', s=_SHARED, t=_SHARED))
 def test_each_walk_selects_its_values_from_the_items_in_order(
     walk: Callable[[object], tuple[object, ...]],
     select: Callable[[object, Path, object], tuple[bool, object]],
     x: object,
 ) -> None:
-    # design: trees-walks
     selected = [select(x, path, node) for path, node in items(x)]
     expected = [value for keep, value in selected if keep]
     _assert_same_values(walk, walk(x), tuple(expected))
 
 
 # design: trees-canonical-order
-@given(trees())
+@given(st.one_of(box_trees(), other_trees()))
 @example(_X)
 def test_the_paths_of_an_internal_node_are_its_path_then_the_paths_under_each_child(
-    x: object,
+    x: Box | Other,
 ) -> None:
-    if node_class(x) is None:
-        assert paths(x) == ((),)
-        return
     expected: list[Path] = [()]
-    children, _ = x.__tree_flatten__()  # pyright: ignore[reportAttributeAccessIssue]  # x is a Box or an Other
+    children, _ = x.__tree_flatten__()
     for label, child in children:
         if _is_leaf_of(x, child):
             expected.append((label,))
