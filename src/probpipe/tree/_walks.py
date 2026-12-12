@@ -368,7 +368,7 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     For each node, yields the node path, the node itself, and whether or not
     the node is a leaf. Node order is depth-first, with the children of an
     internal node ordered as they are in ``__tree_flatten__``. The same
-    Python object at different paths is treated separate nodes.
+    Python object at different paths is treated as separate nodes.
 
     Parameters
     ----------
@@ -397,16 +397,7 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     Notes
     -----
     We implement the iterative form of a pre-order traversal [1]_. This avoids
-    having to worry about Python's recursion limit. The walk keeps a stack,
-    ``pending_children``, with an iterator over the children of each internal
-    node above the current node, the node it is taking: the nodes that a
-    recursive walk would have in progress. At each step it takes the next child from the iterator on
-    top of the stack and yields it, and for an internal child it pushes an
-    iterator over the children of that child. When the iterator on top of the
-    stack is exhausted, the walk pops it. [1]_ gives this method for a graph,
-    where it also marks each vertex it reaches so as to reach it only once. A
-    tree walk does not mark the nodes it has reached, because it reaches a node
-    at several paths once for each path.
+    having to worry about Python's recursion limit. 
 
     A node is an internal node if its node class is not ``None`` and is
     ``node_class(x)``. Otherwise it is a leaf. Since internal node status
@@ -416,22 +407,11 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     Beyond the traversal, the walk checks for cycles. The ancestors of a node
     are the internal nodes above it on its path. A cycle occurs when a node of
     *x* contains itself, so that the walk reaches an internal node that is the
-    same Python object as one of its own ancestors. The ancestors of the
-    current node are the nodes whose iterators are on the stack. An iterator
-    does not give its node, so the walk also keeps the ancestors in
-    ``ancestor_nodes``, in step with the stack. ``ancestor_depths`` maps the id
-    of each ancestor to its depth, the length of its path, which names the
-    ancestor's path in the error. ``ancestor_nodes`` keeps each ancestor alive,
-    so that no other object can take its id while the id is in
-    ``ancestor_depths``.
-
-    The walk keeps the labels of the path of the current node in one list,
-    ``path_labels``, which it changes in place, and copies it into a tuple only
-    to yield the path. The list has one entry for each iterator on the stack:
-    the label of the child that the iterator gave last, or ``None`` until it
-    gives its first child. So, besides the paths it yields, the walk holds
-    memory in proportion to the depth of *x* and the number of children of the
-    nodes on the current path.
+    same Python object as one of its own ancestors. The walk maintains the 
+    ancestors in ``ancestor_nodes``, in step with the stack. ``ancestor_depths`` 
+    maps the id of each ancestor to its tree depth (the length of its path).
+    ``ancestor_nodes`` keeps each ancestor alive, so that no other object can 
+    take its id while the id is in ``ancestor_depths``.
 
     References
     ----------
@@ -443,12 +423,14 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     yield (), x, root_class is None
     if root_class is None:
         return
+        
     is_leaf_by_type_id: dict[int, bool] = {}
     types_seen: list[type] = []
     pending_children = [iter(_flatten_node(x)[0])]
     ancestor_nodes = [x]
     ancestor_depths = {id(x): 0}
     path_labels: list[Hashable] = [None]
+    
     while pending_children:
         child_step = next(pending_children[-1], None)
         if child_step is None:
