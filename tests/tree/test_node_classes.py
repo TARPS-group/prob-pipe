@@ -406,7 +406,7 @@ def test_tree_node_ignores_only_the_subclasses_whose_creation_failed() -> None:
         type('Both', (EqualNode, Other), {})
 
     # refusal holds the traceback of the failure, so the failed class Both stays
-    # among the subclasses of EqualNode, and among the failed classes. Mixed
+    # among the subclasses of EqualNode, and among the failed subclasses. Mixed
     # compares equal to Both, so a lookup by == would wrongly skip Mixed.
     class Mixed(Base, EqualNode):
         pass
