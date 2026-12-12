@@ -1,12 +1,10 @@
 # Docstring rules
 
-The docstring of a public object is read by a user who wants to call a function or use a class correctly, and it must state the object's contract: what the object does, what it accepts, what it returns, and when it raises an error. These rules add to `contributing/rules/prose.md`. Private code must follow them too, and the rule "Document a private helper when its behavior is unclear" states when a private function needs a docstring and what the docstring must contain.
-
-Each rule states the requirement and its justification, gives an example, and describes how it is checked.
+A docstring of a public object must state the object's contract: what the object does, what it accepts, what it returns, and when it raises an error. These rules add to `contributing/rules/prose.md`. Private code must follow these rules as well.
 
 ## Fill in the docstring template
 
-A docstring must use the NumPy format and fill in the template below for its kind of object: a function or method, a class, or a module. A placeholder in angle brackets stands for text the writer supplies. A section marked "if it applies" must be left out when it would be empty, and the sections that remain must keep the template's order. A fixed set of sections in a fixed order lets a reader find each part without reading the whole docstring, and lets a lint check that each required section is present.
+A docstring must use the NumPy format and fill in the template below for its kind of object: a function or method, a class, or a module. A placeholder in angle brackets stands for text the writer supplies. A section marked "if it applies" must be left out when it would be empty, and the sections that remain must keep the template's order.
 
 Types come from the type hints in the signature (`contributing/rules/code.md` § Annotate every function), so a docstring must not repeat them. A parameter must be listed by name alone, and the `Returns` section must give a descriptive name for the result, without its type.
 
@@ -184,7 +182,7 @@ Checked by: `numpydoc lint` for the required sections, their order, and the form
 
 ## Describe behavior, not implementation
 
-Describe what the caller gets. Mention an internal detail only when it changes the result. The user cannot see or control the internal steps, so describing them does not help a user call the function.
+The docstring is written for a caller. Mention an internal detail only when it is pertinent to the caller.
 
 Before:
 
@@ -243,7 +241,7 @@ Checked by: the correctness reviewer. `pydoclint` does not check `Raises` (`cont
 
 ## Refer only to what a user can read
 
-A docstring must not cite design documents, issue or pull request numbers, plan labels, or private modules, and must not give design reasoning. State the fact itself, in the words of the public API. A user reading the docstring has none of these sources, and an issue can be closed or changed after the docstring is written.
+A docstring must not cite design documents, issue or pull request numbers, plan labels, or private modules, and must not give design reasoning. State the fact itself, in the words of the public API.
 
 Before:
 
@@ -288,8 +286,7 @@ Checked by: the prose reviewer.
 
 ## Say what a class does and when to use it
 
-A class docstring must say what the class does, when a user would use or change it, and how it relates to the classes a user already knows. A list of what the class holds or contains does not tell the user what the class does or when to use it.
-
+A class docstring must say what the class does, when a user would use or change it, and how it relates to the classes a user already knows.
 Before:
 
 ```text
@@ -313,8 +310,6 @@ Checked by: the prose reviewer.
 ## Document special methods in the class docstring
 
 A special method, whose name begins and ends with two underscores, must not have a docstring of its own. The description in the class docstring must instead state, for each special method that the class defines, the behavior it gives the class, such as how instances compare with `==`, how they hash and print, and, for a node class, what the children and auxiliary data of an instance are. The arguments of `__init__` must be listed under `Parameters`.
-
-A user relies on a special method through an operator or a built-in function, such as `==` or `repr`, and does not call it by name, so the class docstring is where the user looks for its behavior. The API reference lists a class's members with the `:members:` option of Sphinx autodoc, which leaves out special methods, so the docstring of a special method would not appear on the site.
 
 Before:
 
@@ -353,9 +348,11 @@ class Interval:
 
 Checked by: the prose reviewer. `numpydoc lint` skips special methods (`contributing/checks.md` § numpydoc lint).
 
-## Document a private helper when its behavior is unclear
+## Document a private helper when justified
 
-A private function must have a docstring when its name and signature do not make its behavior clear. Give one sentence on what it returns, and a short example when the form of its input or output is not obvious. An example shows the behavior faster than a description, and a doctest fails when the example no longer matches the code.
+A docstring must be written for a private helper when the behavior of the helper is unclear, or the helper is of central importance; for example, a key helper on which many public
+functions rely. A judgement call should be made on a case-by-case basis. Very simple self-explanatory helpers need no docstring. Some helpers may warrant one sentence of what 
+it returns or a short example. Very important helpers (e.g., a helper implementing the core logic for a tree traversal) should receive a full docstring.
 
 ```python
 def _split_first(key: str) -> tuple[str, str]:
@@ -370,7 +367,7 @@ Checked by: the prose reviewer.
 
 ## Give each public function, class, and module a runnable example
 
-The docstring of every public function, class, and module must end with an `Examples` section that runs as written. The example should show a typical call and its result, using only public names, and the test suite runs it as a doctest. Show the result as ProbPipe prints it, without converting it to a Python type such as `float`. An example shows a reader how to call the object, so it must show the code a user should write. Because continuous integration (CI) runs the example, a change that breaks it fails a test. A property may leave out the `Examples` section (§ Fill in the docstring template).
+The docstring of every public function, class, and module must end with an `Examples` section that runs as written. The example should show a typical call and its result, using only public names, and the test suite runs it as a doctest. Show the result as ProbPipe prints it, without converting it to a Python type such as `float`. An example shows a reader how to call the object, so it must show the code a user should write. A property may leave out the `Examples` section (§ Fill in the docstring template).
 
 Before:
 
