@@ -114,7 +114,7 @@ class Name:
 | Notes | If the class implements a mathematical concept. |
 | Examples | Always, for a public class. |
 
-Each public method other than a property's setter must have its own docstring, which follows the function template.
+Each public method other than a property's setter or a special method (§ Document special methods in the class docstring) must have its own docstring, which follows the function template.
 
 ### Module
 
@@ -309,6 +309,49 @@ prefer one sampler over another.
 ```
 
 Checked by: the prose reviewer.
+
+## Document special methods in the class docstring
+
+A special method, whose name begins and ends with two underscores, must not have a docstring of its own. The description in the class docstring must instead state the behavior that each special method gives the class, such as how instances compare with `==`, how they hash and print, and, for a node class, what the children and auxiliary data of an instance are. Two kinds of special method are exceptions: the arguments of `__init__` go under `Parameters`, and a special method that the class inherits unchanged needs no mention.
+
+A user relies on a special method through an operator, a built-in function such as `hash` or `repr`, or the operations of `probpipe.tree`, and does not call it by name, so the class docstring is where the user looks for its behavior. The API reference lists a class's members with the `:members:` option of Sphinx autodoc, which leaves out special methods, so the docstring of a special method would not appear on the site.
+
+Before:
+
+```python
+class Interval:
+    """A closed interval of real numbers.
+
+    ...
+    """
+
+    def __eq__(self, other: object) -> bool:
+        """Return whether *other* is an interval with the same endpoints."""
+
+    def __hash__(self) -> int:
+        """Return a hash of the endpoints."""
+```
+
+After:
+
+```python
+class Interval:
+    """A closed interval of real numbers.
+
+    Two intervals are equal when their endpoints are equal, and equal
+    intervals have equal hashes, so an interval can be a key of a dictionary.
+
+    ...
+    """
+
+    def __eq__(self, other: object) -> bool:
+        ...
+
+    def __hash__(self) -> int:
+        ...
+```
+
+Checked by: the prose reviewer. `numpydoc lint` skips special methods (`contributing/checks.md` § numpydoc lint).
 
 ## Document a private helper when its behavior is unclear
 
