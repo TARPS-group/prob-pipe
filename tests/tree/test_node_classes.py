@@ -90,63 +90,68 @@ class UnhashablePlain(metaclass=UnhashableClasses):
     pass
 
 
-def _plain_class() -> type:
+# Each helper below returns the class that its test decorates, followed by the
+# subclasses of that class that the test must keep alive while tree_node runs:
+# tree_node finds the subclasses of a class only through weak references.
+
+
+def _plain_class() -> tuple[type, ...]:
     class Plain:
         pass
 
-    return Plain
+    return (Plain,)
 
 
-def _class_equal_to_a_node_class() -> type:
+def _class_equal_to_a_node_class() -> tuple[type, ...]:
     class Plain(metaclass=AllClassesEqual):
         pass
 
-    return Plain
+    return (Plain,)
 
 
-def _unhashable_class() -> type:
+def _unhashable_class() -> tuple[type, ...]:
     class Plain(metaclass=UnhashableClasses):
         pass
 
-    return Plain
+    return (Plain,)
 
 
-def _base_of_a_class_equal_to_a_node_class() -> type:
+def _base_of_a_class_equal_to_a_node_class() -> tuple[type, ...]:
     class Base:
         pass
 
     class Derived(Base, metaclass=AllClassesEqual):
         pass
 
-    return Base
+    return Base, Derived
 
 
-def _base_of_an_unhashable_class() -> type:
+def _base_of_an_unhashable_class() -> tuple[type, ...]:
     class Base:
         pass
 
     class Derived(Base, metaclass=UnhashableClasses):
         pass
 
-    return Base
+    return Base, Derived
 
 
-def _already_a_node_class() -> type:
+def _already_a_node_class() -> tuple[type, ...]:
     @tree_node
     class Twice:
         pass
 
-    return Twice
+    return (Twice,)
 
 
-def _subclass_of_a_node_class() -> type:
+def _subclass_of_a_node_class() -> tuple[type, ...]:
     class Derived(Box):
         pass
 
-    return Derived
+    return (Derived,)
 
 
-def _base_of_a_node_class() -> type:
+def _base_of_a_node_class() -> tuple[type, ...]:
     class Base:
         pass
 
@@ -154,10 +159,10 @@ def _base_of_a_node_class() -> type:
     class Derived(Base):
         pass
 
-    return Base
+    return Base, Derived
 
 
-def _base_of_a_node_class_two_levels_down() -> type:
+def _base_of_a_node_class_two_levels_down() -> tuple[type, ...]:
     class Base:
         pass
 
@@ -168,35 +173,37 @@ def _base_of_a_node_class_two_levels_down() -> type:
     class Derived(Middle):
         pass
 
-    return Base
+    return Base, Derived
 
 
-def _base_of_a_subclass_of_another_node_class() -> type:
+def _base_of_a_subclass_of_another_node_class() -> tuple[type, ...]:
     class Base:
         pass
 
     class Mixed(Base, Other):
         pass
 
-    return Base
+    return Base, Mixed
 
 
-def _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> type:
+def _subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> tuple[
+    type, ...
+]:
     class Derived(EqualNode):
         pass
 
-    return Derived
+    return (Derived,)
 
 
-def _subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
+def _subclass_of_a_node_class_with_an_unhashable_metaclass() -> tuple[type, ...]:
     class Derived(UnhashableNode):
         pass
 
-    return Derived
+    return (Derived,)
 
 
 def _base_of_a_subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal() -> (
-    type
+    tuple[type, ...]
 ):
     class Base:
         pass
@@ -204,21 +211,23 @@ def _base_of_a_subclass_of_a_node_class_whose_metaclass_makes_all_classes_equal(
     class Mixed(Base, EqualNode):
         pass
 
-    return Base
+    return Base, Mixed
 
 
-def _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
+def _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass() -> tuple[
+    type, ...
+]:
     class Base:
         pass
 
     class Mixed(Base, UnhashableNode):
         pass
 
-    return Base
+    return Base, Mixed
 
 
 @pytest.mark.parametrize(
-    'make_class',
+    'make_classes',
     [
         pytest.param(_plain_class, id='plain-class'),
         pytest.param(
@@ -237,10 +246,10 @@ def _base_of_a_subclass_of_a_node_class_with_an_unhashable_metaclass() -> type:
     ],
 )
 def test_tree_node_returns_the_class_it_decorates(
-    make_class: Callable[[], type],
+    make_classes: Callable[[], tuple[type, ...]],
 ) -> None:
-    cls = make_class()
-    assert tree_node(cls) is cls
+    classes = make_classes()
+    assert tree_node(classes[0]) is classes[0]
 
 
 @pytest.mark.parametrize(
@@ -320,7 +329,7 @@ def test_tree_node_makes_instances_of_an_existing_subclass_instances_of_the_new_
 
 
 @pytest.mark.parametrize(
-    ('make_class', 'message'),
+    ('make_classes', 'message'),
     [
         pytest.param(
             _already_a_node_class,
@@ -370,11 +379,11 @@ def test_tree_node_makes_instances_of_an_existing_subclass_instances_of_the_new_
     ],
 )
 def test_tree_node_rejects_a_class_that_is_or_has_a_subclass_of_a_node_class(
-    make_class: Callable[[], type], message: str
+    make_classes: Callable[[], tuple[type, ...]], message: str
 ) -> None:
-    cls = make_class()
+    classes = make_classes()
     with pytest.raises(TypeError, match=message):
-        tree_node(cls)
+        tree_node(classes[0])
 
 
 def test_tree_node_ignores_a_subclass_whose_creation_failed() -> None:
