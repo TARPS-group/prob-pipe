@@ -364,10 +364,10 @@ def leaf_items(x: object) -> tuple[tuple[tuple[Hashable, ...], object], ...]:
 
 def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]:
     """Create iterator over nodes of tree *x*.
-    
+
     For each node, yields the node path, the node itself, and whether or not
     the node is a leaf. Node order is depth-first, with the children of an
-    internal node ordered as they are in ``__tree_flatten__``. The same 
+    internal node ordered as they are in ``__tree_flatten__``. The same
     Python object at different paths is treated separate nodes.
 
     Parameters
