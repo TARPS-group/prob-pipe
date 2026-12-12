@@ -2,11 +2,13 @@
 
 import weakref
 
-# _refused_classes holds the classes whose creation failed because each would
-# be a subclass of two node classes. Both dictionaries map the id of a class
-# to the class.
+# _refused_node_classes holds the classes whose creation failed because each
+# would be a subclass of two node classes. Both dictionaries map the id of a
+# class to the class.
 _node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
-_refused_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
+_refused_node_classes: weakref.WeakValueDictionary[int, type] = (
+    weakref.WeakValueDictionary()
+)
 
 
 def tree_node[C: type](cls: C) -> C:
@@ -160,7 +162,7 @@ def _refuse_node_class_in_subclasses(cls: type) -> None:
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
-        if _contains_by_id(_refused_classes, subclass):
+        if _contains_by_id(_refused_node_classes, subclass):
             continue
         node_classes = _node_classes_in(subclass)
         if node_classes and node_classes[0] is subclass:
@@ -190,7 +192,7 @@ def _install_subclass_check(cls: type) -> None:
     def _init_subclass(subclass: type, /, **kwargs: object) -> None:
         node_classes = _node_classes_in(subclass)
         if len(node_classes) > 1:
-            _refused_classes[id(subclass)] = subclass
+            _refused_node_classes[id(subclass)] = subclass
             raise TypeError(
                 f'cannot create the class {subclass.__name__}: it would be a subclass '
                 f'of two node classes, {node_classes[0].__name__} and {node_classes[1].__name__}'
