@@ -221,6 +221,21 @@ def test_paths_lists_a_shared_node_at_each_of_its_paths() -> None:
     assert paths(y) == ((), ('s',), ('s', 'a'), ('t',), ('t', 'a'))
 
 
+def test_paths_lists_a_shared_node_again_after_leaving_two_levels_below_it() -> None:
+    shared = Box('shared', a=Box('inner', a=1.0))
+    y = Box('y', s=shared, t=Box('w', a=shared))
+    assert paths(y) == (
+        (),
+        ('s',),
+        ('s', 'a'),
+        ('s', 'a', 'a'),
+        ('t',),
+        ('t', 'a'),
+        ('t', 'a', 'a'),
+        ('t', 'a', 'a', 'a'),
+    )
+
+
 def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
     assert leaf_paths(_box_chain(5000)) == (('a',) * 5000,)
 
