@@ -312,9 +312,9 @@ Checked by: the prose reviewer.
 
 ## Document special methods in the class docstring
 
-A special method, whose name begins and ends with two underscores, must not have a docstring of its own. The description in the class docstring must instead state the behavior that each special method gives the class, such as how instances compare with `==`, how they hash and print, and, for a node class, what the children and auxiliary data of an instance are. Two kinds of special method are exceptions: the arguments of `__init__` go under `Parameters`, and a special method that the class inherits unchanged needs no mention.
+A special method, whose name begins and ends with two underscores, must not have a docstring of its own. The description in the class docstring must instead state, for each special method that the class defines, the behavior it gives the class, such as how instances compare with `==`, how they hash and print, and, for a node class, what the children and auxiliary data of an instance are. The arguments of `__init__` must be listed under `Parameters`.
 
-A user relies on a special method through an operator, a built-in function such as `hash` or `repr`, or the operations of `probpipe.tree`, and does not call it by name, so the class docstring is where the user looks for its behavior. The API reference lists a class's members with the `:members:` option of Sphinx autodoc, which leaves out special methods, so the docstring of a special method would not appear on the site.
+A user relies on a special method through an operator or a built-in function, such as `==` or `repr`, and does not call it by name, so the class docstring is where the user looks for its behavior. The API reference lists a class's members with the `:members:` option of Sphinx autodoc, which leaves out special methods, so the docstring of a special method would not appear on the site.
 
 Before:
 
