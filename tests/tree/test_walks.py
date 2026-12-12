@@ -22,10 +22,7 @@ from probpipe.tree import (
 
 type Path = tuple[Hashable, ...]
 
-_WALKS = [
-    pytest.param(walk, id=walk.__name__)
-    for walk in (paths, nodes, items, leaf_paths, leaves, leaf_items)
-]
+_SIX_WALKS = (paths, nodes, items, leaf_paths, leaves, leaf_items)
 
 # The object x of the running example of docs/design/trees.md.
 _INNER = Box('inner', a=1.0, b=None)
@@ -335,7 +332,9 @@ def test_leaves_tells_apart_types_that_a_metaclass_makes_equal(
     assert leaves(Box('root', **make_children(leaf))) == expected(leaf)
 
 
-@pytest.mark.parametrize('walk', _WALKS)
+@pytest.mark.parametrize(
+    'walk', [pytest.param(walk, id=walk.__name__) for walk in _SIX_WALKS]
+)
 @pytest.mark.parametrize(
     ('make_tree', 'message'),
     [
@@ -488,7 +487,7 @@ def test_node_at_path_rejects_a_path_that_is_not_a_tuple() -> None:
     [
         *(
             pytest.param(lambda x, path, walk=walk: walk(x), id=walk.__name__)
-            for walk in (paths, nodes, items, leaf_paths, leaves, leaf_items)
+            for walk in _SIX_WALKS
         ),
         pytest.param(node_at_path, id='node_at_path'),
     ],
@@ -516,7 +515,7 @@ def test_the_walks_and_node_at_path_reject_a_node_whose_flattening_is_not_valid(
 @pytest.mark.parametrize(
     'operation',
     [
-        *_WALKS,
+        *(pytest.param(walk, id=walk.__name__) for walk in _SIX_WALKS),
         pytest.param(lambda node: node_at_path(node, ('a', 'a')), id='node_at_path'),
     ],
 )
