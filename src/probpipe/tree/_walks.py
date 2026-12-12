@@ -399,18 +399,19 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     We implement the iterative form of a pre-order traversal [1]_. This avoids
     having to worry about Python's recursion limit.
 
-    The walk keeps a stack of pending steps, each a pair ``(path, node)``, and
-    takes the step added last first. The depth of a node is the length of its
-    path, and the ancestors of a node are the internal nodes above it on its
-    path. A node of *x* contains itself exactly when the walk reaches an
-    internal node that is the same object as one of its ancestors. To find such a node, the
-    walk keeps the list ``ancestor_nodes``, from the root down. Each entry is
-    the last internal node that the walk reached at the depth of the entry, and
-    ``ancestor_depths`` maps the id of each entry to that depth. When the walk
-    takes a step at depth *d*, the entries at depths below *d* are the
-    ancestors of the node of the step, because the order is pre-order. So the
-    walk first removes the entries at depth *d* or more, and the entries that
-    remain are the ancestors of that node. ``ancestor_nodes`` also keeps each
+    A node is an internal node if its node class is not `None` and is
+    `node_class(x)`. Otherwise it is a leaf. Since internal node status depends
+    only on the type of the object, we avoid calling `node_class` on every
+    object by caching leaf status by type.
+    
+    We add on one feature 
+    beyond the standard pre-order algorithm: a check to catch cycles. A cycle
+    occurs when a node of *x* contains itself. From the algorithm's perspective,
+    this happens when the walk reaches an internal node that is the same Python
+    object as one of its ancestors. To identify such a node, the walk maintains
+    the list ``ancestor_nodes``. ``ancestor_nodes[i]`` is the last internal
+    node the walk reached at tree depth `i`. ``ancestor_depths`` maps the id of 
+    each entry to the corresponding depth. ``ancestor_nodes`` keeps each
     ancestor alive, so that no other object can take its id while the id is in
     ``ancestor_depths``.
 
