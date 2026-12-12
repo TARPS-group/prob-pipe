@@ -85,6 +85,12 @@ def _box_that_contains_itself_through_a_child() -> Box:
     return Box('root', c=outer)
 
 
+def _box_that_contains_itself_after_a_deep_child() -> Box:
+    root = Box('root', s=Box('s', t=Box('t', u=1)))
+    root.children['z'] = Box('z', back=root)
+    return root
+
+
 @tree_node
 class _NoFlatten:
     pass
@@ -112,6 +118,13 @@ def _box_chain(depth: int) -> object:
     tree: object = 0
     for _ in range(depth):
         tree = Box('level', a=tree)
+    return tree
+
+
+def _box_comb(depth: int) -> object:
+    tree: object = 0
+    for _ in range(depth):
+        tree = Box('level', a=tree, b=0, c=0)
     return tree
 
 
@@ -236,14 +249,29 @@ def test_paths_lists_a_shared_node_again_after_leaving_two_levels_below_it() -> 
     )
 
 
+def test_paths_does_not_enter_a_leaf_that_holds_an_ancestor() -> None:
+    root = Box('root')
+    root.children['a'] = Other(root)
+    assert paths(root) == ((), ('a',))
+
+
 def test_leaf_paths_follows_a_tree_deeper_than_the_recursion_limit() -> None:
     assert leaf_paths(_box_chain(5000)) == (('a',) * 5000,)
 
 
-def test_nodes_of_a_tree_4000_levels_deep_peaks_below_8_mb() -> None:
-    # Memory quadratic in the depth, such as a copy of the path of each node
-    # above the one being visited, would peak at about 64 MB here.
-    tree = _box_chain(4000)
+# In the comb, each level has two leaves after the next level, so the walk
+# reaches them only after it returns from the levels below.
+@pytest.mark.parametrize(
+    'make_tree',
+    [pytest.param(_box_chain, id='chain'), pytest.param(_box_comb, id='comb')],
+)
+def test_nodes_of_a_tree_4000_levels_deep_peaks_below_8_mb(
+    make_tree: Callable[[int], object],
+) -> None:
+    # Memory quadratic in the depth, such as a path kept for each node above the
+    # current one or for each leaf waiting to be reached, would peak at about
+    # 64 MB or more here.
+    tree = make_tree(4000)
     was_tracing = tracemalloc.is_tracing()
     if not was_tracing:
         tracemalloc.start()
@@ -297,6 +325,11 @@ def test_leaves_tells_apart_types_that_a_metaclass_makes_equal(
             _box_that_contains_itself_through_a_child,
             r"the node at \('c',\) contains itself at \('c', 'a', 'b'\)",
             id='node-is-its-own-grandchild',
+        ),
+        pytest.param(
+            _box_that_contains_itself_after_a_deep_child,
+            r"the node at \(\) contains itself at \('z', 'back'\)",
+            id='node-is-reached-again-after-a-deep-child',
         ),
     ],
 )

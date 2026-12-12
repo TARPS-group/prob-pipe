@@ -397,62 +397,88 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     Notes
     -----
     We implement the iterative form of a pre-order traversal [1]_. This avoids
-    having to worry about Python's recursion limit.
+    having to worry about Python's recursion limit. The walk keeps a stack,
+    ``pending_children``, with an iterator over the children of each internal
+    node above the current node, the node it is taking: the nodes that a
+    recursive walk would have in progress. At each step it takes the next child from the iterator on
+    top of the stack and yields it, and for an internal child it pushes an
+    iterator over the children of that child. When the iterator on top of the
+    stack is exhausted, the walk pops it. [1]_ gives this method for a graph,
+    where it also marks each vertex it reaches so as to reach it only once. A
+    tree walk does not mark the nodes it has reached, because it reaches a node
+    at several paths once for each path.
 
-    A node is an internal node if its node class is not `None` and is
-    `node_class(x)`. Otherwise it is a leaf. Since internal node status depends
-    only on the type of the object, we avoid calling `node_class` on every
-    object by caching leaf status by type.
-    
-    We add on one feature 
-    beyond the standard pre-order algorithm: a check to catch cycles. A cycle
-    occurs when a node of *x* contains itself. From the algorithm's perspective,
-    this happens when the walk reaches an internal node that is the same Python
-    object as one of its ancestors. To identify such a node, the walk maintains
-    the list ``ancestor_nodes``. ``ancestor_nodes[i]`` is the last internal
-    node the walk reached at tree depth `i`. ``ancestor_depths`` maps the id of 
-    each entry to the corresponding depth. ``ancestor_nodes`` keeps each
-    ancestor alive, so that no other object can take its id while the id is in
+    A node is an internal node if its node class is not ``None`` and is
+    ``node_class(x)``. Otherwise it is a leaf. Since internal node status
+    depends only on the type of the object, we avoid calling ``node_class`` on
+    every object by caching leaf status by type.
+
+    Beyond the traversal, the walk checks for cycles. The ancestors of a node
+    are the internal nodes above it on its path. A cycle occurs when a node of
+    *x* contains itself, so that the walk reaches an internal node that is the
+    same Python object as one of its own ancestors. The ancestors of the
+    current node are the nodes whose iterators are on the stack. An iterator
+    does not give its node, so the walk also keeps the ancestors in
+    ``ancestor_nodes``, in step with the stack. ``ancestor_depths`` maps the id
+    of each ancestor to its depth, the length of its path, which names the
+    ancestor's path in the error. ``ancestor_nodes`` keeps each ancestor alive,
+    so that no other object can take its id while the id is in
     ``ancestor_depths``.
+
+    The walk keeps the labels of the path of the current node in one list,
+    ``path_labels``, which it changes in place, and copies it into a tuple only
+    to yield the path. The list has one entry for each iterator on the stack:
+    the label of the child that the iterator gave last, or ``None`` until it
+    gives its first child. So, besides the paths it yields, the walk holds
+    memory in proportion to the depth of *x* and the number of children of the
+    nodes on the current path.
 
     References
     ----------
-    .. [1] "Tree traversal", section "Pre-order implementation", Wikipedia,
-       revision of 10 December 2026.
-       https://en.wikipedia.org/w/index.php?title=Tree_traversal&oldid=1390746799#Pre-order_implementation
+    .. [1] R. Sedgewick and K. Wayne, *Algorithms*, 4th ed., ``NonrecursiveDFS``,
+       in the code for section 4.1 on the book's website.
+       https://algs4.cs.princeton.edu/41graph/NonrecursiveDFS.java.html
     """
     root_class = node_class(x)
-    ancestor_nodes: list[object] = []
-    ancestor_depths: dict[int, int] = {}
+    yield (), x, root_class is None
+    if root_class is None:
+        return
     is_leaf_by_type_id: dict[int, bool] = {}
     types_seen: list[type] = []
-    pending_steps: list[tuple[tuple[Hashable, ...], object]] = [((), x)]
-    while pending_steps:
-        path, node = pending_steps.pop()
-        depth = len(path)
-        while len(ancestor_nodes) > depth:
+    pending_children = [iter(_flatten_node(x)[0])]
+    ancestor_nodes = [x]
+    ancestor_depths = {id(x): 0}
+    path_labels: list[Hashable] = [None]
+    while pending_children:
+        child_step = next(pending_children[-1], None)
+        if child_step is None:
+            pending_children.pop()
+            path_labels.pop()
             del ancestor_depths[id(ancestor_nodes.pop())]
-        node_type = type(node)
-        node_is_leaf = is_leaf_by_type_id.get(id(node_type))
-        if node_is_leaf is None:
-            node_is_leaf = is_leaf_by_type_id[id(node_type)] = _is_leaf(
-                node, root_class
+            continue
+        label, child = child_step
+        path_labels[-1] = label
+        path = tuple(path_labels)
+        child_type = type(child)
+        child_is_leaf = is_leaf_by_type_id.get(id(child_type))
+        if child_is_leaf is None:
+            child_is_leaf = is_leaf_by_type_id[id(child_type)] = _is_leaf(
+                child, root_class
             )
-            types_seen.append(node_type)
-        if not node_is_leaf and id(node) in ancestor_depths:
+            types_seen.append(child_type)
+        if child_is_leaf:
+            yield path, child, True
+            continue
+        if id(child) in ancestor_depths:
             raise ValueError(
-                f'cannot walk the tree: the node at {path[: ancestor_depths[id(node)]]!r} '
+                f'cannot walk the tree: the node at {path[: ancestor_depths[id(child)]]!r} '
                 f'contains itself at {path!r}'
             )
-        yield path, node, node_is_leaf
-        if node_is_leaf:
-            continue
-        ancestor_nodes.append(node)
-        ancestor_depths[id(node)] = depth
-        children, _ = _flatten_node(node)
-        pending_steps.extend(
-            (path + (label,), child) for label, child in reversed(children)
-        )
+        yield path, child, False
+        pending_children.append(iter(_flatten_node(child)[0]))
+        ancestor_depths[id(child)] = len(path)
+        ancestor_nodes.append(child)
+        path_labels.append(None)
 
 
 def _is_leaf(node: object, root_class: type | None) -> bool:
