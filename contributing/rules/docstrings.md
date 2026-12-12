@@ -287,6 +287,7 @@ Checked by: the prose reviewer.
 ## Say what a class does and when to use it
 
 A class docstring must say what the class does, when a user would use or change it, and how it relates to the classes a user already knows.
+
 Before:
 
 ```text
