@@ -2,11 +2,11 @@
 
 import weakref
 
-# _refused_node_classes holds the classes whose creation failed because each
+# _failed_subclasses holds the subclasses whose creation failed because each
 # would be a subclass of two node classes. Both dictionaries map the id of a
 # class to the class.
 _node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
-_refused_node_classes: weakref.WeakValueDictionary[int, type] = (
+_failed_subclasses: weakref.WeakValueDictionary[int, type] = (
     weakref.WeakValueDictionary()
 )
 
@@ -162,7 +162,7 @@ def _refuse_node_class_in_subclasses(cls: type) -> None:
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
-        if _contains_class(_refused_node_classes, subclass):
+        if _contains_class(_failed_subclasses, subclass):
             continue
         node_classes = _node_classes_in(subclass)
         if node_classes and node_classes[0] is subclass:
@@ -192,7 +192,7 @@ def _install_subclass_check(cls: type) -> None:
     def _init_subclass(subclass: type, /, **kwargs: object) -> None:
         node_classes = _node_classes_in(subclass)
         if len(node_classes) > 1:
-            _refused_node_classes[id(subclass)] = subclass
+            _failed_subclasses[id(subclass)] = subclass
             raise TypeError(
                 f'cannot create the class {subclass.__name__}: it would be a subclass '
                 f'of two node classes, {node_classes[0].__name__} and {node_classes[1].__name__}'
