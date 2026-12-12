@@ -2,14 +2,10 @@
 
 import weakref
 
-# The node classes, keyed by their ids, as _contains_by_id describes. The values
-# are weak references, so that recording a class does not keep it alive, and
-# the entry of a class is removed when the class is garbage collected.
+# The node classes, and the classes whose creation failed because each would
+# be a subclass of two node classes. Each maps the id of a class to the class,
+# without keeping the class alive.
 _node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
-# The classes whose creation failed because each would be a subclass of two
-# node classes, keyed in the same way. Such a class stays among the
-# subclasses of its bases until it is garbage collected, for example while a
-# traceback refers to it.
 _refused_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
 
 
@@ -154,7 +150,12 @@ def _refuse_node_class_in_mro(cls: type) -> None:
 
 
 def _refuse_node_class_in_subclasses(cls: type) -> None:
-    """Raise when an existing subclass of *cls* is a subclass of a node class."""
+    """Raise when an existing subclass of *cls* is a subclass of a node class.
+
+    A subclass whose creation failed is skipped. Such a class stays among the
+    subclasses of its bases until it is garbage collected, for example while
+    a traceback refers to it.
+    """
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
