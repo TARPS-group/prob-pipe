@@ -123,10 +123,10 @@ def node_class(x: object) -> type | None:
 
 def _node_classes_in(cls: type) -> tuple[type, ...]:
     """Return the node classes in the method resolution order (MRO) of *cls*, in that order."""
-    return tuple(base for base in cls.__mro__ if _contains_by_id(_node_classes, base))
+    return tuple(base for base in cls.__mro__ if _contains_class(_node_classes, base))
 
 
-def _contains_by_id(classes: weakref.WeakValueDictionary[int, type], cls: type) -> bool:
+def _contains_class(classes: weakref.WeakValueDictionary[int, type], cls: type) -> bool:
     """Return whether *classes*, keyed by the id of each class, holds *cls*.
 
     It finds *cls* itself, never a class that only compares equal to it, and
@@ -162,7 +162,7 @@ def _refuse_node_class_in_subclasses(cls: type) -> None:
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
-        if _contains_by_id(_refused_node_classes, subclass):
+        if _contains_class(_refused_node_classes, subclass):
             continue
         node_classes = _node_classes_in(subclass)
         if node_classes and node_classes[0] is subclass:
