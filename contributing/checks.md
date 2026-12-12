@@ -53,7 +53,7 @@ By default, `PT011` and `PT030` require `match=` only for a few broad classes, s
 
 `numpydoc lint` checks each docstring against the NumPy format. Its settings are in the `[tool.numpydoc_validation]` table of `pyproject.toml`. It runs every check except three: `ES01` for a missing description, `SA01` for a missing `See Also` section, and `PR04` for a parameter without a type. The comment beside each code in `pyproject.toml` gives the reason it is turned off.
 
-Its `exclude` patterns skip private functions, classes, and methods, and constructors, which are documented in the class docstring. Each pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
+Its `exclude` patterns skip private functions, classes, and methods, and special methods such as `__init__` and `__eq__`, which are documented in the class docstring (`contributing/rules/docstrings.md` § Document special methods in the class docstring). Each pattern ends with `$`, so it matches only the last part of an object's name. A public class defined in a private module, such as `probpipe._tree.Tree`, is therefore still checked.
 
 These are the checks that matter most for the docstring templates:
 
