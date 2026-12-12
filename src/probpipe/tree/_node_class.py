@@ -1,6 +1,7 @@
 """Node classes, and the node class of an object."""
 
 import weakref
+from collections.abc import Hashable
 
 # Weak sets, so that recording a class does not keep it alive.
 _node_classes: weakref.WeakSet[type] = weakref.WeakSet()
@@ -192,3 +193,40 @@ def _install_subclass_check(cls: type) -> None:
             f'cannot make {cls.__name__} a node class: the attributes of '
             f'{cls.__name__} cannot be set. Decorate a subclass of {cls.__name__} instead'
         ) from None
+
+
+def _flatten_node(node: object) -> tuple[tuple[tuple[Hashable, object], ...], object]:
+    """Return the children and the auxiliary data of *node*, after checking their form and labels."""
+    flatten = getattr(type(node), '__tree_flatten__', None)
+    if flatten is None:
+        raise TypeError(
+            f'{type(node).__name__} is a node class but has no method __tree_flatten__'
+        )
+    result = flatten(node)
+    if not (
+        isinstance(result, tuple)
+        and len(result) == 2
+        and isinstance(result[0], tuple)
+        and all(isinstance(item, tuple) and len(item) == 2 for item in result[0])
+    ):
+        raise TypeError(
+            f'{type(node).__name__}.__tree_flatten__ must return a pair (children, auxiliary '
+            f'data), where children is a tuple of (label, child) pairs, got {result!r}'
+        )
+    children, auxiliary_data = result
+    labels: dict[Hashable, Hashable] = {}
+    for label, _ in children:
+        try:
+            hash(label)
+        except TypeError:
+            raise TypeError(
+                f'{type(node).__name__}.__tree_flatten__ must return hashable labels, '
+                f'got the label {label!r}'
+            ) from None
+        if label in labels:
+            raise ValueError(
+                f'{type(node).__name__}.__tree_flatten__ must return distinct labels, '
+                f'got the labels {labels[label]!r} and {label!r}, which are equal'
+            )
+        labels[label] = label
+    return children, auxiliary_data
