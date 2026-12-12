@@ -2,9 +2,9 @@
 
 import weakref
 
-# _node_classes holds the node classes, and _refused_classes the classes whose
-# creation failed because each would be a subclass of two node classes. Each
-# dictionary maps the id of a class to the class, without keeping it alive.
+# _refused_classes holds the classes whose creation failed because each would
+# be a subclass of two node classes. Both dictionaries map the id of a class
+# to the class.
 _node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
 _refused_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
 
