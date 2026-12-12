@@ -2,7 +2,7 @@
 
 import weakref
 
-# The node classes, keyed by their ids, as _is_recorded describes. The values
+# The node classes, keyed by their ids, as _contains_by_id describes. The values
 # are weak references, so that recording a class does not keep it alive, and
 # the entry of a class is removed when the class is garbage collected.
 _node_classes: weakref.WeakValueDictionary[int, type] = weakref.WeakValueDictionary()
@@ -125,10 +125,10 @@ def node_class(x: object) -> type | None:
 
 def _node_classes_in(cls: type) -> tuple[type, ...]:
     """Return the node classes in the method resolution order (MRO) of *cls*, in that order."""
-    return tuple(base for base in cls.__mro__ if _is_recorded(base, _node_classes))
+    return tuple(base for base in cls.__mro__ if _contains_by_id(_node_classes, base))
 
 
-def _is_recorded(cls: type, classes: weakref.WeakValueDictionary[int, type]) -> bool:
+def _contains_by_id(classes: weakref.WeakValueDictionary[int, type], cls: type) -> bool:
     """Return whether *classes*, keyed by the id of each class, holds *cls*.
 
     It finds *cls* itself, never a class that only compares equal to it, and
@@ -158,7 +158,7 @@ def _refuse_node_class_in_subclasses(cls: type) -> None:
     subclasses = type.__subclasses__(cls)
     while subclasses:
         subclass = subclasses.pop()
-        if _is_recorded(subclass, _refused_classes):
+        if _contains_by_id(_refused_classes, subclass):
             continue
         node_classes = _node_classes_in(subclass)
         if node_classes and node_classes[0] is subclass:
