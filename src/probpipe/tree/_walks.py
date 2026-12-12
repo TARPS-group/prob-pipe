@@ -408,10 +408,10 @@ def _walk_tree(x: object) -> Iterator[tuple[tuple[Hashable, ...], object, bool]]
     are the internal nodes above it on its path. A cycle occurs when a node of
     *x* contains itself, so that the walk reaches an internal node that is the
     same Python object as one of its own ancestors. The walk maintains the
-    ancestors in ``ancestor_nodes``, in step with the stack. ``ancestor_depths``
-    maps the id of each ancestor to its tree depth (the length of its path).
-    ``ancestor_nodes`` keeps each ancestor alive, so that no other object can
-    take its id while the id is in ``ancestor_depths``.
+    ancestors in ``ancestor_nodes``. ``ancestor_depths`` maps the id of each
+    ancestor to its tree depth (the length of its path). ``ancestor_nodes``
+    keeps each ancestor alive, so that no other object can take its id while
+    the id is in ``ancestor_depths``.
 
     References
     ----------
