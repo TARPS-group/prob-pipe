@@ -20,6 +20,7 @@ from typing import Any, cast
 import jax
 import jax.numpy as jnp
 import numpy as np
+from jax.core import Tracer
 
 try:
     from prefect import flow, task
@@ -52,7 +53,7 @@ from ..distributions._factored import _raw_record
 from ..values._binding import FunctionInputRef, input_ref_value, replace_input_refs
 from ..values._function_base import _NAMELESS_COMPONENT, _validate_stacked_output
 from . import _execution, _plan, _recipe
-from ._broker import _record_active_execution_contract
+from ._broker import _active_call_used_randomness, _record_active_execution_contract
 from ._call import ApplicabilityError
 from ._context import _workflow_jax_runtime_guard
 from ._execution_contract import (
@@ -74,6 +75,14 @@ from ._result import (
 )
 
 MIN_BROADCAST_SAMPLES = 5
+
+_dirac: type | None = None
+
+
+def _install_dirac(family: type) -> None:
+    """Install the point-mass family without importing families into the function engine."""
+    global _dirac
+    _dirac = family
 
 
 @dataclass(frozen=True)
@@ -205,7 +214,9 @@ def execute_distribution_broadcast(
         returned values, or else an exposed record for an undeclared record return.
         An undeclared whole-term result uses the callable's original name. Under *include_inputs* the
         event exposes one field per lifted parameter, holding its complete draw,
-        followed by the output's components.
+        followed by the output's components. Exact enumeration of only Dirac
+        sources returns a Dirac for a finite scalar or array output when the
+        call uses no managed randomness and excludes the inputs.
 
     Raises
     ------
@@ -274,7 +285,7 @@ def execute_distribution_broadcast(
     result = _lift_result(
         draws,
         values=values,
-        broadcast_args=broadcast_args,
+        stochastic_plan=stochastic_plan,
         output_label=output_label or function_name,
         output_spec=output_spec,
         output_component=output_component,
@@ -303,7 +314,7 @@ def _lift_result(
     draws: _LiftDraws,
     *,
     values: Mapping[str, Any],
-    broadcast_args: Sequence[FunctionInputRef],
+    stochastic_plan: _plan.StochasticPlan,
     output_label: str,
     output_spec: OutputSpec | None,
     output_component: str,
@@ -325,9 +336,8 @@ def _lift_result(
     values : mapping of str to Any
         The call's resolved arguments, from which each lifted law's event
         declaration is read under *include_inputs*.
-    broadcast_args : sequence of FunctionInputRef
-        The references to the lifted arguments, in the order of their fields
-        in a joint atom.
+    stochastic_plan : StochasticPlan
+        The source laws, the evaluation mode and the lifted arguments in joint order.
     output_label : str
         The result's display alias.
     output_spec : OutputSpec or None
@@ -342,6 +352,7 @@ def _lift_result(
     -------
     EmpiricalDistribution
         The law labeled *output_label*, with one atom per evaluation.
+        A deterministic map of Dirac sources to a finite scalar or array preserves Dirac.
 
     Raises
     ------
@@ -359,10 +370,30 @@ def _lift_result(
         # output places its result.
         declaration = OutputSpec(**{output_component: declaration.spec})
     if not include_inputs:
+        # A single observed output alone says nothing about its law. Only
+        # exact enumeration of known point masses preserves that guarantee.
+        family = _dirac
+        if (
+            family is not None
+            and stochastic_plan.evaluation_mode == "exact"
+            and isinstance(atoms, NumericArrayBatch)
+            and isinstance(declaration.spec, NumericArraySpec)
+            and all(
+                isinstance(binding.root, family) for binding in stochastic_plan.runtime_bindings
+            )
+            and not _active_call_used_randomness()
+        ):
+            point = atoms.raw()[0]
+            # A log score, for example, can be minus infinity. Dirac only
+            # admits finite locations, so keep such outputs empirical.
+            if isinstance(point, Tracer) or np.all(np.isfinite(point)):
+                return family(
+                    declaration._component_name, point, label=output_label, event_spec=declaration
+                )
         return EmpiricalDistribution(
             atoms, draws.weights, label=output_label, event_spec=declaration
         )
-    joint = _joint_atoms(atoms, declaration, draws, values, broadcast_args, output_label)
+    joint = _joint_atoms(atoms, declaration, draws, values, stochastic_plan.arg_refs, output_label)
     return EmpiricalDistribution(joint, draws.weights, label=output_label)
 
 

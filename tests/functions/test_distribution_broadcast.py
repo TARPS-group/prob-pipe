@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 from probpipe import (
+    Dirac,
     DistributionBatch,
     EmpiricalDistribution,
     Function,
@@ -20,11 +21,15 @@ from probpipe import (
     NumericArrayBatch,
     NumericArraySpec,
     OpaqueBatch,
+    ProvenanceMode,
     Record,
     RecordBatch,
     ResultSchemaError,
+    evaluate,
     function,
+    log_prob,
     positive,
+    provenance_config,
     sample,
     workflow_run,
 )
@@ -38,6 +43,7 @@ from probpipe.distributions import (
     FactoredDistribution,
     SupportsConditionalSampling,
 )
+from probpipe.distributions._capabilities import SupportsLogProb
 from probpipe.functions import (
     _broadcast,
     _context,
@@ -1964,3 +1970,125 @@ class TestALiftOfALawValuedFunction:
         with workflow_run(seed=0):
             law = self._kernel().with_options(include_inputs=True)(Normal("x", 0.0, 1.0))
         assert tuple(law.event_spec.components) == ("x", "kernel")
+
+
+class TestDiracPushforward:
+    @pytest.mark.parametrize("dispatch", ["sequential", "jax"])
+    def test_exact_array_map_preserves_the_law_and_output_declaration(self, dispatch):
+        @function(dispatch=dispatch, output_spec=OutputSpec(position=NumericArraySpec((2,))))
+        def move(x, y, offset):
+            return jnp.stack([x + y, x - y]) + offset
+
+        a, b = Dirac("a", 3.0), Dirac("b", 1.0)
+        d = move(a, b, 2.0)
+        assert isinstance(d, Dirac)
+        assert tuple(d.event_spec.components) == ("position",)
+        assert d.label == "move"
+        assert d.atoms.level_names == ("position",)
+        assert d.provenance.metadata["route"] == "empirical_enumeration"
+        assert d.provenance.metadata["exact"] is True
+        assert d.provenance.metadata["dispatch"] == dispatch
+        assert {id(a), id(b)} <= {parent.identity for parent in d.provenance.parents}
+        assert "randomness" not in d.provenance.controls
+        np.testing.assert_array_equal(d.loc, [6.0, 4.0])
+        assert float(log_prob(d, jnp.array([6.0, 4.0]))) == 0.0
+        assert float(log_prob(d, jnp.array([6.0, 5.0]))) == -np.inf
+
+    def test_chained_evaluate_preserves_the_point_mass(self):
+        @function
+        def square(x):
+            return x * x
+
+        first = square(Dirac("x", -3.0))
+        second = evaluate.with_options(exact_only=True)(square, first)
+        assert isinstance(first, Dirac)
+        assert isinstance(second, Dirac)
+        assert second.provenance.metadata["method"] == "empirical_enumeration"
+        assert float(log_prob(second, 81.0)) == 0.0
+        assert float(log_prob(second, 9.0)) == -np.inf
+
+    def test_one_empirical_atom_does_not_establish_a_point_mass(self):
+        @function
+        def add(x, y):
+            return x + y
+
+        d = Dirac("x", 1.0)
+        e = EmpiricalDistribution(jnp.array([2.0]), component="y")
+        for result in (add(d, e), add(e, d), add(e, 1.0)):
+            assert isinstance(result, EmpiricalDistribution)
+            assert result.num_atoms == 1
+            assert not isinstance(result, SupportsLogProb)
+
+    def test_equal_outputs_and_explicit_sampling_stay_empirical(self):
+        @function
+        def constant(x):
+            return 0.0 * x
+
+        e = EmpiricalDistribution(jnp.array([1.0, 2.0]), component="x")
+        result = constant(e)
+        assert result.num_atoms == 2
+        assert not isinstance(result, SupportsLogProb)
+        sampled = constant.with_options(method="sampling_lift", n_broadcast_samples=5)(
+            Dirac("x", 1.0)
+        )
+        assert sampled.num_atoms == 5
+        assert not isinstance(sampled, SupportsLogProb)
+
+    @pytest.mark.parametrize("mode", [ProvenanceMode.FULL, ProvenanceMode.OFF])
+    def test_a_managed_draw_only_affects_its_own_call(self, monkeypatch, mode):
+        monkeypatch.setattr(provenance_config, "mode", mode)
+
+        @function(dispatch="sequential")
+        def double(x):
+            return 2 * x
+
+        @function(dispatch="sequential")
+        def noisy(x):
+            return x + sample(Normal("noise", 0.0, 1.0)).raw()
+
+        @function(dispatch="sequential")
+        def nested(x):
+            return noisy(x)
+
+        with workflow_run(seed=1):
+            source = Dirac("x", 3.0)
+            direct = noisy(source)
+            indirect = evaluate(nested, source)
+            following = double(source)
+        assert isinstance(following, Dirac)
+        for result in (direct, indirect):
+            assert isinstance(result, EmpiricalDistribution)
+            assert not isinstance(result, SupportsLogProb)
+            if mode is ProvenanceMode.FULL:
+                assert "randomness" in result.provenance.controls
+            else:
+                assert result.provenance is following.provenance is None
+
+    def test_include_inputs_keeps_the_joint_record(self):
+        @function(include_inputs=True)
+        def square(x):
+            return x * x
+
+        result = square(Dirac("x", 3.0))
+        assert not isinstance(result, SupportsLogProb)
+        np.testing.assert_array_equal(result.atoms.raw("x"), [3.0])
+        np.testing.assert_array_equal(result.atoms.raw("square"), [9.0])
+
+    def test_record_output_stays_empirical(self):
+        @function(dispatch="sequential")
+        def coordinates(x):
+            return Record({"left": x, "right": -x}, label="pair")
+
+        result = coordinates(Dirac("x", 2.0))
+        assert result.event_spec.exposes_record
+        assert not isinstance(result, SupportsLogProb)
+        np.testing.assert_array_equal(result.atoms.raw("right"), [-2.0])
+
+    def test_a_nonfinite_output_stays_empirical(self):
+        @function
+        def logarithm(x):
+            return jnp.log(x)
+
+        result = logarithm(Dirac("x", 0.0))
+        assert not isinstance(result, SupportsLogProb)
+        np.testing.assert_array_equal(result.atoms.raw(), [-np.inf])

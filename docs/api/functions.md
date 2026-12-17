@@ -14,6 +14,34 @@ The operations, which are functions with several implementations, are on [Operat
 
 ::: probpipe.FunctionBatch
 
+## Mapping fixed values
+
+A deterministic function of fixed inputs still has a fixed result.
+When all lifted inputs are `Dirac` laws, exact enumeration evaluates the
+function at their locations and returns a `Dirac` for a finite scalar or
+array output. The result keeps its output declaration and supports
+`log_prob` in later calls.
+
+```python
+from probpipe import Dirac, function, log_prob
+
+@function
+def square(x):
+    return x * x
+
+squared = square(Dirac("x", -3.0))
+assert isinstance(squared, Dirac)
+assert float(squared) == 9.0
+assert float(log_prob(squared, 9.0)) == 0.0
+```
+
+Ordinary fixed arguments can accompany the Dirac inputs. A single retained
+empirical draw cannot establish that a value is fixed. An ordinary empirical
+input, a managed random draw in the function, an explicit sampling lift or
+`include_inputs=True` keeps the result empirical. ProbPipe can observe only
+randomness managed by the workflow. Use its sampling operations for random
+draws inside a lifted function.
+
 ## Binding arguments
 
 Pass an ordinary bound method to `Function` when a computation uses an object's
