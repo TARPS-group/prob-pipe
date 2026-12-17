@@ -61,6 +61,7 @@ from ._capabilities import (
     _conjunction,
     _kernel_claims,
     _marginal_claims,
+    _score_with_atoms,
 )
 from ._conditional import (
     ConditionalDistribution,
@@ -1013,6 +1014,13 @@ class _SoleField(Distribution):
         )
         object.__setattr__(self, "_law", law)
         object.__setattr__(self, "_component", component)
+
+    def _score_with_atoms(
+        self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Score the record and compare candidate atoms at its sole field."""
+        test = None if matches is None else lambda x: matches(_children(x)[self._component])
+        return _score_with_atoms(self._law, {self._component: value}, density, test)
 
     def __repr__(self) -> str:
         """A call of the record law's constructor, with the whole-term declaration as ``event_spec=``."""
@@ -2091,6 +2099,16 @@ class FactoredDistribution(Distribution, SupportsFactors):
     def factors(self) -> tuple[Factor, ...]:
         """The factors, in conditional-first order."""
         return self._graph.factors
+
+    def _score_with_atoms(
+        self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Preserve a single factor's atoms when packaging its event as a record."""
+        if len(self.factors) != 1 or not isinstance(factor := self.factors[0], Distribution):
+            return getattr(self, density)(value), None
+        spec = factor.event_spec
+        test = None if matches is None else lambda x: matches(_components_of(spec, x))
+        return _score_with_atoms(factor, _event_of(spec, _children(value)), density, test)
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The factors, in conditional-first order."""

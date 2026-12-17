@@ -33,6 +33,7 @@ from ..distributions._capabilities import (
     _capability_guard,
     _capability_subclass,
     _conjunction,
+    _score_with_atoms,
 )
 from ..distributions._conversion import _event_difference, _term_difference
 from ..distributions._distribution import (
@@ -172,13 +173,11 @@ def _drawn_from_every_component(
 
 
 def _mixture_log_prob(self: MixtureDistribution, value: ArrayLike) -> Array:
-    """The weighted log-sum-exp ``log Σ wᵢ pᵢ(x)`` of the components' log-densities.
+    """The weighted log-sum-exp ``log Σ wᵢ pᵢ(x)`` relative to the mixture's common measure.
 
     The leading axes of a batch of values are kept, as each component keeps them.
     """
-    scores = jnp.stack([component._log_prob(value) for component in self._components])
-    log_weights = jnp.reshape(jnp.log(self._weights), (-1,) + (1,) * (scores.ndim - 1))
-    return jax.scipy.special.logsumexp(log_weights + scores, axis=0)
+    return self._score_with_atoms(value, "_log_prob")[0]
 
 
 def _mixture_mean(self: MixtureDistribution) -> Any:
@@ -463,7 +462,10 @@ class MixtureDistribution(Distribution):
     undeclared in the mixture's declaration. The
     mixture samples when every component samples, choosing a component by the
     weights and then drawing from it, and it has a normalized log-density, the
-    weighted log-sum-exp of the components', when every component has one. Its
+    weighted log-sum-exp of the components' scores relative to a common
+    measure, when every component has a density. For discrete and continuous
+    array laws, the reference measure adds unit mass at each atom to the
+    continuous measure. Only masses contribute there. Its
     moments combine componentwise when every component provides them: the
     mean is ``Σ wᵢ mᵢ``, the variance ``Σ wᵢ (vᵢ + mᵢ²) − m²``, and the
     covariance of the flat coordinates ``Σ wᵢ (Σᵢ + mᵢ mᵢᵀ) − m mᵀ``. Each of
@@ -523,6 +525,26 @@ class MixtureDistribution(Distribution):
         if label is None:
             self._store_expression(expression, rendering)
             _record_default_expression(self)
+
+    def _score_with_atoms(
+        self, value: Any, density: str, matches: Callable[[Array], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Sum weighted masses at atoms and weighted densities elsewhere."""
+        parts = [_score_with_atoms(c, value, density, matches) for c in self._components]
+        scores = jnp.stack([score for score, _ in parts])
+        weights = self._weights.reshape((-1,) + (1,) * (scores.ndim - 1))
+        at_atom = None
+        if any(mask is not None for _, mask in parts):
+            atoms = jnp.stack(
+                [
+                    jnp.zeros_like(score, dtype=bool) if mask is None else mask
+                    for score, mask in parts
+                ]
+            )
+            at_atom = jnp.any(atoms & (weights > 0), axis=0)
+            scores = jnp.where(at_atom & ~atoms, -jnp.inf, scores)
+        terms = jnp.where(weights > 0, jnp.log(weights) + scores, -jnp.inf)
+        return jax.scipy.special.logsumexp(terms, axis=0), at_atom
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The components, by their count when there are more than eight, and the weights."""

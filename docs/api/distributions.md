@@ -238,11 +238,22 @@ Each capability of a conditional distribution takes the given value `given` befo
 
 ## Mixtures
 
+When a mixture combines a discrete law and a continuous law, `prob` returns
+the probability mass at each atom and the continuous density elsewhere.
+For example, a mixture with weight 0.3 on a fair Bernoulli law and 0.7 on a
+standard normal law has mass 0.15 at both 0 and 1. At 0.5 its density is
+0.7 times the standard normal density there.
+
 ::: probpipe.families.MixtureDistribution
     options:
       show_root_full_path: true
 
 ## Transformed distributions
+
+A bijection preserves the mass of each atom and adjusts the continuous
+density by the Jacobian. Doubling a Poisson draw moves the mass at 1 to 2
+and leaves zero mass at 1. Doubling a continuous draw halves the density
+at the corresponding point.
 
 ::: probpipe.BijectorTransformedDistribution
 

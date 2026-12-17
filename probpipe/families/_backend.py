@@ -35,7 +35,7 @@ import tensorflow_probability.substrates.jax.distributions as tfd
 from ..core._array_backend import _read_only
 from ..core._repr import format_value
 from ..core._specs import NumericArraySpec, OutputSpec
-from ..core.constraints import Constraint
+from ..core.constraints import Constraint, _Boolean, _IntegerInterval, _NonNegativeInteger
 from ..custom_types import Array, ArrayLike, PRNGKey
 from ..distributions._capabilities import (
     SupportsCovariance,
@@ -343,6 +343,37 @@ class TFPDistribution(NumericDistribution, SupportsSampling, SupportsLogProb):
     def _log_prob(self, value: ArrayLike) -> Array:
         """The backend's normalized log-density, keeping the leading axes of *value*."""
         return self._tfp_dist.log_prob(jnp.asarray(value))
+
+    def _score_with_atoms(
+        self, value: ArrayLike, density: str, matches: Callable[[Array], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Check the whole discrete event before scoring a candidate atom.
+
+        Some backends extend their mass functions to fractional arguments.
+        An inverse can also lose precision, so under a bijection we test the
+        nearest integer's forward image for exact equality.
+        """
+        spec = self.event_spec.spec
+        if not isinstance(spec, NumericArraySpec) or not isinstance(
+            spec.support, (_Boolean, _IntegerInterval, _NonNegativeInteger)
+        ):
+            return getattr(self, density)(value), None
+
+        x = jnp.asarray(value)
+        if matches is not None:
+            x = jnp.rint(x)
+        valid = spec.support.check(x) & jnp.isfinite(x)
+        rank = len(spec.shape)
+        inside = jnp.all(valid, axis=tuple(range(-rank, 0)))
+        backend = _coordinates(self._tfp_dist)
+        if isinstance(backend, tfd.Multinomial):
+            totals = jnp.sum(x, axis=-1)
+            inside &= jnp.all(totals == backend.total_count, axis=tuple(range(1 - rank, 0)))
+        if matches is not None:
+            inside &= matches(x)
+        candidate = jnp.where(valid, x, 0).astype(spec.dtype)
+        score = jnp.where(inside, getattr(self, density)(candidate), -jnp.inf)
+        return score, jnp.isfinite(score)
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The arguments the family's constructor was called with, other than the component, the label, and the declaration.

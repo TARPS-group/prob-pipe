@@ -63,6 +63,7 @@ from ._capabilities import (
     _capability_subclass,
     _claimed,
     _marginal_claims,
+    _score_with_atoms,
 )
 from ._conditional import (
     ConditionalDistribution,
@@ -1151,6 +1152,12 @@ class FieldView(Distribution):
         """
         return _projector(self._parent.event_spec, self._path)(_raw_record(value))
 
+    def _score_with_atoms(
+        self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Score the same detached marginal as the view's density methods."""
+        return _score_with_atoms(self._parent._marginal(self._path), value, density, matches)
+
     def _coordinates(self) -> list[int]:
         """The view's coordinates of the parent's flat vector, in the view's order.
 
@@ -2019,6 +2026,13 @@ class _RenamedDistribution(Distribution):
         object.__setattr__(self, "_event", event)
         object.__setattr__(self, "_renames", tuple(dict(step) for step in renames))
         self._init_declaration(event.renamed)
+
+    def _score_with_atoms(
+        self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Undo the rename for the query and redo it for candidate atoms."""
+        test = None if matches is None else lambda x: matches(self._event.draw(x))
+        return _score_with_atoms(self._parent, self._event.undraw(value), density, test)
 
     def with_path_names(
         self, mapping: Mapping[str, str] | None = None, /, **kwargs: str

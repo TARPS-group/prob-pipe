@@ -19,7 +19,7 @@ Provides:
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 import jax.numpy as jnp
 import tensorflow_probability.substrates.jax.bijectors as tfb
@@ -143,6 +143,8 @@ class _BackendBijector(Function, SupportsInverse, SupportsLogDetJacobian):
     onto when that is known, and whether its forward map is affine.
     """
 
+    _bijector: tfb.Bijector
+
     def __init__(self, bijector: tfb.Bijector, image: Constraint | None = None) -> None:
         super().__init__(_ForwardMap(bijector))
         object.__setattr__(self, "_bijector", bijector)
@@ -151,7 +153,7 @@ class _BackendBijector(Function, SupportsInverse, SupportsLogDetJacobian):
 
     def _inverse(self, y: ArrayLike) -> Array:
         """The point the forward map sends to *y*."""
-        return self._bijector.inverse(jnp.asarray(y))
+        return cast(Array, self._bijector.inverse(jnp.asarray(y)))
 
     def _log_det_jacobian(self, x: ArrayLike) -> Array:
         """``log |det J(x)|`` of the forward map at the point *x*."""

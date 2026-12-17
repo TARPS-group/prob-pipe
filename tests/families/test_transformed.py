@@ -12,12 +12,14 @@ import tensorflow_probability.substrates.jax.bijectors as tfb
 import tensorflow_probability.substrates.jax.distributions as tfd
 
 from probpipe import (
+    Bernoulli,
     Function,
     MultivariateNormal,
     Normal,
     NumericArrayBatch,
     NumericDistribution,
     OutputSpec,
+    Poisson,
     ResolutionError,
     bijector_for,
     greater_than,
@@ -25,11 +27,13 @@ from probpipe import (
     log_prob,
     mean,
     positive,
+    prob,
     real,
     replay_run,
     sample,
     simplex,
     unit_interval,
+    unnormalized_log_prob,
     workflow_run,
 )
 from probpipe.distributions._capabilities import (
@@ -40,7 +44,12 @@ from probpipe.distributions._capabilities import (
     SupportsVariance,
 )
 from probpipe.distributions._empirical import EmpiricalDistribution
-from probpipe.families import BijectorTransformedDistribution, LinearPushforwardDistribution
+from probpipe.distributions._factored import FactoredDistribution
+from probpipe.families import (
+    BijectorTransformedDistribution,
+    LinearPushforwardDistribution,
+    MixtureDistribution,
+)
 from probpipe.linalg import DenseLinOp, LinOp
 from tests.functions._replay_fixtures import replayable_difference
 
@@ -413,3 +422,65 @@ class TestTheSupport:
     def test_an_unknown_image_leaves_the_support_undeclared(self, standard):
         transformed = BijectorTransformedDistribution("td", standard, tfb.Tanh())
         assert transformed.support is None
+
+
+def test_scaling_poisson_preserves_masses_and_excludes_odd_numbers():
+    law = BijectorTransformedDistribution("y", Poisson("x", rate=1.0), tfb.Scale(2.0))
+    expected = [np.exp(-1), 0.0, np.exp(-1)]
+    np.testing.assert_allclose([float(prob(law, x)) for x in (0, 1, 2)], expected, rtol=1e-6)
+    assert float(unnormalized_log_prob(law, 1.0)) == -np.inf
+    np.testing.assert_allclose(
+        jax.jit(law._log_prob)(jnp.array([[0.0, 1.0], [2.0, -2.0]])),
+        [[-1.0, -np.inf], [-1.0, -np.inf]],
+        rtol=1e-6,
+    )
+
+
+@pytest.mark.parametrize("wrapper", ["direct", "field", "renamed", "record"])
+def test_mixtures_and_bijections_preserve_masses_through_views(wrapper):
+    components = [Bernoulli("x", probs=0.5), Normal("x", 0.0, 1.0)]
+    weights = jnp.array([0.3, 0.7])
+    other = Normal("z", 0.0, 1.0)
+    name = "x"
+    if wrapper == "record":
+        records = [FactoredDistribution([law], label="record") for law in components]
+        record = MixtureDistribution(records, weights).with_path_names(x="beta")
+        m = (record * other)["beta"]
+        name = "beta"
+    else:
+        m = MixtureDistribution(components, weights)
+        if wrapper != "direct":
+            m = (m * other)["x"]
+        if wrapper == "renamed":
+            m = m.with_path_names(x="beta")
+            name = "beta"
+    outer = MixtureDistribution([m, Normal(name, 0.0, 1.0)], jnp.array([0.5, 0.5]))
+    np.testing.assert_allclose(float(prob(outer, 0.0)), 0.075, rtol=1e-6)
+    law = BijectorTransformedDistribution("y", m, tfb.Scale(2.0))
+    np.testing.assert_allclose(float(prob(law, 0.0)), 0.15, rtol=1e-6)
+    np.testing.assert_allclose(
+        float(prob(law, -2.0)), 0.7 * np.exp(-0.5) / (2 * np.sqrt(2 * np.pi)), rtol=1e-6
+    )
+    remixed = MixtureDistribution([law, Normal("y", 0.0, 1.0)], jnp.array([0.5, 0.5]))
+    np.testing.assert_allclose(float(prob(remixed, 0.0)), 0.075, rtol=1e-6)
+
+
+def test_nested_bijections_check_the_forward_image_exactly():
+    scaled = BijectorTransformedDistribution("y", Poisson("x", rate=1.0), tfb.Scale(0.1))
+    law = BijectorTransformedDistribution("z", scaled, tfb.Exp())
+    y = jnp.exp(jnp.asarray(0.1))
+    np.testing.assert_allclose(float(log_prob(law, y)), -1.0, rtol=1e-6)
+    assert float(log_prob(law, jnp.nextafter(y, jnp.inf))) == -np.inf
+
+
+def test_exponential_of_poisson_has_no_mass_at_zero():
+    law = BijectorTransformedDistribution("y", Poisson("x", rate=1.0), tfb.Exp())
+    assert float(log_prob(law, 0.0)) == -np.inf
+
+
+def test_scale_of_integer_draws_preserves_their_mass():
+    law = BijectorTransformedDistribution("y", Bernoulli("x", probs=0.25), tfb.Scale(2.0))
+    scores = jax.jit(law._log_prob)(jnp.array([0.0, 1.0, 2.0]))
+    np.testing.assert_allclose(jnp.exp(scores), [0.75, 0.0, 0.25], rtol=1e-6)
+    draws = sample(law, sample_shape=(10,))
+    assert np.isin(np.asarray(draws), [0.0, 2.0]).all()
