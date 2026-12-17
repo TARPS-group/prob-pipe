@@ -33,6 +33,7 @@ from ..distributions._capabilities import (
     SupportsUnnormalizedLogProb,
     SupportsVariance,
     _capability_subclass,
+    _score_with_atoms,
 )
 from ..distributions._distribution import (
     Distribution,
@@ -112,6 +113,15 @@ def _event_rank(law: Distribution) -> int:
     return len(law.event_spec.spec.shape)
 
 
+def _bijector_input(bijector: Function, value: Array) -> Array:
+    """Promote integer draws and queries when a backend requires floating inputs."""
+    if isinstance(bijector, _BackendBijector) and jnp.issubdtype(value.dtype, jnp.integer):
+        dtype = bijector._bijector.dtype
+        if dtype is not None and jnp.issubdtype(dtype, jnp.floating):
+            return value.astype(dtype)
+    return value
+
+
 def _forward(bijector: Function) -> Callable[[Array], Array]:
     """The bijector's forward map at one point: its wrapped callable.
 
@@ -119,17 +129,18 @@ def _forward(bijector: Function) -> Callable[[Array], Array]:
     engine refuses inside ``replay_run``, so a transformed law builds, samples,
     and pushes its moments forward in a replayed call as in the recorded one.
     """
-    return bijector.raw()
+    forward = bijector.raw()
+    return lambda x: forward(_bijector_input(bijector, x))
 
 
-def _per_point(function: Any, value: Array, rank: int) -> Array:
+def _per_point(function: Any, value: Array, rank: int) -> Any:
     """*function* of one point, mapped over the leading axes of *value* beyond *rank*."""
     batch = value.shape[: value.ndim - rank]
     if not batch:
         return function(value)
     flat = jnp.reshape(value, (prod(batch), *value.shape[value.ndim - rank :]))
     result = jax.vmap(function)(flat)
-    return jnp.reshape(result, (*batch, *result.shape[1:]))
+    return jax.tree.map(lambda a: jnp.reshape(a, (*batch, *a.shape[1:])), result)
 
 
 def _transformed_sample(
@@ -140,29 +151,16 @@ def _transformed_sample(
     return _per_point(_forward(self._bijector), draws, _event_rank(self._base))
 
 
-def _change_of_variables(
-    self: BijectorTransformedDistribution, value: ArrayLike, density: str
-) -> Array:
-    """The base's *density* at the preimage of *value* minus the log-Jacobian there."""
-    y = jnp.asarray(value)
-
-    def one(point: Array) -> Array:
-        x = self._bijector._inverse(point)
-        return getattr(self._base, density)(x) - self._bijector._log_det_jacobian(x)
-
-    return _per_point(one, y, _event_rank(self))
-
-
 def _transformed_log_prob(self: BijectorTransformedDistribution, value: ArrayLike) -> Array:
-    """``log p(f⁻¹(y)) − log |det J_f(f⁻¹(y))|``, the change of variables."""
-    return _change_of_variables(self, value, "_log_prob")
+    """The transported log mass or the Jacobian-adjusted log-density."""
+    return self._score_with_atoms(value, "_log_prob")[0]
 
 
 def _transformed_unnormalized_log_prob(
     self: BijectorTransformedDistribution, value: ArrayLike
 ) -> Array:
-    """The base's unnormalized log-density at the preimage, less the log-Jacobian."""
-    return _change_of_variables(self, value, "_unnormalized_log_prob")
+    """The transported unnormalized score, with a Jacobian correction for densities."""
+    return self._score_with_atoms(value, "_unnormalized_log_prob")[0]
 
 
 def _affine_jacobian(self: BijectorTransformedDistribution) -> Array:
@@ -215,9 +213,10 @@ class BijectorTransformedDistribution(Distribution):
 
     Construction checks that ``bijector`` is invertible and claims the
     log-determinant of its Jacobian. Sampling pushes the base's draws through
-    the bijector, and the log-density at ``y`` is the base's log-density at the
-    preimage minus the log-determinant of the Jacobian there. A backend
-    bijector enters as a ``Function`` that claims the inverse and the
+    the bijector. A point mass keeps its weight under the map. For a
+    continuous density, the log-density at ``y`` is the base log-density at
+    the preimage minus the log-determinant of the Jacobian there.
+    A backend bijector enters as a ``Function`` that claims the inverse and the
     log-Jacobian the backend computes.
 
     The law claims sampling when the base does and the density the base has.
@@ -336,6 +335,25 @@ class BijectorTransformedDistribution(Distribution):
     def bijector(self) -> Function:
         """The invertible map ``f``."""
         return self._bijector
+
+    def _score_with_atoms(
+        self, value: ArrayLike, density: str, matches: Callable[[Array], Array] | None = None
+    ) -> tuple[Array, Array | None]:
+        """Transport masses unchanged and adjust continuous densities by the Jacobian."""
+
+        def one(point: Array) -> tuple[Array, Array | None]:
+            def at_image(candidate: Array) -> Array:
+                image = _forward(self._bijector)(candidate)
+                return jnp.all(image == point) if matches is None else matches(image)
+
+            x = self._bijector._inverse(_bijector_input(self._bijector, point))
+            score, atom = _score_with_atoms(self._base, x, density, at_image)
+            correction = self._bijector._log_det_jacobian(x)
+            if atom is not None:
+                correction = jnp.where(atom | jnp.isneginf(score), 0.0, correction)
+            return score - correction, atom
+
+        return _per_point(one, jnp.asarray(value), _event_rank(self))
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The base law and the bijector."""

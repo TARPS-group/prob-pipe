@@ -77,6 +77,21 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
+def _score_with_atoms(
+    law: Distribution, value: Any, density: str, matches: Callable[[Any], Array] | None = None
+) -> tuple[Array, Array | None]:
+    """Return the log score and a mask of events with positive point mass.
+
+    A missing mask keeps the ordinary density path. Under a bijection,
+    *matches* compares a candidate atom with the query in the output space.
+    Views that repackage the event must repackage the candidate as well.
+    """
+    score = getattr(law, "_score_with_atoms", None)
+    if score is not None:
+        return score(value, density, matches)
+    return getattr(law, density)(value), None
+
+
 @runtime_checkable
 class SupportsSampling(Protocol):
     """A distribution that draws via ``_sample(key, sample_shape)``.

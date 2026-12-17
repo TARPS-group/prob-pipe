@@ -17,12 +17,16 @@ import numpy as np
 import pytest
 
 from probpipe import (
+    Bernoulli,
     EmpiricalDistribution,
+    Multinomial,
     MultivariateNormal,
     Normal,
     NumericRecordBatch,
     NumericRecordSpec,
     OutputSpec,
+    Poisson,
+    prob,
     workflow_run,
 )
 from probpipe.distributions._capabilities import (
@@ -263,3 +267,47 @@ def test_the_monte_carlo_mean_of_a_law_over_laws_is_the_mixture_of_its_draws():
     assert isinstance(estimate, SupportsMean)
     assert estimate.event_spec == atoms[0].event_spec
     assert 0.0 <= float(jnp.asarray(estimate._mean())) <= 2.0
+
+
+def test_bernoulli_masses_exclude_the_normal_density():
+    m = MixtureDistribution(
+        [Bernoulli("x", probs=0.5), Normal("x", 0.0, 1.0)], jnp.array([0.3, 0.7])
+    )
+    for x in (0.0, 1.0):
+        np.testing.assert_allclose(float(prob(m, x)), 0.15, rtol=1e-6)
+    expected = 0.7 * math.exp(-0.125) / math.sqrt(2 * math.pi)
+    np.testing.assert_allclose(float(prob(m, 0.5)), expected, rtol=1e-6)
+
+
+def test_nested_mixture_sums_coincident_atoms_and_ignores_zero_weights():
+    d = Bernoulli("x", probs=0.5)
+    inner = MixtureDistribution([d, Normal("x", 0.0, 1.0)], jnp.array([0.2, 0.8]))
+    m = MixtureDistribution([inner, d, Poisson("x", rate=1.0)], jnp.array([0.5, 0.5, 0.0]))
+    xs = jnp.array([[0.0, 1.0], [1e-6, 2.0]])
+    expected = 0.4 * np.exp(-np.square(xs) / 2) / math.sqrt(2 * math.pi)
+    expected[0] = 0.3
+    np.testing.assert_allclose(jnp.exp(jax.jit(m._log_prob)(xs)), expected, rtol=1e-6)
+
+
+def test_vector_atom_needs_a_whole_event_match():
+    d = Bernoulli("x", probs=jnp.full(2, 0.5))
+    m = MixtureDistribution([d, Normal("x", jnp.zeros(2), 1.0)], jnp.array([0.3, 0.7]))
+    scores = m._log_prob(jnp.array([[0.0, 0.0], [0.0, -1.0]]))
+    np.testing.assert_allclose(
+        jnp.exp(scores), [0.075, 0.7 * math.exp(-0.5) / (2 * math.pi)], rtol=1e-6
+    )
+
+
+def test_count_vector_must_have_the_declared_total_to_be_an_atom():
+    counts = Multinomial("x", total_count=2, probs=[0.5, 0.5])
+    law = MixtureDistribution([counts, Normal("x", jnp.zeros(2), 1.0)], jnp.array([0.3, 0.7]))
+    scores = law._log_prob(jnp.array([[0.0, 0.0], [1.0, 1.0]]))
+    np.testing.assert_allclose(jnp.exp(scores), [0.7 / (2 * math.pi), 0.15], rtol=1e-6)
+
+
+def test_zero_mass_inside_the_support_leaves_the_density_visible():
+    m = MixtureDistribution(
+        [Bernoulli("x", probs=0.0), Normal("x", 0.0, 1.0)], jnp.array([0.3, 0.7])
+    )
+    expected = 0.7 * math.exp(-0.5) / math.sqrt(2 * math.pi)
+    np.testing.assert_allclose(float(prob(m, 1.0)), expected, rtol=1e-6)

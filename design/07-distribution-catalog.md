@@ -128,7 +128,9 @@ All four are laws whose declared capabilities are those they can provide (`D1 �
 
 ### Contract
 
-A `MixtureDistribution` is a convex combination of component distributions over one shared event declaration, including names, kind, and packaging, so components whose declarations differ are renamed or transformed explicitly first. It implements `_sample` when all of its components do, and the same holds for `_log_prob` (as the weighted log-sum-exp). Moments combine componentwise when every component provides them: the mean is `Σ wᵢ mᵢ` and the covariance is `Σ wᵢ (Σᵢ + mᵢ mᵢᵀ) − m mᵀ`. It is what `mixture` returns for a finite mixing distribution, and the form a dependent joint's detached marginal takes under finite mixing.
+A `MixtureDistribution` is a convex combination of component distributions over one shared event declaration, including names, kind, and packaging, so components whose declarations differ are renamed or transformed explicitly first. It implements `_sample` when all components do. When all components implement `_log_prob`, the mixture computes the weighted log-sum-exp under a common reference measure. Moments combine componentwise when every component provides them: the mean is `Σ wᵢ mᵢ` and the covariance is `Σ wᵢ (Σᵢ + mᵢ mᵢᵀ) − m mᵀ`. It is what `mixture` returns for a finite mixing distribution, and the form a dependent joint's detached marginal takes under finite mixing.
+
+For a mixture of discrete and continuous array laws, the reference measure adds a unit mass at each distinct atom of the mixture to the continuous reference measure. At an atom, only the weighted masses contribute. Elsewhere only the weighted continuous densities contribute. An atom requires positive mass for the whole event from a component with positive weight. A field view uses its marginal's atoms, and renaming or repackaging the event preserves them.
 
 ```python
 class MixtureDistribution(Distribution):
@@ -149,6 +151,8 @@ Each evaluation rule returns a family from this catalog. A closed-form rule retu
 
 `BijectorTransformedDistribution` is the catalog's one transformed family. A backend bijector enters as a `Function` that claims `SupportsInverse` and `SupportsLogDetJacobian` (III.3). The law claims a moment only where the bijector gives it in closed form, as an affine map does, and the moment operations estimate the others by their Monte Carlo fallback (VI.5).
 
+A bijection maps each atom to its image with the same mass. At other points the transformed law subtracts the log absolute Jacobian determinant from the continuous log-density at the preimage. The same rule applies to unnormalized scores. A discrete law scores points outside its image at `−∞`. For integer support the inverse locates a candidate, and its forward image must equal the query exactly.
+
 ```python
 class LinearPushforwardDistribution(Distribution):
     def __init__(self, component: str, base: Distribution, op: LinOp, *,
@@ -163,7 +167,7 @@ class BijectorTransformedDistribution(Distribution):
                  label: str | None = None) -> None: ...
     # the event is the bijector's image under component; bijector must satisfy is_invertible and claim SupportsLogDetJacobian, checked at construction;
     # _sample pushes base draws through the bijector;
-    # _log_prob(y) is the base log-density at the preimage minus the log-Jacobian determinant
+    # _log_prob(y) keeps a point mass or subtracts the log-Jacobian determinant from a continuous log-density
 ```
 
 ### Rationale
