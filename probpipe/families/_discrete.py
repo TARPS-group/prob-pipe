@@ -46,6 +46,7 @@ from ..distributions._capabilities import (
     _capability_subclass,
 )
 from ..distributions._empirical import EmpiricalDistribution
+from ..functions import _broadcast
 from ._backend import TFPDistribution
 
 __all__ = [
@@ -251,6 +252,9 @@ class Dirac(EmpiricalDistribution, SupportsLogProb):
                 )
             hit = jnp.all(x == point, axis=tuple(range(-point.ndim, 0)))
         return jnp.where(hit, 0.0, -jnp.inf), hit
+
+
+_broadcast._install_dirac(Dirac)
 
 
 class Bernoulli(TFPDistribution):

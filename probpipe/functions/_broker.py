@@ -1223,6 +1223,15 @@ def _record_active_requested_execution(dispatch: str, workflow_kind: str) -> Non
         broker.set_requested_execution(dispatch, workflow_kind)
 
 
+def _active_call_used_randomness() -> bool:
+    """Whether this invocation recorded a managed random effect, including a child draw."""
+    broker = _ACTIVE_AUTOMATIC_KEY_BROKER.get()
+    if broker is None:
+        return False
+    with broker._effects_lock:
+        return bool(broker._effects_by_identity)
+
+
 def _snapshot_active_recipe_state() -> _BrokerRecipeSnapshot | None:
     """Snapshot a successful active invocation without operational ownership data."""
     broker = _ACTIVE_AUTOMATIC_KEY_BROKER.get()
