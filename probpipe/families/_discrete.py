@@ -1,4 +1,7 @@
-"""The discrete parametric families.
+"""The discrete families.
+
+``Dirac`` represents a fixed scalar or array as one atom of weight one.
+The other families use the backend.
 
 ``Bernoulli``, ``Binomial``, ``Poisson``, ``Categorical``, and
 ``NegativeBinomial`` each derive their event term spec from their parameters
@@ -16,14 +19,16 @@ claims the exact expectation, which enumerates the support.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import tensorflow_probability.substrates.jax.distributions as tfd
+from jax.core import Tracer
 
 from .._dtype import _as_float_array, _promote_floats
+from ..core._repr import format_value
 from ..core._specs import OutputSpec
 from ..core.constraints import (
     Constraint,
@@ -31,20 +36,23 @@ from ..core.constraints import (
     integer_interval,
     non_negative_integer,
 )
-from ..custom_types import Array, ArrayLike
+from ..custom_types import Array, ArrayLike, PRNGKey
 from ..distributions._capabilities import (
     SupportsCovariance,
     SupportsExpectation,
+    SupportsLogProb,
     SupportsMean,
     SupportsVariance,
     _capability_subclass,
 )
+from ..distributions._empirical import EmpiricalDistribution
 from ._backend import TFPDistribution
 
 __all__ = [
     "Bernoulli",
     "Binomial",
     "Categorical",
+    "Dirac",
     "NegativeBinomial",
     "Poisson",
 ]
@@ -90,6 +98,159 @@ def _categorical_expectation(self: Categorical, f: Callable[[Any], Array]) -> Ar
     probs = self._tfp_dist.probs_parameter()
     support = jnp.arange(self._num_categories(), dtype=self.dtype)
     return jnp.einsum("n,n...->...", probs, jax.vmap(f)(support))
+
+
+class Dirac(EmpiricalDistribution, SupportsLogProb):
+    """A point mass at one scalar or array.
+
+    One draw has the shape of ``loc``. The whole array is one atom. The log
+    mass is zero for an exact match and negative infinity elsewhere. A
+    query must end in the event shape. Its leading axes are batch axes.
+    The mean and all coordinate quantiles equal ``loc``. The variance and
+    covariance vanish. An exact expectation evaluates the integrand once
+    at ``loc``.
+
+    Conversion to a NumPy or JAX array preserves the event shape. For a
+    single element, ``item()`` returns a Python scalar. For a real scalar,
+    ``float(law)`` and ``int(law)`` convert that element. All three raise
+    ``TypeError`` for a location with any other number of elements.
+
+    Parameters
+    ----------
+    component : str
+        The name of the draw.
+    loc : array-like
+        The fixed finite numeric value of the draw.
+    label : str, optional
+        The label of the law, ``Dirac`` by default.
+    event_spec : OutputSpec, optional
+        A declaration of the same component and event type.
+
+    Raises
+    ------
+    TypeError
+        If the component, label, value or declaration has the wrong type.
+    ValueError
+        If the component name is invalid, a concrete location is nonfinite,
+        or the declaration conflicts with the draw.
+    """
+
+    _repr_component: ClassVar[str | None] = "first"
+
+    def __new__(
+        cls,
+        component: str,
+        loc: ArrayLike,
+        *,
+        label: str | None = None,
+        event_spec: OutputSpec | None = None,
+    ) -> Dirac:
+        return cast("Dirac", super().__new__(cls, jnp.asarray(loc), component=component))
+
+    def __init__(
+        self,
+        component: str,
+        loc: ArrayLike,
+        *,
+        label: str | None = None,
+        event_spec: OutputSpec | None = None,
+    ) -> None:
+        point = jnp.asarray(loc)
+        if not isinstance(point, Tracer) and not np.all(np.isfinite(point)):
+            raise ValueError("Dirac needs a finite loc")
+        super().__init__(
+            point[None],
+            component=component,
+            label="Dirac" if label is None else label,
+            event_spec=event_spec,
+        )
+
+    @property
+    def loc(self) -> Array:
+        """The one possible draw."""
+        return self._rows[0]
+
+    def _sample(self, key: PRNGKey, sample_shape: tuple[int, ...] = ()) -> Array:
+        """Repeat the fixed value along each leading draw axis."""
+        point = self.loc
+        return jnp.broadcast_to(point, (*sample_shape, *point.shape))
+
+    def __array__(self, dtype: Any = None, copy: bool | None = None) -> np.ndarray:
+        """Convert the fixed value to a NumPy array without the atom axis."""
+        return np.asarray(self.loc, dtype=dtype, copy=copy)
+
+    def __jax_array__(self) -> Array:
+        """Return the fixed value without leaving a JAX trace."""
+        return self.loc
+
+    def item(self) -> Any:
+        """Return the single element of the fixed value as a Python scalar.
+
+        Returns
+        -------
+        bool, int, float or complex
+            The value in the Python type corresponding to the location's dtype.
+
+        Raises
+        ------
+        TypeError
+            If the location does not have exactly one element.
+        """
+        point = self.loc
+        if point.size != 1:
+            raise TypeError(
+                f"Dirac scalar conversion needs one element, got shape {point.shape}. "
+                "Use np.asarray(law) for the whole value."
+            )
+        return point.item()
+
+    def __float__(self) -> float:
+        return float(self.item())
+
+    def __int__(self) -> int:
+        return int(self.item())
+
+    def _derived_label(self) -> str:
+        return "Dirac"
+
+    def _repr_arguments(self) -> list[tuple[str, str]]:
+        return [("loc", format_value(self.loc))]
+
+    def _log_prob(self, value: ArrayLike) -> Array:
+        """Return the log mass for each event, preserving all leading batch axes.
+
+        Parameters
+        ----------
+        value : array-like
+            One draw or a batch of draws with the event shape trailing.
+
+        Returns
+        -------
+        Array
+            One log mass per draw, with the shape of the leading batch axes.
+
+        Raises
+        ------
+        ValueError
+            If the query does not end in the event shape.
+        """
+        return self._score_with_atoms(value, "_log_prob")[0]
+
+    def _score_with_atoms(
+        self, value: ArrayLike, density: str, matches: Callable[[Array], Array] | None = None
+    ) -> tuple[Array, Array]:
+        """Compare the entire atom, in the output space under a bijection."""
+        point = self.loc
+        if matches is not None:
+            hit = matches(point)
+        else:
+            x = jnp.asarray(value)
+            if x.ndim < point.ndim or x.shape[x.ndim - point.ndim :] != point.shape:
+                raise ValueError(
+                    f"Dirac expects event shape {point.shape}, got query shape {x.shape}"
+                )
+            hit = jnp.all(x == point, axis=tuple(range(-point.ndim, 0)))
+        return jnp.where(hit, 0.0, -jnp.inf), hit
 
 
 class Bernoulli(TFPDistribution):

@@ -13,6 +13,7 @@ Provides:
     ``Poisson``, ``Categorical``, and ``NegativeBinomial``; and the
     multivariate ``MultivariateNormal``, ``Dirichlet``, ``Multinomial``,
     ``Wishart``, and ``VonMisesFisher``;
+  - the point mass ``Dirac``;
   - the resampling families: ``BootstrapReplicateDistribution``,
     ``BootstrapDistribution``, and ``KDEDistribution``, with the smoothing
     kernels ``SmoothingKernel``, ``GaussianKernel``, and ``EpanechnikovKernel``;
@@ -59,7 +60,7 @@ from ._continuous import (
     TruncatedNormal,
     Uniform,
 )
-from ._discrete import Bernoulli, Binomial, Categorical, NegativeBinomial, Poisson
+from ._discrete import Bernoulli, Binomial, Categorical, Dirac, NegativeBinomial, Poisson
 from ._gaussian import (
     FactoredMultivariateGaussian,
     GaussianProcess,
@@ -90,6 +91,7 @@ __all__ = [
     "BootstrapReplicateDistribution",
     "Categorical",
     "Cauchy",
+    "Dirac",
     "Dirichlet",
     "EpanechnikovKernel",
     "Exponential",
