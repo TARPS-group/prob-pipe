@@ -1,23 +1,48 @@
 """Tests for the discrete parametric families."""
 
+import pickle
+
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 import scipy.stats
+import tensorflow_probability.substrates.jax.bijectors as tfb
 
 from probpipe import (
+    Dirac,
+    EmpiricalDistribution,
+    Normal,
     NumericArrayBatch,
+    NumericArraySpec,
     NumericDistribution,
+    OutputSpec,
+    SupportsLogProb,
     TFPDistribution,
+    condition_on,
+    conditional_distribution,
+    cov,
+    expectation,
+    function,
     integer_interval,
     log_prob,
     mean,
+    prob,
+    quantile,
     sample,
+    unnormalized_log_prob,
     variance,
     workflow_run,
 )
-from probpipe.families import Bernoulli, Binomial, Categorical, NegativeBinomial, Poisson
+from probpipe.families import (
+    Bernoulli,
+    BijectorTransformedDistribution,
+    Binomial,
+    Categorical,
+    MixtureDistribution,
+    NegativeBinomial,
+    Poisson,
+)
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -337,3 +362,149 @@ class TestDiscreteMoments:
             scipy.stats.binom.logpmf(np.asarray(k), 10, 0.3),
             rtol=1e-5,
         )
+
+
+class TestDirac:
+    def test_one_vector_is_one_atom(self):
+        d = Dirac("x", [2.0, 3.0])
+        assert d.label == "Dirac"
+        assert d.num_atoms == 1
+        np.testing.assert_array_equal(sample(d, sample_shape=(2, 3)), np.tile([2, 3], (2, 3, 1)))
+        np.testing.assert_array_equal(mean(d), [2, 3])
+        np.testing.assert_array_equal(variance(d), [0, 0])
+        np.testing.assert_array_equal(cov(d), np.zeros((2, 2)))
+        np.testing.assert_array_equal(quantile(d, 0.7), [2, 3])
+        np.testing.assert_array_equal(
+            expectation.with_options(exact_only=True)(d, lambda x: x**2), [4, 9]
+        )
+        assert float(log_prob(d, jnp.array([2.0, 3.0]))) == 0
+        assert float(unnormalized_log_prob(d, jnp.array([2.0, 4.0]))) == -np.inf
+
+    def test_matrix_events_keep_leading_axes(self):
+        d = Dirac("x", jnp.eye(2))
+        points = jnp.broadcast_to(jnp.eye(2), (2, 3, 2, 2)).at[0, 1, 0, 1].set(1e-6)
+        expected = np.zeros((2, 3))
+        expected[0, 1] = -np.inf
+        np.testing.assert_array_equal(jax.jit(d._log_prob)(points), expected)
+        values = NumericArrayBatch(
+            points,
+            ("rows", "cols"),
+            element_spec=NumericArraySpec((2, 2)),
+            axes_per_level=(1, 1),
+            label="values",
+        )
+        scores = log_prob(d, values)
+        assert scores.level_names == ("rows", "cols")
+        np.testing.assert_array_equal(scores, expected)
+
+    def test_scalar_lift_enumerates_once(self):
+        @function
+        def square(x):
+            return x * x
+
+        d = Dirac("x", 3.0, label="fixed")
+        assert d.label == "fixed"
+        pushed = square(d)
+        assert pushed.num_atoms == 1
+        assert float(mean(pushed)) == 9.0
+        assert float(log_prob(d, 3.0)) == 0
+        assert float(log_prob(d, 3.00001)) == -np.inf
+
+    def test_conflicting_event(self):
+        with pytest.raises(ValueError):
+            Dirac("x", 1.0, event_spec=OutputSpec(y=NumericArraySpec(())))
+
+    def test_rejects_nonfinite_location(self):
+        with pytest.raises(ValueError, match="finite"):
+            Dirac("x", jnp.nan)
+
+    def test_exact_update_keeps_the_only_possible_parameter_value(self):
+        prior = Dirac("mu", 3.0)
+        kernel = conditional_distribution(
+            lambda mu: Normal("y", mu, 1.0),
+            given_spec={"mu": NumericArraySpec(())},
+            label="observation",
+        )
+        post = condition_on.with_options(exact_only=True)(kernel * prior, {"y": 0.4})
+        assert post.provenance.metadata["method"] == "empirical_reweighting"
+        np.testing.assert_array_equal(post.atoms["mu"], [3.0])
+        np.testing.assert_array_equal(post.weights, [1.0])
+
+    @pytest.mark.parametrize("loc", [2.5, [2.5], [[2.5]]])
+    def test_scalar_conversions_require_one_element(self, loc):
+        law = Dirac("x", loc)
+        assert law.item() == float(law) == 2.5
+        assert int(law) == 2
+        assert np.asarray(law).shape == np.shape(loc)
+        assert isinstance(Dirac("i", 2).item(), int)
+
+    def test_array_conversions_preserve_the_whole_event(self):
+        loc = np.array([[1, 2], [3, 4]], dtype=np.int32)
+        law = Dirac("x", loc)
+        np.testing.assert_array_equal(np.asarray(law), loc)
+        np.testing.assert_array_equal(jnp.asarray(law), loc)
+        copied = np.array(law, dtype=np.float64, copy=True)
+        assert copied.dtype == np.float64
+        copied[0, 0] = -1
+        np.testing.assert_array_equal(law.loc, loc)
+        for convert in (int, float, Dirac.item):
+            with pytest.raises(TypeError, match="one element"):
+                convert(law)
+
+    def test_jax_conversion_keeps_a_traced_location(self):
+        @jax.jit
+        def fixed(x):
+            law = Dirac("x", x)
+            return jnp.asarray(law), law._log_prob(x)
+
+        point, score = fixed(jnp.array([1.0, 2.0]))
+        np.testing.assert_array_equal(point, [1.0, 2.0])
+        assert float(score) == 0.0
+
+    def test_no_broadcasting_over_missing_event_coordinates(self):
+        with pytest.raises(ValueError, match="event shape"):
+            Dirac("x", [1.0, 1.0])._log_prob(1.0)
+
+    def test_pickle_preserves_the_location_and_declaration(self):
+        spec = OutputSpec(beta=NumericArraySpec((2,)))
+        original = Dirac("beta", [0.0, 1.0], event_spec=spec, label="fixed")
+        law = pickle.loads(pickle.dumps(original))
+        assert isinstance(law, Dirac)
+        assert law.label == "fixed"
+        assert law.event_spec == original.event_spec
+        np.testing.assert_array_equal(law.loc, [0.0, 1.0])
+
+    def test_one_empirical_draw_does_not_claim_log_mass(self):
+        spike = EmpiricalDistribution(jnp.array([0.0]), component="beta")
+        prior = MixtureDistribution([spike, Normal("beta", 0.0, 1.0)], [0.3, 0.7])
+        assert not isinstance(spike, SupportsLogProb)
+        assert not isinstance(prior, SupportsLogProb)
+
+    def test_spike_and_slab_mass_and_density(self):
+        prior = MixtureDistribution([Dirac("beta", 0.0), Normal("beta", 0.0, 1.0)], [0.3, 0.7])
+        np.testing.assert_allclose(float(prob(prior, 0.0)), 0.3, rtol=1e-6)
+        np.testing.assert_allclose(
+            float(prob(prior, 1.0)), 0.7 * scipy.stats.norm.pdf(1.0), rtol=1e-6
+        )
+        scaled = BijectorTransformedDistribution("y", prior, tfb.Scale(2.0))
+        np.testing.assert_allclose(float(prob(scaled, 0.0)), 0.3, rtol=1e-6)
+        np.testing.assert_allclose(
+            float(prob(scaled, 2.0)), 0.35 * scipy.stats.norm.pdf(1.0), rtol=1e-6
+        )
+
+    def test_coincident_atoms_add_across_discrete_families(self):
+        law = MixtureDistribution(
+            [Dirac("x", 0), Dirac("x", 0), Bernoulli("x", probs=0.5)], [0.2, 0.3, 0.5]
+        )
+        scores = jax.jit(law._log_prob)(jnp.array([0.0, 1.0, 0.5]))
+        np.testing.assert_allclose(jnp.exp(scores), [0.75, 0.25, 0.0], rtol=1e-6)
+
+    def test_renamed_field_scores_the_exact_forward_image(self):
+        view = (Dirac("x", 0.1) * Normal("other", 0.0, 1.0))["x"]
+        renamed = view.with_path_names(x="beta")
+        law = BijectorTransformedDistribution("y", renamed, tfb.Exp())
+        image = jnp.exp(jnp.asarray(0.1))
+        assert float(log_prob(law, image)) == 0.0
+        assert float(log_prob(law, jnp.nextafter(image, jnp.inf))) == -np.inf
+        mixed = MixtureDistribution([renamed, Normal("beta", 0.0, 1.0)], [0.3, 0.7])
+        np.testing.assert_allclose(float(prob(mixed, 0.1)), 0.3, rtol=1e-6)

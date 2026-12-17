@@ -194,6 +194,42 @@ Each capability of a conditional distribution takes the given value `given` befo
 
 ## Discrete families
 
+### Dirac point masses
+
+Use `Dirac` for a fixed value that should participate in a model as a
+distribution. A spike-and-slab prior can give a coefficient a 30% chance
+of being exactly zero. At zero, `prob` returns the spike's mass. At other
+points it returns the weighted normal density.
+
+```python
+import numpy as np
+from probpipe import Dirac, Normal, prob
+from probpipe.families import MixtureDistribution
+
+spike = Dirac("beta", 0.0)
+prior = MixtureDistribution([spike, Normal("beta", 0.0, 1.0)], [0.3, 0.7])
+assert np.isclose(float(prob(prior, 0.0)), 0.3)
+assert np.isclose(float(prob(prior, 1.0)), 0.7 * np.exp(-0.5) / np.sqrt(2 * np.pi))
+
+assert float(spike) == 0.0
+assert Dirac("count", [3]).item() == 3
+point = Dirac("position", [2.0, 5.0])
+np.testing.assert_array_equal(np.asarray(point), [2.0, 5.0])
+```
+
+The entire vector is one atom. Array conversion preserves its shape.
+Scalar conversions require one element. A single retained sample in an
+`EmpiricalDistribution` still has no `log_prob` capability.
+
+A fixed prior supports exact empirical reweighting when the observation
+has positive likelihood at the fixed value. For a mixed prior, choose
+an inference method that can visit both the spike and the continuous slab.
+A continuous sampler alone may never visit the spike.
+
+::: probpipe.Dirac
+
+### Other discrete families
+
 ::: probpipe.Bernoulli
 
 ::: probpipe.Binomial

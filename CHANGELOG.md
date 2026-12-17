@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Dirac(component, loc)` represents a fixed scalar or array with exact
+  probability mass, deterministic draws and exact expectations. Convert the
+  value with NumPy or JAX, or use `item()`, `float()` or `int()` for one element.
+
 ### Fixed
 
 - Mixtures of discrete and continuous laws now sum only probability masses
