@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Mixtures of independent products now score each field under a common
+  reference measure. Factoring out a shared independent distribution
+  preserves both `prob` and `log_prob`.
 - Mixtures of discrete and continuous laws now sum only probability masses
   at atoms. Bijections preserve those masses and apply the Jacobian correction
   only to continuous densities. Field views and renamed events retain the

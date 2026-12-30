@@ -30,6 +30,7 @@ from ..distributions._capabilities import (
     SupportsMean,
     SupportsSampling,
     SupportsVariance,
+    _AtomMask,
     _capability_guard,
     _capability_subclass,
     _conjunction,
@@ -465,7 +466,10 @@ class MixtureDistribution(Distribution):
     weighted log-sum-exp of the components' scores relative to a common
     measure, when every component has a density. For discrete and continuous
     array laws, the reference measure adds unit mass at each atom to the
-    continuous measure. Only masses contribute there. Its
+    continuous measure. Only masses contribute there. For mixtures of
+    independent products, the reference measure is the product of the
+    field measures. Each component must supply mass at every field that
+    hits an atom of the mixture. Its
     moments combine componentwise when every component provides them: the
     mean is ``Σ wᵢ mᵢ``, the variance ``Σ wᵢ (vᵢ + mᵢ²) − m²``, and the
     covariance of the flat coordinates ``Σ wᵢ (Σᵢ + mᵢ mᵢᵀ) − m mᵀ``. Each of
@@ -528,23 +532,36 @@ class MixtureDistribution(Distribution):
 
     def _score_with_atoms(
         self, value: Any, density: str, matches: Callable[[Array], Array] | None = None
-    ) -> tuple[Array, Array | None]:
-        """Sum weighted masses at atoms and weighted densities elsewhere."""
+    ) -> tuple[Array, _AtomMask]:
+        """Combine scores under the common measure and retain masks for enclosing mixtures.
+
+        Each field with an atom at the query restricts the contributing
+        components independently. The masks keep the leading batch axes.
+        """
         parts = [_score_with_atoms(c, value, density, matches) for c in self._components]
         scores = jnp.stack([score for score, _ in parts])
         weights = self._weights.reshape((-1,) + (1,) * (scores.ndim - 1))
-        at_atom = None
-        if any(mask is not None for _, mask in parts):
-            atoms = jnp.stack(
+        # An array is one field at the root of its draw.
+        fields = [
+            mask if isinstance(mask, dict) else {"": mask} if mask is not None else {}
+            for _, mask in parts
+        ]
+        positive = weights > 0
+        keep = positive
+        masks = {}
+        for path in dict.fromkeys(path for field in fields for path in field):
+            hits = jnp.stack(
                 [
-                    jnp.zeros_like(score, dtype=bool) if mask is None else mask
-                    for score, mask in parts
+                    field[path] if path in field else jnp.zeros_like(score, dtype=bool)
+                    for field, (score, _) in zip(fields, parts, strict=True)
                 ]
             )
-            at_atom = jnp.any(atoms & (weights > 0), axis=0)
-            scores = jnp.where(at_atom & ~atoms, -jnp.inf, scores)
-        terms = jnp.where(weights > 0, jnp.log(weights) + scores, -jnp.inf)
-        return jax.scipy.special.logsumexp(terms, axis=0), at_atom
+            # A marginal atom persists even when another field has zero density.
+            masks[path] = jnp.any(hits & positive, axis=0)
+            keep = keep & (~masks[path] | hits)
+        terms = jnp.where(keep, jnp.log(weights) + scores, -jnp.inf)
+        atoms = masks.get("", masks or None)
+        return jax.scipy.special.logsumexp(terms, axis=0), atoms
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The components, by their count when there are more than eight, and the weights."""

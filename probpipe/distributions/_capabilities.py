@@ -77,13 +77,21 @@ __all__ = [
 # ---------------------------------------------------------------------------
 
 
+type _AtomMask = Array | dict[str, Array] | None
+
+
 def _score_with_atoms(
     law: Distribution, value: Any, density: str, matches: Callable[[Any], Array] | None = None
-) -> tuple[Array, Array | None]:
-    """Return the log score and a mask of events with positive point mass.
+) -> tuple[Array, _AtomMask]:
+    """Return the log score and the positive point masses at the query.
 
-    A missing mask keeps the ordinary density path. Under a bijection,
-    *matches* compares a candidate atom with the query in the output space.
+    An array event has one boolean mask for the entire array. A record
+    maps each atomic field's path within the draw to its mask. Each mask
+    has the leading batch shape of the score. A missing mask or path
+    means that the law contributes no atoms there.
+
+    Under a bijection, *matches* compares a candidate atom with the query
+    in the output space.
     Views that repackage the event must repackage the candidate as well.
     """
     score = getattr(law, "_score_with_atoms", None)

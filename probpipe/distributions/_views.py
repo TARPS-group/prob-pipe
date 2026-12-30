@@ -59,6 +59,7 @@ from ._capabilities import (
     SupportsSampling,
     SupportsUnnormalizedLogProb,
     SupportsVariance,
+    _AtomMask,
     _capability_guard,
     _capability_subclass,
     _claimed,
@@ -1154,7 +1155,7 @@ class FieldView(Distribution):
 
     def _score_with_atoms(
         self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
-    ) -> tuple[Array, Array | None]:
+    ) -> tuple[Array, _AtomMask]:
         """Score the same detached marginal as the view's density methods."""
         return _score_with_atoms(self._parent._marginal(self._path), value, density, matches)
 
@@ -2029,10 +2030,18 @@ class _RenamedDistribution(Distribution):
 
     def _score_with_atoms(
         self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
-    ) -> tuple[Array, Array | None]:
+    ) -> tuple[Array, _AtomMask]:
         """Undo the rename for the query and redo it for candidate atoms."""
         test = None if matches is None else lambda x: matches(self._event.draw(x))
-        return _score_with_atoms(self._parent, self._event.undraw(value), density, test)
+        score, atoms = _score_with_atoms(self._parent, self._event.undraw(value), density, test)
+        if isinstance(atoms, dict):
+            moves = self._event.leaves
+            atoms = {
+                _draw_path(self._event.renamed, new): atoms[path]
+                for old, new in moves.items()
+                if (path := _draw_path(self._event.declaration, old)) in atoms
+            }
+        return score, atoms
 
     def with_path_names(
         self, mapping: Mapping[str, str] | None = None, /, **kwargs: str

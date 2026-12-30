@@ -350,6 +350,8 @@ class BijectorTransformedDistribution(Distribution):
             score, atom = _score_with_atoms(self._base, x, density, at_image)
             correction = self._bijector._log_det_jacobian(x)
             if atom is not None:
+                # The constructor requires an array event.
+                assert not isinstance(atom, dict)
                 correction = jnp.where(atom | jnp.isneginf(score), 0.0, correction)
             return score - correction, atom
 
