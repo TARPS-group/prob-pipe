@@ -18,6 +18,7 @@ import pytest
 
 from probpipe import (
     Bernoulli,
+    Dirac,
     EmpiricalDistribution,
     Multinomial,
     MultivariateNormal,
@@ -26,6 +27,7 @@ from probpipe import (
     NumericRecordSpec,
     OutputSpec,
     Poisson,
+    log_prob,
     prob,
     workflow_run,
 )
@@ -311,3 +313,74 @@ def test_zero_mass_inside_the_support_leaves_the_density_visible():
     )
     expected = 0.7 * math.exp(-0.5) / math.sqrt(2 * math.pi)
     np.testing.assert_allclose(float(prob(m, 1.0)), expected, rtol=1e-6)
+
+
+@pytest.mark.parametrize("p", [0.0, 0.5, 1.0])
+@pytest.mark.parametrize("value", [0.5, 1.0, 2.0])
+def test_mixing_commutes_with_an_independent_normal_factor(p, value):
+    b = Bernoulli("x", probs=p)
+    x = Normal("x", 0.0, 1.0)
+    y = Normal("y", 0.0, 1.0)
+    weights = jnp.array([0.5, 0.5])
+    joints = MixtureDistribution([b * y, x * y], weights)
+    product = MixtureDistribution([b, x], weights) * y
+    point = {"x": value, "y": 0.0}
+    phi0 = 1 / math.sqrt(2 * math.pi)
+    mass = p if value == 1 else 0.0
+    expected = 0.5 * (mass or phi0 * math.exp(-0.5 * value**2)) * phi0
+    for law in (joints, product):
+        np.testing.assert_allclose(float(prob(law, point)), expected, rtol=1e-6)
+        np.testing.assert_allclose(float(log_prob(law, point)), math.log(expected), rtol=1e-6)
+
+
+def test_shared_discrete_factor_rejects_values_outside_its_support():
+    x = Normal("x", 0.0, 1.0)
+    shifted = Normal("x", 1.0, 1.0)
+    y = Bernoulli("y", probs=0.5)
+    weights = jnp.array([0.5, 0.5])
+    joints = MixtureDistribution([x * y, shifted * y], weights)
+    product = MixtureDistribution([x, shifted], weights) * y
+    for law in (joints, product):
+        assert float(log_prob(law, {"x": 0.0, "y": 2})) == -math.inf
+
+
+def test_crossing_lines_need_mass_on_both_fields_at_the_intersection():
+    x = Normal("x", 0.0, 1.0)
+    y = Normal("y", 0.0, 1.0)
+    dx = Dirac("x", 0.0)
+    dy = Dirac("y", 0.0)
+    weights = jnp.array([0.5, 0.5])
+    lines = MixtureDistribution([dx * y, x * dy], weights)
+    rest = MixtureDistribution([dx * dy, x * y], weights)
+    nested = MixtureDistribution([lines, rest], weights)
+    product = MixtureDistribution([dx, x], weights) * MixtureDistribution([dy, y], weights)
+    point = {"x": jnp.array([[0.0, 0.0], [1.0, 1.0]]), "y": jnp.array([[0.0, 1.0], [0.0, 1.0]])}
+    phi1 = math.exp(-0.5) / math.sqrt(2 * math.pi)
+    np.testing.assert_allclose(
+        jnp.exp(jax.jit(lines._log_prob)(point)), [[0, phi1 / 2], [phi1 / 2, 0]], rtol=1e-6
+    )
+    expected = np.array([[1, phi1], [phi1, phi1**2]]) / 4
+    for law in (nested, product):
+        np.testing.assert_allclose(jnp.exp(jax.jit(law._log_prob)(point)), expected, rtol=1e-6)
+
+
+def test_renamed_joint_mixture_keeps_vector_atoms_and_ignores_zero_weights():
+    b = Bernoulli("x", probs=jnp.full(2, 0.5))
+    x = Normal("x", jnp.zeros(2), 1.0)
+    y = Normal("y", 0.0, 1.0)
+    shifted = Normal("y", 1.0, 1.0)
+    names = {"x": "pair/u", "y": "pair/v"}
+    inner = MixtureDistribution([b * y, x * shifted], jnp.array([0.5, 0.5]))
+    outer = MixtureDistribution(
+        [
+            inner.with_path_names(names),
+            (x * y).with_path_names(names),
+            (x * Dirac("y", 0.0)).with_path_names(names),
+        ],
+        jnp.array([0.5, 0.5, 0.0]),
+    )
+    point = {"pair": {"u": jnp.array([[1.0, 0.0], [1.0, 0.5]]), "v": jnp.zeros(2)}}
+    phi0 = 1 / math.sqrt(2 * math.pi)
+    plane = math.exp(-0.625) * phi0**2
+    expected = [phi0 / 16, plane * phi0 * (0.25 * math.exp(-0.5) + 0.5)]
+    np.testing.assert_allclose(jnp.exp(outer._log_prob(point)), expected, rtol=1e-6)

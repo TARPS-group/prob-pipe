@@ -54,6 +54,7 @@ from ._capabilities import (
     SupportsSampling,
     SupportsUnnormalizedLogProb,
     SupportsVariance,
+    _AtomMask,
     _capability_guard,
     _capability_subclass,
     _claimed,
@@ -766,20 +767,51 @@ def _conditional_draw(
     return _unflatten_draws(draws, sample_shape)
 
 
-def _score(graph: _FactorGraph, fixed: Mapping[str, Any], value: Any, method: str) -> Array:
-    """The sum of each factor's density *method* at its part of *value*, unmet givens in *fixed*."""
+def _score(
+    graph: _FactorGraph,
+    fixed: Mapping[str, Any],
+    value: Any,
+    method: str,
+    matches: Callable[[Any], Array] | None = None,
+) -> tuple[Array, dict[str, Array] | None]:
+    """Sum factor log scores and retain marginal atom masks for independent products.
+
+    Each mask has the leading batch shape of the score. Its key is the
+    field path within a draw. A factor packaged as one component adds its
+    name to its own field paths. For a bijection of a sole field, *matches*
+    compares candidates in the output space. A conditional factor can
+    depend on other fields, so the product measure rule applies only
+    when every factor is unconditional.
+    """
     components = _children(value)
+    independent = all(isinstance(f, Distribution) for f in graph.factors)
+    masks = {}
     total: Any = None
     for factor in graph.factors:
-        event = _event_of(factor.event_spec, components)
+        spec = factor.event_spec
+        event = _event_of(spec, components)
         if isinstance(factor, ConditionalDistribution):
             score = _conditional_score(
                 factor, f"_conditional{method}", graph, components, fixed, event
             )
+        elif independent:
+            test = (
+                None if matches is None else lambda x, spec=spec: matches(_components_of(spec, x))
+            )
+            score, atoms = _score_with_atoms(factor, event, method, test)
+            component = _whole_term_component(spec)
+            if isinstance(atoms, dict):
+                for path, mask in atoms.items():
+                    masks[path if component is None else f"{component}/{path}"] = mask
+            elif atoms is not None:
+                assert component is not None
+                masks[component] = atoms
         else:
             score = getattr(factor, method)(event)
         total = score if total is None else total + score
-    return total
+    if not masks:
+        return total, None
+    return total, {path: jnp.broadcast_to(mask, total.shape) for path, mask in masks.items()}
 
 
 def _conditional_score(
@@ -1017,10 +1049,16 @@ class _SoleField(Distribution):
 
     def _score_with_atoms(
         self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
-    ) -> tuple[Array, Array | None]:
+    ) -> tuple[Array, _AtomMask]:
         """Score the record and compare candidate atoms at its sole field."""
         test = None if matches is None else lambda x: matches(_children(x)[self._component])
-        return _score_with_atoms(self._law, {self._component: value}, density, test)
+        score, masks = _score_with_atoms(self._law, {self._component: value}, density, test)
+        if isinstance(masks, dict):
+            if self._component in masks:
+                return score, masks[self._component]
+            prefix = self._component + "/"
+            return score, {path.removeprefix(prefix): mask for path, mask in masks.items()}
+        return score, masks
 
     def __repr__(self) -> str:
         """A call of the record law's constructor, with the whole-term declaration as ``event_spec=``."""
@@ -1210,7 +1248,7 @@ def _joint_log_prob(self: Any, value: Any) -> Array:
     Array
         The log-density, shaped as the batch axes.
     """
-    return _score(self._graph, {}, value, "_log_prob")
+    return _score(self._graph, {}, value, "_log_prob")[0]
 
 
 def _joint_unnormalized_log_prob(self: Any, value: Any) -> Array:
@@ -1232,7 +1270,7 @@ def _joint_unnormalized_log_prob(self: Any, value: Any) -> Array:
     Array
         The unnormalized log-density, shaped as the batch axes.
     """
-    return _score(self._graph, {}, value, "_unnormalized_log_prob")
+    return _score(self._graph, {}, value, "_unnormalized_log_prob")[0]
 
 
 def _joint_mean(self: Any) -> dict[str, Any]:
@@ -1378,7 +1416,7 @@ def _joint_conditional_log_prob(self: Any, given: Record | Mapping[str, Any], va
     KeyError
         If *given* names a slot the joint does not have, or omits a required one.
     """
-    return _score(self._graph, _given_values(self, given), value, "_log_prob")
+    return _score(self._graph, _given_values(self, given), value, "_log_prob")[0]
 
 
 def _joint_conditional_unnormalized_log_prob(
@@ -1407,7 +1445,7 @@ def _joint_conditional_unnormalized_log_prob(
     KeyError
         If *given* names a slot the joint does not have, or omits a required one.
     """
-    return _score(self._graph, _given_values(self, given), value, "_unnormalized_log_prob")
+    return _score(self._graph, _given_values(self, given), value, "_unnormalized_log_prob")[0]
 
 
 def _joint_conditional_mean(self: Any, given: Record | Mapping[str, Any]) -> dict[str, Any]:
@@ -2102,13 +2140,9 @@ class FactoredDistribution(Distribution, SupportsFactors):
 
     def _score_with_atoms(
         self, value: Any, density: str, matches: Callable[[Any], Array] | None = None
-    ) -> tuple[Array, Array | None]:
-        """Preserve a single factor's atoms when packaging its event as a record."""
-        if len(self.factors) != 1 or not isinstance(factor := self.factors[0], Distribution):
-            return getattr(self, density)(value), None
-        spec = factor.event_spec
-        test = None if matches is None else lambda x: matches(_components_of(spec, x))
-        return _score_with_atoms(factor, _event_of(spec, _children(value)), density, test)
+    ) -> tuple[Array, _AtomMask]:
+        """Score the record and preserve the marginal atoms of independent factors."""
+        return _score(self._graph, {}, value, density, matches)
 
     def _repr_arguments(self) -> list[tuple[str, str]]:
         """The factors, in conditional-first order."""

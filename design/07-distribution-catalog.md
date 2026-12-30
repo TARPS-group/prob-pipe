@@ -143,6 +143,8 @@ A `MixtureDistribution` is a convex combination of component distributions over 
 
 For a mixture of discrete and continuous array laws, the reference measure adds a unit mass at each distinct atom of the mixture to the continuous reference measure. At an atom, only the weighted masses contribute. Elsewhere only the weighted continuous densities contribute. An atom requires positive mass for the whole event from a component with positive weight. A field view uses its marginal's atoms, and renaming or repackaging the event preserves them.
 
+For mixtures of independent products of array laws, take the product of the reference measures of the mixture's field marginals. Each array field counts as one event. At a query, a component contributes only if it supplies mass at every field whose value is a marginal atom. Its other fields contribute their densities. For example, where a vertical and a horizontal line of continuous probability intersect, only a component with mass at the intersection contributes. The score there is zero if the mixture has no point mass there.
+
 ```python
 class MixtureDistribution(Distribution):
     def __init__(self, components: Sequence[Distribution], weights: Array, *,
